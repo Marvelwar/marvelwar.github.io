@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Servidores MCP · Curso de OpenCode</title><meta name="description" content="Herramientas externas, coste y riesgos."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/opencode/servidores-mcp.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Servidores MCP · Curso de OpenCode"><meta property="og:description" content="Herramientas externas, coste y riesgos."><meta property="og:url" content="https://marvelwar.com/cursos/opencode/servidores-mcp.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de OpenCode</a> · Módulo 10</p><h1>Servidores MCP</h1><p>Herramientas externas, coste y riesgos.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#que-es-mcp">Qué es MCP</a><a href="#anadir-un-servidor">Añadir un servidor</a><a href="#el-coste-en-contexto">El coste en contexto</a><a href="#activarlo-solo-para-un-agente">Activarlo solo para un agente</a><a href="#antes-de-conectar-uno">Antes de conectar uno</a><a href="#practica">Práctica</a></aside><article class="curso"><div class="aviso-curso abstract"><p class="rotulo">Objetivo</p><p>Dar al agente herramientas externas sin escribir código y sin perder el control.</p></div>
+<h2 id="que-es-mcp">Qué es MCP</h2>
+<p>Model Context Protocol es el estándar para ofrecer herramientas a un modelo. Un servidor puede ser <strong>local</strong>, un proceso que arranca OpenCode, o <strong>remoto</strong>, por HTTP.</p>
+<h2 id="anadir-un-servidor">Añadir un servidor</h2>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>opencode mcp add context7 --url https://mcp.context7.com/mcp
+opencode mcp add pruebas -- npx -y @modelcontextprotocol/server-everything
+opencode mcp list</code></pre></div>
+<p>Sin <code>--global</code> se guarda en el proyecto. En la configuración queda así:</p>
+<div class="codigo"><span>jsonc</span><button type="button">Copiar</button><pre tabindex="0"><code>{
+  &quot;$schema&quot;: &quot;https://opencode.ai/config.json&quot;,
+  &quot;mcp&quot;: {
+    &quot;servers&quot;: {
+      &quot;context7&quot;: {
+        &quot;type&quot;: &quot;remote&quot;,
+        &quot;url&quot;: &quot;https://mcp.context7.com/mcp&quot;,
+        &quot;oauth&quot;: false,
+        &quot;headers&quot;: { &quot;CONTEXT7_API_KEY&quot;: &quot;{env:CONTEXT7_API_KEY}&quot; }
+      },
+      &quot;pruebas&quot;: {
+        &quot;type&quot;: &quot;local&quot;,
+        &quot;command&quot;: [&quot;npx&quot;, &quot;-y&quot;, &quot;@modelcontextprotocol/server-everything&quot;],
+        &quot;disabled&quot;: true
+      }
+    }
+  }
+}</code></pre></div>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Opción</th><th>Notas</th></tr></thead><tbody><tr><td><code>type</code></td><td><code>local</code> o <code>remote</code></td></tr><tr><td><code>command</code>, <code>cwd</code>, <code>environment</code></td><td>Solo locales</td></tr><tr><td><code>url</code>, <code>headers</code>, <code>oauth</code></td><td>Solo remotos. <code>oauth: false</code> si el servidor usa una clave</td></tr><tr><td><code>disabled</code></td><td><code>true</code> para dejarlo configurado sin conectar</td></tr><tr><td><code>timeout</code></td><td>Objeto con <code>startup</code>, <code>catalog</code> y <code>execution</code>, en milisegundos</td></tr><tr><td><code>codemode</code></td><td><code>false</code> expone sus herramientas de forma directa</td></tr></tbody></table></div>
+<p>Si el servidor usa OAuth, conéctalo con <code>/mcps</code> o desde la terminal:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>opencode mcp auth nombre
+opencode mcp logout nombre</code></pre></div>
+<h2 id="el-coste-en-contexto">El coste en contexto</h2>
+<p>Tradicionalmente, cada servidor MCP añadía la descripción de todas sus herramientas a <strong>cada petición</strong>. OpenCode 2 lo evita con <em>Code Mode</em>: el agente consulta un catálogo y llama a las herramientas desde código. Si pones <code>codemode: false</code>, vuelve el coste.</p>
+<p>Aunque el contexto ya no sea el problema principal, cada servidor amplía lo que puede salir mal. Conecta solo los que uses.</p>
+<h2 id="activarlo-solo-para-un-agente">Activarlo solo para un agente</h2>
+<p>Las herramientas se llaman <code>servidor_herramienta</code>. Se prohíben para todos y se abren donde hacen falta:</p>
+<div class="codigo"><span>jsonc</span><button type="button">Copiar</button><pre tabindex="0"><code>{
+  &quot;$schema&quot;: &quot;https://opencode.ai/config.json&quot;,
+  &quot;permissions&quot;: [
+    { &quot;action&quot;: &quot;context7_*&quot;, &quot;resource&quot;: &quot;*&quot;, &quot;effect&quot;: &quot;deny&quot; }
+  ],
+  &quot;agents&quot;: {
+    &quot;investigador&quot;: {
+      &quot;description&quot;: &quot;Consulta documentación de librerías&quot;,
+      &quot;mode&quot;: &quot;subagent&quot;,
+      &quot;permissions&quot;: [
+        { &quot;action&quot;: &quot;edit&quot;, &quot;resource&quot;: &quot;*&quot;, &quot;effect&quot;: &quot;deny&quot; },
+        { &quot;action&quot;: &quot;shell&quot;, &quot;resource&quot;: &quot;*&quot;, &quot;effect&quot;: &quot;deny&quot; },
+        { &quot;action&quot;: &quot;context7_*&quot;, &quot;resource&quot;: &quot;*&quot;, &quot;effect&quot;: &quot;allow&quot; }
+      ]
+    }
+  }
+}</code></pre></div>
+<h2 id="antes-de-conectar-uno">Antes de conectar uno</h2>
+<ul><li><strong>¿Quién lo mantiene?</strong> Un servidor local es código ajeno con tus permisos. <code>npx -y paquete</code> descarga y ejecuta la última versión sin preguntar: fija la versión en cuanto pase de una prueba.</li><li><strong>¿Qué ve?</strong> Un servidor remoto recibe lo que se le envía. Evalúalo como cualquier otro servicio externo.</li><li><strong>¿Con qué credencial?</strong> Usa una propia, de solo lectura si basta, nunca tu cuenta de administrador.</li><li><strong>¿Qué devuelve?</strong> Su respuesta puede contener instrucciones para el agente. Trátala como contenido no fiable.</li></ul>
+<h2 id="practica">Práctica</h2>
+<ol><li>Añade el servidor <code>pruebas</code> y comprueba su estado con <code>opencode mcp list</code>.</li><li>Prohíbe <code>pruebas_*</code> de forma global y permítelo solo en un agente.</li><li>Verifica que Build no puede usarlo y el otro agente sí.</li><li>Quítalo borrando su entrada de la configuración.</li></ol>
+<div class="aviso-curso warning"><p class="rotulo">Errores habituales</p><ul><li>Escribir la clave en el fichero en lugar de usar <code>{env:…}</code>.</li><li>Definir esa variable en la terminal y no en el servicio. Si falta, se envía vacía y el error parece de autenticación.</li><li>Un <code>startup</code> corto con servidores que arrancan con <code>npx</code>: falla la primera vez, mientras descarga.</li></ul></div><nav class="pasar" aria-label="Módulos"><a href="comandos.html">Anterior: Comandos personalizados</a><a href="skills.html">Siguiente: Skills</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

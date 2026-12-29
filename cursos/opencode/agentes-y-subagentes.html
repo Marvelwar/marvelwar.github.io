@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agentes y subagentes · Curso de OpenCode</title><meta name="description" content="Especialistas con instrucciones y permisos propios."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/opencode/agentes-y-subagentes.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Agentes y subagentes · Curso de OpenCode"><meta property="og:description" content="Especialistas con instrucciones y permisos propios."><meta property="og:url" content="https://marvelwar.com/cursos/opencode/agentes-y-subagentes.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de OpenCode</a> · Módulo 08</p><h1>Agentes y subagentes</h1><p>Especialistas con instrucciones y permisos propios.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#que-es-un-agente">Qué es un agente</a><a href="#agentes-de-serie">Agentes de serie</a><a href="#definir-un-agente">Definir un agente</a><a href="#opciones">Opciones</a><a href="#patron-orquestador">Patrón orquestador</a><a href="#practica">Práctica</a></aside><article class="curso"><div class="aviso-curso abstract"><p class="rotulo">Objetivo</p><p>Construir un equipo de agentes especializados en lugar de un asistente genérico.</p></div>
+<h2 id="que-es-un-agente">Qué es un agente</h2>
+<p>Un nombre que reúne instrucciones, modelo y permisos. Hay dos tipos:</p>
+<ul><li><strong>Primarios</strong>: hablas con ellos. Se rotan con <code>shift+tab</code>.</li><li><strong>Subagentes</strong>: los lanza el primario para una tarea concreta. Trabajan en su propia sesión, con contexto limpio y en segundo plano, y devuelven un informe.</li></ul>
+<p>La ventaja del subagente es que <strong>no ensucia tu contexto</strong>: rastrea cuarenta ficheros y solo te llega la respuesta.</p>
+<h2 id="agentes-de-serie">Agentes de serie</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Agente</th><th>Tipo</th><th>Para qué</th></tr></thead><tbody><tr><td><code>build</code></td><td>primario</td><td>Desarrollo, con todas las herramientas</td></tr><tr><td><code>plan</code></td><td>primario</td><td>Analizar sin editar el proyecto</td></tr><tr><td><code>general</code></td><td>subagente</td><td>Investigación y tareas de varios pasos</td></tr><tr><td><code>explore</code></td><td>subagente</td><td>Buscar y leer, sin editar</td></tr></tbody></table></div>
+<h2 id="definir-un-agente">Definir un agente</h2>
+<p>El nombre del fichero es el nombre del agente y el cuerpo son sus instrucciones. Guárdalo en <code>~/.config/opencode/agents/</code> si es para todos tus proyectos o en <code>.opencode/agents/</code> si es para uno.</p>
+<p><code>~/.config/opencode/agents/revisor-ps.md</code>:</p>
+<div class="codigo"><span>markdown</span><button type="button">Copiar</button><pre tabindex="0"><code>---
+description: Revisa scripts de PowerShell antes de entregarlos. Úsalo cuando haya cambios en ficheros .ps1 o .psm1.
+mode: subagent
+steps: 15
+permissions:
+  - action: &quot;*&quot;
+    resource: &quot;*&quot;
+    effect: deny
+  - action: read
+    resource: &quot;*&quot;
+    effect: allow
+  - action: read
+    resource: &quot;*.env&quot;
+    effect: deny
+  - action: glob
+    resource: &quot;*&quot;
+    effect: allow
+  - action: grep
+    resource: &quot;*&quot;
+    effect: allow
+---
+
+Eres revisor de scripts de administración de Windows.
+
+Revisa en este orden, sin saltarte ninguno:
+
+1. **Seguridad**: credenciales en claro, `Invoke-Expression`, entrada sin validar.
+2. **Reversibilidad**: ¿admite `-WhatIf`? ¿Se puede deshacer?
+3. **Idempotencia**: ¿qué pasa si se ejecuta dos veces?
+4. **Errores**: `$ErrorActionPreference`, `try/catch`, códigos de salida.
+5. **Verificación**: ¿comprueba el resultado o lo da por bueno?
+
+Devuelve los hallazgos por gravedad: crítico, alto, medio y menor.
+Para cada uno: fichero, línea, problema y corrección concreta.
+Si no hay ninguno, dilo en una línea.</code></pre></div>
+<p>Fíjate en los permisos: se prohíbe todo y se abre solo la lectura. Un subagente aplica <strong>sus propios</strong> permisos, no un recorte de los del agente que lo lanza.</p>
+<p>Para usarlo, pídelo:</p>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>Usa el subagente revisor-ps para revisar los cambios de scripts/</code></pre></div>
+<p>También se puede definir en <code>opencode.jsonc</code>, con las instrucciones en <code>system</code>:</p>
+<div class="codigo"><span>jsonc</span><button type="button">Copiar</button><pre tabindex="0"><code>{
+  &quot;$schema&quot;: &quot;https://opencode.ai/config.json&quot;,
+  &quot;agents&quot;: {
+    &quot;documentador&quot;: {
+      &quot;description&quot;: &quot;Escribe y mantiene documentación técnica en docs/&quot;,
+      &quot;mode&quot;: &quot;subagent&quot;,
+      &quot;system&quot;: &quot;Escribes documentación operativa breve y verificable.&quot;,
+      &quot;permissions&quot;: [
+        { &quot;action&quot;: &quot;shell&quot;, &quot;resource&quot;: &quot;*&quot;, &quot;effect&quot;: &quot;deny&quot; },
+        { &quot;action&quot;: &quot;edit&quot;, &quot;resource&quot;: &quot;*&quot;, &quot;effect&quot;: &quot;deny&quot; },
+        { &quot;action&quot;: &quot;edit&quot;, &quot;resource&quot;: &quot;docs/*&quot;, &quot;effect&quot;: &quot;allow&quot; }
+      ]
+    }
+  }
+}</code></pre></div>
+<h2 id="opciones">Opciones</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Opción</th><th>Notas</th></tr></thead><tbody><tr><td><code>description</code></td><td>Con ella decide el primario cuándo usar el subagente. Di <em>cuándo</em>, no solo <em>qué</em></td></tr><tr><td><code>mode</code></td><td><code>primary</code> (por defecto), <code>subagent</code> o <code>all</code></td></tr><tr><td><code>model</code></td><td><code>proveedor/modelo#variante</code>. Sin él, el subagente hereda el de la sesión</td></tr><tr><td><code>steps</code></td><td>Máximo de pasos: tu freno al gasto</td></tr><tr><td><code>permissions</code></td><td>Se añaden detrás de las reglas globales</td></tr><tr><td><code>hidden</code></td><td>Lo oculta de las listas. No es una medida de seguridad</td></tr><tr><td><code>disabled</code></td><td>Lo desactiva</td></tr></tbody></table></div>
+<p>La temperatura no se ajusta en el agente. El esfuerzo de razonamiento se elige con la variante del modelo.</p>
+<h2 id="patron-orquestador">Patrón orquestador</h2>
+<p>Un primario que no edita, solo delega en los subagentes que autorizas:</p>
+<div class="codigo"><span>jsonc</span><button type="button">Copiar</button><pre tabindex="0"><code>{
+  &quot;$schema&quot;: &quot;https://opencode.ai/config.json&quot;,
+  &quot;agents&quot;: {
+    &quot;orquestador&quot;: {
+      &quot;description&quot;: &quot;Reparte el trabajo y reúne los resultados&quot;,
+      &quot;mode&quot;: &quot;primary&quot;,
+      &quot;permissions&quot;: [
+        { &quot;action&quot;: &quot;edit&quot;, &quot;resource&quot;: &quot;*&quot;, &quot;effect&quot;: &quot;deny&quot; },
+        { &quot;action&quot;: &quot;shell&quot;, &quot;resource&quot;: &quot;*&quot;, &quot;effect&quot;: &quot;deny&quot; },
+        { &quot;action&quot;: &quot;subagent&quot;, &quot;resource&quot;: &quot;*&quot;, &quot;effect&quot;: &quot;deny&quot; },
+        { &quot;action&quot;: &quot;subagent&quot;, &quot;resource&quot;: &quot;explore&quot;, &quot;effect&quot;: &quot;allow&quot; },
+        { &quot;action&quot;: &quot;subagent&quot;, &quot;resource&quot;: &quot;revisor-*&quot;, &quot;effect&quot;: &quot;allow&quot; }
+      ]
+    }
+  }
+}</code></pre></div>
+<p>No abuses. Cada subagente gasta tokens propios, y para localizar un texto basta con una búsqueda.</p>
+<h2 id="practica">Práctica</h2>
+<p>Crea tres subagentes:</p>
+<ol><li><code>revisor-ps</code>, el de arriba.</li><li><code>auditor-seguridad</code>: solo lectura; busca credenciales expuestas, permisos laxos y entradas sin validar.</li><li><code>documentador</code>: escribe solo en <code>docs/</code>.</li></ol>
+<p>Comprueba que se han cargado y pruébalos:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>opencode debug agents</code></pre></div>
+<p><em>«Usa auditor-seguridad sobre scripts/ y dime qué quedaría expuesto si esto se filtrase»</em>. Después pídele que corrija un fichero: no debe poder.</p>
+<div class="aviso-curso warning"><p class="rotulo">Errores habituales</p><ul><li>Una descripción vaga: el primario lanza el subagente equivocado o ninguno.</li><li>Mezclar campos de la versión 1 (<code>tools</code>, <code>permission</code>, <code>prompt</code>) con los actuales en un mismo fichero.</li><li>Repartir los permisos de un agente entre el Markdown y el JSON. Las listas se suman y acabas sin saber cuál gana.</li></ul></div><nav class="pasar" aria-label="Módulos"><a href="permisos-y-seguridad.html">Anterior: Permisos y seguridad</a><a href="comandos.html">Siguiente: Comandos personalizados</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

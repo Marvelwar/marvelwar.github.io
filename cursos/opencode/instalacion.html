@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Instalación en Debian · Curso de OpenCode</title><meta name="description" content="Instalación, primer arranque y mantenimiento."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/opencode/instalacion.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Instalación en Debian · Curso de OpenCode"><meta property="og:description" content="Instalación, primer arranque y mantenimiento."><meta property="og:url" content="https://marvelwar.com/cursos/opencode/instalacion.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de OpenCode</a> · Módulo 02</p><h1>Instalación en Debian</h1><p>Instalación, primer arranque y mantenimiento.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#antes-de-instalar">Antes de instalar</a><a href="#instalar-en-debian">Instalar en Debian</a><a href="#una-terminal-adecuada">Una terminal adecuada</a><a href="#practica-primer-arranque">Práctica: primer arranque</a><a href="#verificacion">Verificación</a><a href="#mantenimiento">Mantenimiento</a></aside><article class="curso"><div class="aviso-curso abstract"><p class="rotulo">Objetivo</p><p>Dejar OpenCode instalado, saber actualizarlo y tener un repositorio de prácticas.</p></div>
+<h2 id="antes-de-instalar">Antes de instalar</h2>
+<p>Hay una sola orden, <code>opencode</code>, para la versión 1 y la 2, y no están pensadas para convivir. Si tienes la 1 instalada con un gestor de paquetes, desinstálala primero. Guarda una copia de tu configuración; en <a href="migrar-desde-v1.html">Migrar desde OpenCode 1</a> está el detalle.</p>
+<p>En equipos x86 la CPU necesita SSE4.2 y POPCNT, es decir, casi cualquiera posterior a 2011.</p>
+<h2 id="instalar-en-debian">Instalar en Debian</h2>
+<p>La vía recomendada no necesita Node. Descarga el instalador, léelo y ejecútalo después; es una buena costumbre con cualquier script de internet:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>curl -fsSL https://opencode.ai/v2/install -o /tmp/opencode-install.sh
+less /tmp/opencode-install.sh
+bash /tmp/opencode-install.sh</code></pre></div>
+<p>Alternativas oficiales:</p>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Vía</th><th>Orden</th></tr></thead><tbody><tr><td>npm</td><td><code>npm install -g @opencode/cli</code></td></tr><tr><td>pnpm</td><td><code>pnpm add -g --allow-build=@opencode/cli @opencode/cli</code></td></tr><tr><td>Homebrew</td><td><code>brew install anomalyco/tap/opencode-v2</code></td></tr><tr><td>Escritorio</td><td>Paquetes <code>.deb</code>, <code>.rpm</code> y AppImage en la web oficial</td></tr></tbody></table></div>
+<p>El paquete antiguo de npm, <code>opencode-ai</code>, corresponde a la versión 1. En Windows no hay soporte para gestores de paquetes: usa el binario oficial o WSL.</p>
+<h2 id="una-terminal-adecuada">Una terminal adecuada</h2>
+<p>La interfaz se ve mejor en una terminal moderna con color real, como Kitty o Alacritty:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>sudo apt install kitty</code></pre></div>
+<p>Define también el editor que abrirá <code>/editor</code>:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>echo 'export EDITOR=nvim' &gt;&gt; ~/.bashrc</code></pre></div>
+<h2 id="practica-primer-arranque">Práctica: primer arranque</h2>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>opencode --version
+mkdir -p ~/lab/opencode-demo &amp;&amp; cd ~/lab/opencode-demo
+git init
+opencode</code></pre></div>
+<p><code>git init</code> no es un adorno: sin repositorio Git, <code>/undo</code> deshace la conversación pero <strong>no</strong> recupera los ficheros.</p>
+<h2 id="verificacion">Verificación</h2>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>opencode --version
+opencode service status
+opencode models</code></pre></div>
+<p>La lista de modelos puede salir casi vacía hasta que conectes un proveedor en el <a href="proveedores-y-modelos.html">módulo 3</a>.</p>
+<h2 id="mantenimiento">Mantenimiento</h2>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>opencode upgrade
+opencode upgrade --help
+opencode uninstall --dry-run</code></pre></div>
+<p>La desinstalación conserva sesiones, configuración y estado. Con <code>--dry-run</code> ves qué borraría.</p>
+<p>OpenCode avisa de las versiones nuevas sin instalarlas. El comportamiento se fija en la configuración global:</p>
+<div class="codigo"><span>jsonc</span><button type="button">Copiar</button><pre tabindex="0"><code>{
+  &quot;$schema&quot;: &quot;https://opencode.ai/config.json&quot;,
+  &quot;update&quot;: &quot;notify&quot;
+}</code></pre></div>
+<p>Los valores son <code>disable</code>, <code>notify</code> y <code>auto</code>.</p>
+<div class="aviso-curso warning"><p class="rotulo">Errores habituales</p><ul><li>Dejar que el agente edite antes de iniciar el repositorio Git: te quedas sin marcha atrás.</li><li>Instalar con dos métodos a la vez. Si <code>opencode --version</code> no cambia tras actualizar, mira cuál se ejecuta con <code>type -a opencode</code>.</li></ul></div><nav class="pasar" aria-label="Módulos"><a href="modelo-mental.html">Anterior: Modelo mental</a><a href="proveedores-y-modelos.html">Siguiente: Proveedores y modelos</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

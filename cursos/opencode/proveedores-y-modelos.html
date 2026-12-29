@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Proveedores y modelos · Curso de OpenCode</title><meta name="description" content="Modelos remotos y locales con Ollama."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/opencode/proveedores-y-modelos.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Proveedores y modelos · Curso de OpenCode"><meta property="og:description" content="Modelos remotos y locales con Ollama."><meta property="og:url" content="https://marvelwar.com/cursos/opencode/proveedores-y-modelos.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de OpenCode</a> · Módulo 03</p><h1>Proveedores y modelos</h1><p>Modelos remotos y locales con Ollama.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#como-se-nombra-un-modelo">Cómo se nombra un modelo</a><a href="#practica-proveedor-remoto">Práctica: proveedor remoto</a><a href="#claves-en-variables-de-entorno">Claves en variables de entorno</a><a href="#practica-modelos-locales-con-ollama">Práctica: modelos locales con Ollama</a><a href="#expectativas-con-modelos-locales">Expectativas con modelos locales</a><a href="#modelo-por-defecto-y-modelo-barato">Modelo por defecto y modelo barato</a><a href="#limitar-proveedores">Limitar proveedores</a><a href="#verificacion">Verificación</a></aside><article class="curso"><div class="aviso-curso abstract"><p class="rotulo">Objetivo</p><p>Conectar un proveedor remoto y uno local, y saber cambiar entre ellos sobre la marcha.</p></div>
+<h2 id="como-se-nombra-un-modelo">Cómo se nombra un modelo</h2>
+<p>El identificador es siempre <code>proveedor/modelo</code>, con una variante opcional detrás de <code>#</code>:</p>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>anthropic/claude-sonnet-5-6
+anthropic/claude-sonnet-5-6#high
+ollama/qwen3:8b</code></pre></div>
+<p>El catálogo sale de <code>models.dev</code>, de los proveedores conectados y de tu configuración. La variante suele indicar el esfuerzo de razonamiento, y no todos los modelos tienen las mismas.</p>
+<h2 id="practica-proveedor-remoto">Práctica: proveedor remoto</h2>
+<p>Desde la interfaz:</p>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>/connect
+/models</code></pre></div>
+<p>O desde la terminal:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>opencode auth login
+opencode auth list
+opencode models</code></pre></div>
+<p>Puedes usar la clave de API de cualquier proveedor compatible o algunas suscripciones que ya pagues, como GitHub Copilot o ChatGPT. El proveedor <em>Claude Agent</em> aprovecha la sesión de Claude Code instalada en tu equipo.</p>
+<p>Las credenciales se guardan en la base de datos local. Para quitarlas usa <code>opencode auth logout</code>, no edites el fichero.</p>
+<h2 id="claves-en-variables-de-entorno">Claves en variables de entorno</h2>
+<p>Para una ejecución suelta con un servidor privado basta con que la variable exista en tu terminal:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>opencode --standalone</code></pre></div>
+<p>El servicio en segundo plano, en cambio, no hereda tu terminal. Hay que dársela de forma explícita con <code>opencode service set env NOMBRE valor</code>. Ten en cuenta que el valor queda guardado en la configuración del servicio y, si lo tecleas, también en el historial. En un equipo personal suele ser mejor <code>opencode auth login</code>.</p>
+<h2 id="practica-modelos-locales-con-ollama">Práctica: modelos locales con Ollama</h2>
+<p>Aquí OpenCode se diferencia de las alternativas cerradas: con un modelo local, tu código no sale de la máquina.</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>ollama pull qwen3:8b
+curl -s http://127.0.0.1:11434/v1/models | jq '.data[].id'
+opencode models | grep '^ollama/'</code></pre></div>
+<p>No hay que declarar nada: OpenCode detecta Ollama, LM Studio y vLLM en sus direcciones por defecto. Si el servidor está en otra máquina, indica su dirección:</p>
+<div class="codigo"><span>jsonc</span><button type="button">Copiar</button><pre tabindex="0"><code>{
+  &quot;$schema&quot;: &quot;https://opencode.ai/config.json&quot;,
+  &quot;providers&quot;: {
+    &quot;ollama&quot;: {
+      &quot;settings&quot;: { &quot;baseURL&quot;: &quot;https://ollama.example.com/v1&quot; }
+    }
+  }
+}</code></pre></div>
+<p>Ollama no pide autenticación por sí mismo. Si lo abres a la red, ponle delante un proxy con TLS y control de acceso.</p>
+<h2 id="expectativas-con-modelos-locales">Expectativas con modelos locales</h2>
+<p>Un modelo de 7 a 9 mil millones de parámetros puede usar herramientas, pero:</p>
+<ul><li>Verás bucles, llamadas mal formadas y ediciones que no se aplican.</li><li>El contexto manda. Comprueba con <code>ollama ps</code> cuánto tiene asignado; si es de unos pocos miles de tokens, el agente se ahoga al leer dos ficheros. Crea una variante con más:</li></ul>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>FROM qwen3:8b
+PARAMETER num_ctx 32768</code></pre></div>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>ollama create qwen3-32k -f Modelfile</code></pre></div>
+<ul><li>Más contexto exige más memoria. Si el modelo no cabe en la GPU, irá muy lento.</li></ul>
+<p>Estrategia sensata: local para explorar, resumir y tareas mecánicas o confidenciales; un modelo grande para cambios de diseño.</p>
+<h2 id="modelo-por-defecto-y-modelo-barato">Modelo por defecto y modelo barato</h2>
+<div class="codigo"><span>jsonc</span><button type="button">Copiar</button><pre tabindex="0"><code>{
+  &quot;$schema&quot;: &quot;https://opencode.ai/config.json&quot;,
+  &quot;model&quot;: &quot;anthropic/claude-sonnet-5-6&quot;,
+  &quot;agents&quot;: {
+    &quot;title&quot;: { &quot;model&quot;: &quot;ollama/qwen3:8b&quot; }
+  }
+}</code></pre></div>
+<p>El agente interno <code>title</code> pone nombre a las sesiones. Es un trabajo trivial y puede hacerlo un modelo local.</p>
+<h2 id="limitar-proveedores">Limitar proveedores</h2>
+<p>Si solo quieres usar algunos, dilo con una política. Primero se prohíbe todo y luego se abren las excepciones:</p>
+<div class="codigo"><span>jsonc</span><button type="button">Copiar</button><pre tabindex="0"><code>{
+  &quot;$schema&quot;: &quot;https://opencode.ai/config.json&quot;,
+  &quot;policies&quot;: [
+    { &quot;action&quot;: &quot;provider.use&quot;, &quot;resource&quot;: &quot;*&quot;, &quot;effect&quot;: &quot;deny&quot; },
+    { &quot;action&quot;: &quot;provider.use&quot;, &quot;resource&quot;: &quot;anthropic&quot;, &quot;effect&quot;: &quot;allow&quot; },
+    { &quot;action&quot;: &quot;provider.use&quot;, &quot;resource&quot;: &quot;ollama&quot;, &quot;effect&quot;: &quot;allow&quot; }
+  ]
+}</code></pre></div>
+<p>En la configuración global, esto no lo puede reabrir ningún repositorio.</p>
+<h2 id="verificacion">Verificación</h2>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>opencode run --model ollama/qwen3:8b &quot;Responde solo: funciona&quot;</code></pre></div>
+<p>Repite con tu modelo remoto. Si ambos contestan, el módulo está superado.</p>
+<div class="aviso-curso warning"><p class="rotulo">Errores habituales</p><ul><li>Copiar identificadores de un artículo, incluido este. Cambian con cada generación: sácalos de <code>opencode models</code>.</li><li>Definir la clave en la terminal y no entender por qué el servicio no la ve.</li><li>Dar por local un modelo solo porque aparece bajo <code>ollama/</code>: Ollama también ofrece modelos en la nube.</li></ul></div><nav class="pasar" aria-label="Módulos"><a href="instalacion.html">Anterior: Instalación en Debian</a><a href="interfaz-de-terminal.html">Siguiente: La interfaz de terminal</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

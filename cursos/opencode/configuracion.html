@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Configuración y precedencia · Curso de OpenCode</title><meta name="description" content="Qué capa manda y cómo comprobarlo."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/opencode/configuracion.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Configuración y precedencia · Curso de OpenCode"><meta property="og:description" content="Qué capa manda y cómo comprobarlo."><meta property="og:url" content="https://marvelwar.com/cursos/opencode/configuracion.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de OpenCode</a> · Módulo 06</p><h1>Configuración y precedencia</h1><p>Qué capa manda y cómo comprobarlo.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#las-capas-se-fusionan">Las capas se fusionan</a><a href="#ver-que-se-ha-cargado">Ver qué se ha cargado</a><a href="#una-configuracion-global-razonable">Una configuración global razonable</a><a href="#claves-que-conviene-conocer">Claves que conviene conocer</a><a href="#variables">Variables</a><a href="#practica">Práctica</a></aside><article class="curso"><div class="aviso-curso abstract"><p class="rotulo">Objetivo</p><p>Saber qué configuración está activa en un directorio y por qué.</p></div>
+<h2 id="las-capas-se-fusionan">Las capas se fusionan</h2>
+<p>La configuración admite JSON y JSONC, con comentarios. Lo esencial: las capas <strong>se combinan, no se reemplazan</strong>. Si la global define <code>update</code> y la del proyecto define <code>model</code>, el resultado tiene ambas. Solo se pisa lo que está en conflicto.</p>
+<p>De menor a mayor prioridad:</p>
+<ol><li><strong>Global</strong>: <code>~/.config/opencode/opencode.jsonc</code>.</li><li><strong>Proyecto</strong>: los <code>opencode.jsonc</code> desde el directorio más lejano hasta el actual.</li><li><strong>Carpetas <code>.opencode/</code></strong>, en el mismo orden. Pisan a los anteriores.</li><li><strong>Sistema</strong>: <code>/etc/opencode/opencode.json</code>. Requiere root.</li><li><strong>Preferencias gestionadas</strong>: MDM en macOS o directiva de grupo en Windows.</li></ol>
+<p>Las dos últimas permiten imponer una política corporativa; las vemos en el <a href="despliegue-corporativo.html">módulo 14</a>.</p>
+<div class="aviso-curso important"><p class="rotulo">Las políticas van al revés</p><p>En <code>policies</code> manda la capa <strong>más general</strong>: un repositorio no puede reabrir lo que tú prohíbes en tu configuración global. En <code>permissions</code> ocurre lo contrario, y el proyecto puede relajar tus reglas. Esta diferencia es la base del módulo siguiente.</p></div>
+<h2 id="ver-que-se-ha-cargado">Ver qué se ha cargado</h2>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>opencode debug config</code></pre></div>
+<p>Muestra las fuentes que OpenCode ha leído. Cuando algo «no se aplica», empieza aquí.</p>
+<h2 id="una-configuracion-global-razonable">Una configuración global razonable</h2>
+<p><code>~/.config/opencode/opencode.jsonc</code>:</p>
+<div class="codigo"><span>jsonc</span><button type="button">Copiar</button><pre tabindex="0"><code>{
+  &quot;$schema&quot;: &quot;https://opencode.ai/config.json&quot;,
+  &quot;model&quot;: &quot;anthropic/claude-sonnet-5-6&quot;,
+  &quot;default_agent&quot;: &quot;plan&quot;,
+  &quot;update&quot;: &quot;notify&quot;,
+  &quot;share&quot;: &quot;disabled&quot;,
+  &quot;formatter&quot;: true,
+  &quot;permissions&quot;: [
+    { &quot;action&quot;: &quot;edit&quot;, &quot;resource&quot;: &quot;*&quot;, &quot;effect&quot;: &quot;ask&quot; },
+    { &quot;action&quot;: &quot;shell&quot;, &quot;resource&quot;: &quot;*&quot;, &quot;effect&quot;: &quot;ask&quot; },
+    { &quot;action&quot;: &quot;external_directory&quot;, &quot;resource&quot;: &quot;*&quot;, &quot;effect&quot;: &quot;ask&quot; }
+  ],
+  &quot;watcher&quot;: {
+    &quot;ignore&quot;: [&quot;node_modules/**&quot;, &quot;dist/**&quot;, &quot;vendor/**&quot;]
+  }
+}</code></pre></div>
+<p>Las decisiones que hay detrás:</p>
+<ul><li><code>default_agent: plan</code>. Arrancas analizando y pasas a Build cuando tú decides.</li><li><code>share: disabled</code>. Nada de publicar sesiones por accidente.</li><li><code>permissions</code> en <code>ask</code>. De serie casi todo está permitido.</li></ul>
+<p>Los agentes propios añaden sus reglas detrás de estas, así que una regla más permisiva en un agente gana.</p>
+<h2 id="claves-que-conviene-conocer">Claves que conviene conocer</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Clave</th><th>Para qué</th></tr></thead><tbody><tr><td><code>model</code></td><td>Modelo por defecto</td></tr><tr><td><code>providers</code></td><td>Proveedores y sus ajustes</td></tr><tr><td><code>permissions</code></td><td>Qué puede hacer el agente (módulo 7)</td></tr><tr><td><code>policies</code></td><td>Prohibiciones que no se pueden relajar (módulos 7 y 14)</td></tr><tr><td><code>agents</code></td><td>Agentes (módulo 8)</td></tr><tr><td><code>commands</code></td><td>Comandos propios (módulo 9)</td></tr><tr><td><code>mcp.servers</code></td><td>Servidores MCP (módulo 10)</td></tr><tr><td><code>skills</code></td><td>Carpetas o catálogos de skills adicionales (módulo 11)</td></tr><tr><td><code>plugins</code></td><td>Plugins (módulo 13)</td></tr><tr><td><code>instructions</code></td><td>Ficheros de reglas adicionales</td></tr><tr><td><code>formatter</code></td><td>Formatear tras cada edición; desactivado de serie</td></tr><tr><td><code>snapshots</code></td><td><code>false</code> desactiva las instantáneas de <code>/undo</code></td></tr><tr><td><code>compaction</code></td><td>Compactación automática del contexto</td></tr><tr><td><code>watcher.ignore</code></td><td>Rutas que no se vigilan</td></tr><tr><td><code>shell</code></td><td>Intérprete para los comandos</td></tr></tbody></table></div>
+<h2 id="variables">Variables</h2>
+<p>Sirven para no escribir secretos en un fichero que irá a Git:</p>
+<div class="codigo"><span>jsonc</span><button type="button">Copiar</button><pre tabindex="0"><code>{
+  &quot;$schema&quot;: &quot;https://opencode.ai/config.json&quot;,
+  &quot;providers&quot;: {
+    &quot;anthropic&quot;: {
+      &quot;settings&quot;: { &quot;apiKey&quot;: &quot;{file:~/.secrets/anthropic-key}&quot; }
+    }
+  }
+}</code></pre></div>
+<p><code>{env:NOMBRE}</code> toma una variable de entorno y <code>{file:ruta}</code>, el contenido de un fichero. Si no existen, se sustituyen por una <strong>cadena vacía, sin avisar</strong>.</p>
+<h2 id="practica">Práctica</h2>
+<ol><li>Crea la configuración global anterior.</li><li>En un proyecto, crea <code>opencode.jsonc</code> con solo <code>$schema</code> y otro <code>model</code>.</li><li>Ejecuta <code>opencode debug config</code> dentro y fuera del proyecto, y compara.</li><li>Abre OpenCode en el proyecto y comprueba que usa el modelo nuevo y sigue pidiendo permiso para editar. Eso es la fusión funcionando.</li></ol>
+<div class="aviso-curso warning"><p class="rotulo">Errores habituales</p><ul><li>Mezclar ficheros: tema, atajos y avisos van en <code>cli.json</code>.</li><li>Subir a Git rutas personales o claves dentro del <code>opencode.jsonc</code> del proyecto.</li><li>Usar a la vez <code>opencode.jsonc</code> y <code>.opencode/opencode.jsonc</code> en el mismo árbol. Elige uno.</li></ul></div><nav class="pasar" aria-label="Módulos"><a href="reglas-del-proyecto.html">Anterior: Reglas del proyecto</a><a href="permisos-y-seguridad.html">Siguiente: Permisos y seguridad</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

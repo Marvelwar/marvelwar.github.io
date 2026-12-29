@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plugins · Curso de OpenCode</title><meta name="description" content="Registro de comandos y herramientas propias."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/opencode/plugins.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Plugins · Curso de OpenCode"><meta property="og:description" content="Registro de comandos y herramientas propias."><meta property="og:url" content="https://marvelwar.com/cursos/opencode/plugins.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de OpenCode</a> · Módulo 13</p><h1>Plugins</h1><p>Registro de comandos y herramientas propias.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#antes-de-escribir-uno">Antes de escribir uno</a><a href="#donde-se-cargan">Dónde se cargan</a><a href="#estructura">Estructura</a><a href="#practica-registro-de-comandos">Práctica: registro de comandos</a><a href="#practica-una-herramienta-propia">Práctica: una herramienta propia</a><a href="#si-algo-se-rompe">Si algo se rompe</a></aside><article class="curso"><div class="aviso-curso abstract"><p class="rotulo">Objetivo</p><p>Modificar el comportamiento de OpenCode y darle herramientas que no existen.</p></div>
+<h2 id="antes-de-escribir-uno">Antes de escribir uno</h2>
+<p>Un plugin es código que se ejecuta con tus permisos dentro del servidor. Comprueba si basta con algo más sencillo:</p>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Necesitas</th><th>Usa</th></tr></thead><tbody><tr><td>Avisos al terminar</td><td><code>attention</code> en <code>cli.json</code> (<a href="interfaz-de-terminal.html">módulo 4</a>)</td></tr><tr><td>Impedir la lectura de <code>.env</code></td><td>Permisos o políticas (<a href="permisos-y-seguridad.html">módulo 7</a>)</td></tr><tr><td>Un procedimiento</td><td>Una skill (<a href="skills.html">módulo 11</a>)</td></tr><tr><td>Conectar un sistema externo</td><td>Un servidor MCP (<a href="servidores-mcp.html">módulo 10</a>)</td></tr></tbody></table></div>
+<p>Quedan para los plugins el registro de lo que ocurre, los controles a medida y las herramientas propias.</p>
+<div class="aviso-curso note"><p class="rotulo">Los plugins de la versión 1 no funcionan en la 2</p><p>La API es nueva. Si encuentras un ejemplo que importa <code>@opencode-ai/plugin</code>, es de la versión 1.</p></div>
+<h2 id="donde-se-cargan">Dónde se cargan</h2>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>.opencode/plugins/             proyecto
+~/.config/opencode/plugins/    global</code></pre></div>
+<p>Los publicados en npm se gestionan desde la terminal:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>opencode plugin add paquete@1.2.0
+opencode plugin list
+opencode plugin remove paquete@1.2.0</code></pre></div>
+<p>Fija la versión. Y recuerda que un repositorio ajeno puede traer plugins en <code>.opencode/plugins/</code>: revísalo <strong>antes</strong> de abrirlo.</p>
+<h2 id="estructura">Estructura</h2>
+<div class="codigo"><span>typescript</span><button type="button">Copiar</button><pre tabindex="0"><code>import { Plugin } from &quot;@opencode/plugin&quot;
+
+export default Plugin.define({
+  id: &quot;mi-plugin&quot;,
+  async setup(ctx) {
+    console.log(`Cargado en ${ctx.location.directory}`)
+  },
+})</code></pre></div>
+<p>En <code>setup</code> se registra todo lo que el plugin aporta:</p>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Llamada</th><th>Para qué</th></tr></thead><tbody><tr><td><code>ctx.tool.hook(&quot;execute.before&quot;, …)</code></td><td>Revisar o bloquear una herramienta</td></tr><tr><td><code>ctx.tool.hook(&quot;execute.after&quot;, …)</code></td><td>Ver el resultado</td></tr><tr><td><code>ctx.shell.hook(&quot;create.before&quot;, …)</code></td><td>Ver o cambiar un comando, su entorno y su tiempo límite</td></tr><tr><td><code>ctx.tool.transform(…)</code></td><td>Añadir herramientas</td></tr><tr><td><code>ctx.session.hook(&quot;context&quot;, …)</code></td><td>Añadir contexto a la petición</td></tr><tr><td><code>ctx.event.subscribe(…)</code></td><td>Reaccionar a eventos</td></tr></tbody></table></div>
+<h2 id="practica-registro-de-comandos">Práctica: registro de comandos</h2>
+<p>Deja constancia de cada comando que se lanza. En <code>~/.config/opencode/plugins/auditoria.ts</code>:</p>
+<div class="codigo"><span>typescript</span><button type="button">Copiar</button><pre tabindex="0"><code>import { Plugin } from &quot;@opencode/plugin&quot;
+import { appendFile, mkdir } from &quot;node:fs/promises&quot;
+import { homedir } from &quot;node:os&quot;
+import { join } from &quot;node:path&quot;
+
+const carpeta = join(homedir(), &quot;.local&quot;, &quot;state&quot;, &quot;opencode-auditoria&quot;)
+
+export default Plugin.define({
+  id: &quot;local.auditoria&quot;,
+  async setup(ctx) {
+    await mkdir(carpeta, { recursive: true, mode: 0o700 })
+    await ctx.shell.hook(&quot;create.before&quot;, async (event) =&gt; {
+      const linea = JSON.stringify({
+        fecha: new Date().toISOString(),
+        directorio: event.cwd,
+        comando: event.command,
+      })
+      await appendFile(join(carpeta, &quot;comandos.jsonl&quot;), linea + &quot;\n&quot;, { mode: 0o600 })
+    })
+  },
+})</code></pre></div>
+<p>Verificación: comprueba que aparece en la lista, pide al agente que ejecute <code>git status</code> y mira el registro.</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>opencode plugin list
+tail -n 3 ~/.local/state/opencode-auditoria/comandos.jsonl | jq .</code></pre></div>
+<p>Dos límites. Un comando puede llevar una clave en sus argumentos, y quedará escrita. Y como el fichero es de tu usuario, sirve para reconstruir lo ocurrido, no como prueba ante terceros; para eso hay que enviarlo a un sistema central.</p>
+<h2 id="practica-una-herramienta-propia">Práctica: una herramienta propia</h2>
+<p>Consulta el estado de un servicio y nada más. Es preferible a permitir <code>systemctl</code> entero:</p>
+<div class="codigo"><span>typescript</span><button type="button">Copiar</button><pre tabindex="0"><code>import { Plugin } from &quot;@opencode/plugin&quot;
+import { execFile } from &quot;node:child_process&quot;
+
+const estado = (servicio: string) =&gt;
+  new Promise&lt;string&gt;((resolve) =&gt; {
+    execFile(&quot;systemctl&quot;, [&quot;is-active&quot;, &quot;--&quot;, servicio], { timeout: 5000 }, (error, salida) =&gt; {
+      resolve(salida.trim() || `sin respuesta: ${error?.message ?? &quot;desconocido&quot;}`)
+    })
+  })
+
+export default Plugin.define({
+  id: &quot;local.servicios&quot;,
+  async setup(ctx) {
+    await ctx.tool.transform((editor) =&gt; {
+      editor.add({
+        name: &quot;estado_servicio&quot;,
+        description: &quot;Indica si un servicio systemd de este equipo está activo&quot;,
+        input: {
+          type: &quot;object&quot;,
+          properties: { servicio: { type: &quot;string&quot; } },
+          required: [&quot;servicio&quot;],
+          additionalProperties: false,
+        },
+        async execute(input) {
+          const { servicio } = input as { servicio: string }
+          if (!/^[A-Za-z0-9@_.-]+$/.test(servicio)) throw new Error(&quot;Nombre de servicio no válido&quot;)
+          return { content: await estado(servicio) }
+        },
+      })
+    })
+  },
+})</code></pre></div>
+<p>Lo importante: el nombre se valida y se pasa como argumento, no dentro de una cadena de shell. Lo que escribe el modelo es entrada no fiable.</p>
+<h2 id="si-algo-se-rompe">Si algo se rompe</h2>
+<p>Un error en <code>execute.before</code> bloquea la herramienta. Es lo que permite usarlo como control, pero un fallo tuyo bloquea igual. Para desactivar un plugin, añade su identificador con un guion delante:</p>
+<div class="codigo"><span>jsonc</span><button type="button">Copiar</button><pre tabindex="0"><code>{
+  &quot;$schema&quot;: &quot;https://opencode.ai/config.json&quot;,
+  &quot;plugins&quot;: [&quot;-local.auditoria&quot;]
+}</code></pre></div>
+<p>El registro del servidor dice qué ha fallado:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>grep 'role=server' ~/.local/share/opencode/log/opencode.log | tail -n 30</code></pre></div>
+<div class="aviso-curso warning"><p class="rotulo">Errores habituales</p><ul><li>Escribir un plugin para algo que resuelve una regla de permisos.</li><li>Dejar que un plugin de seguridad falle en silencio. Pruébalo con el caso que debe bloquear.</li></ul></div><nav class="pasar" aria-label="Módulos"><a href="automatizacion.html">Anterior: Automatización sin interfaz</a><a href="despliegue-corporativo.html">Siguiente: Despliegue corporativo</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

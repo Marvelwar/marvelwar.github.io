@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comandos personalizados · Curso de OpenCode</title><meta name="description" content="Tus peticiones repetidas, convertidas en órdenes."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/opencode/comandos.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Comandos personalizados · Curso de OpenCode"><meta property="og:description" content="Tus peticiones repetidas, convertidas en órdenes."><meta property="og:url" content="https://marvelwar.com/cursos/opencode/comandos.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de OpenCode</a> · Módulo 09</p><h1>Comandos personalizados</h1><p>Tus peticiones repetidas, convertidas en órdenes.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#que-es-un-comando">Qué es un comando</a><a href="#sintaxis">Sintaxis</a><a href="#tres-comandos-utiles">Tres comandos útiles</a><a href="#campos-de-la-cabecera">Campos de la cabecera</a><a href="#practica">Práctica</a></aside><article class="curso"><div class="aviso-curso abstract"><p class="rotulo">Objetivo</p><p>Convertir las peticiones que repites en comandos propios.</p></div>
+<h2 id="que-es-un-comando">Qué es un comando</h2>
+<p>Una plantilla de petición con nombre. Es un fichero Markdown: el nombre es el comando y el cuerpo, la petición.</p>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>~/.config/opencode/commands/   para todos tus proyectos
+.opencode/commands/            para un proyecto</code></pre></div>
+<p>Los cambios se cargan solos al guardar.</p>
+<h2 id="sintaxis">Sintaxis</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Escribes</th><th>Resultado</th></tr></thead><tbody><tr><td><code>$ARGUMENTS</code></td><td>Todo lo que vaya detrás del comando</td></tr><tr><td><code>$1</code>, <code>$2</code>…</td><td>Argumentos por posición. El último recoge el resto</td></tr><tr><td><code>!`orden`</code></td><td>Ejecuta la orden e inserta su salida</td></tr></tbody></table></div>
+<p>Si la plantilla no usa argumentos, lo que escribas se añade al final. Una ruta con <code>@</code> dentro de la plantilla es texto normal: no adjunta el fichero, pero el agente puede leerlo.</p>
+<div class="aviso-curso danger"><p class="rotulo">Los bloques de shell no pasan por los permisos</p><p>Las órdenes entre <code>!`</code> y <code>`</code> se ejecutan antes de llegar al agente y <strong>sin pedir confirmación</strong>. Nunca metas ahí un argumento que venga de fuera, y revisa los comandos de un repositorio ajeno antes de usarlos.</p></div>
+<h2 id="tres-comandos-utiles">Tres comandos útiles</h2>
+<p><code>.opencode/commands/revisa.md</code>, para repasar lo pendiente:</p>
+<div class="codigo"><span>markdown</span><button type="button">Copiar</button><pre tabindex="0"><code>---
+description: Revisa los cambios sin confirmar
+agent: plan
+---
+
+Estado:
+
+!`git status --short --branch`
+
+Cambios:
+
+!`git diff HEAD`
+
+Busca errores lógicos, casos límite sin cubrir, regresiones de seguridad
+y conflictos con las convenciones de AGENTS.md.
+
+No propongas mejoras de estilo salvo que afecten a la corrección.
+Si no hay nada relevante, dilo en una línea.</code></pre></div>
+<p><code>~/.config/opencode/commands/mensaje-commit.md</code>, con un modelo local porque es trabajo mecánico:</p>
+<div class="codigo"><span>markdown</span><button type="button">Copiar</button><pre tabindex="0"><code>---
+description: Propone un mensaje de commit para lo preparado
+agent: plan
+model: ollama/qwen3:8b
+---
+
+Cambios preparados:
+
+!`git diff --cached`
+
+Últimos commits, para imitar el estilo:
+
+!`git log --oneline -10`
+
+Escribe un mensaje de commit con el mismo estilo.
+Devuelve solo el mensaje.</code></pre></div>
+<p><code>.opencode/commands/runbook.md</code>, que delega en el subagente del <a href="agentes-y-subagentes.html">módulo 8</a>:</p>
+<div class="codigo"><span>markdown</span><button type="button">Copiar</button><pre tabindex="0"><code>---
+description: Genera un procedimiento operativo a partir de un script
+agent: documentador
+subagent: true
+---
+
+Lee el script $1 y escribe su procedimiento en `docs/runbooks/`,
+con el mismo nombre base y estos apartados:
+
+1. Qué hace y cuándo se ejecuta
+2. Requisitos: permisos, conectividad y módulos
+3. Parámetros y valores habituales
+4. Procedimiento paso a paso
+5. Verificación
+6. Marcha atrás
+7. Errores conocidos
+
+Si algo no se deduce del script, escribe «Pendiente de confirmar». No lo inventes.</code></pre></div>
+<p>Se usa así:</p>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>/runbook scripts/copias/restaurar.ps1</code></pre></div>
+<h2 id="campos-de-la-cabecera">Campos de la cabecera</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Campo</th><th>Notas</th></tr></thead><tbody><tr><td><code>description</code></td><td>Texto de la lista de comandos</td></tr><tr><td><code>agent</code></td><td>Agente que lo ejecuta</td></tr><tr><td><code>model</code></td><td>Modelo solo para este comando</td></tr><tr><td><code>subagent</code></td><td><code>true</code> lo ejecuta aparte y en segundo plano; <code>false</code>, en la sesión actual</td></tr></tbody></table></div>
+<p><code>subagent: true</code> es la clave de los comandos ruidosos: a tu sesión solo llega la conclusión.</p>
+<h2 id="practica">Práctica</h2>
+<p>Crea los tres comandos y un cuarto tuyo. Buen candidato: la petición que más veces has escrito este mes.</p>
+<p>Para verificarlo, prepara un cambio con un error a propósito y ejecuta <code>/revisa</code>. Tiene que encontrarlo.</p>
+<div class="aviso-curso warning"><p class="rotulo">Errores habituales</p><ul><li>Dar a un comando el nombre de uno interno. El tuyo lo sustituye.</li><li>Insertar la salida completa de un <code>git diff</code> enorme. Acota la ruta o usa <code>--stat</code>.</li></ul></div><nav class="pasar" aria-label="Módulos"><a href="agentes-y-subagentes.html">Anterior: Agentes y subagentes</a><a href="servidores-mcp.html">Siguiente: Servidores MCP</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

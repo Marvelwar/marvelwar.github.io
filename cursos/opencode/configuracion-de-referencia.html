@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Configuración de referencia · Curso de OpenCode</title><meta name="description" content="Un opencode.jsonc completo y comentado."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/opencode/configuracion-de-referencia.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Configuración de referencia · Curso de OpenCode"><meta property="og:description" content="Un opencode.jsonc completo y comentado."><meta property="og:url" content="https://marvelwar.com/cursos/opencode/configuracion-de-referencia.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de OpenCode</a></p><h1>Configuración de referencia</h1><p>Un opencode.jsonc completo y comentado.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong></aside><article class="curso"><p>Una configuración global completa y prudente, para <code>~/.config/opencode/opencode.jsonc</code>. Cambia los modelos y quita lo que no uses.</p>
+<div class="codigo"><span>jsonc</span><button type="button">Copiar</button><pre tabindex="0"><code>{
+  &quot;$schema&quot;: &quot;https://opencode.ai/config.json&quot;,
+
+  // Modelos
+  &quot;model&quot;: &quot;anthropic/claude-sonnet-5-6&quot;,
+
+  // Comportamiento
+  &quot;default_agent&quot;: &quot;plan&quot;,
+  &quot;update&quot;: &quot;notify&quot;,
+  &quot;share&quot;: &quot;disabled&quot;,
+  &quot;snapshots&quot;: true,
+  &quot;formatter&quot;: true,
+  &quot;compaction&quot;: { &quot;auto&quot;: true, &quot;keep&quot;: { &quot;tokens&quot;: 15000 } },
+  &quot;watcher&quot;: { &quot;ignore&quot;: [&quot;node_modules/**&quot;, &quot;dist/**&quot;, &quot;vendor/**&quot;] },
+
+  // Permisos: gana la última regla que coincide
+  &quot;permissions&quot;: [
+    { &quot;action&quot;: &quot;edit&quot;, &quot;resource&quot;: &quot;*&quot;, &quot;effect&quot;: &quot;ask&quot; },
+    { &quot;action&quot;: &quot;external_directory&quot;, &quot;resource&quot;: &quot;*&quot;, &quot;effect&quot;: &quot;ask&quot; },
+    { &quot;action&quot;: &quot;webfetch&quot;, &quot;resource&quot;: &quot;*&quot;, &quot;effect&quot;: &quot;ask&quot; },
+    { &quot;action&quot;: &quot;read&quot;, &quot;resource&quot;: &quot;*.env&quot;, &quot;effect&quot;: &quot;deny&quot; },
+    { &quot;action&quot;: &quot;read&quot;, &quot;resource&quot;: &quot;*.env.*&quot;, &quot;effect&quot;: &quot;deny&quot; },
+    { &quot;action&quot;: &quot;read&quot;, &quot;resource&quot;: &quot;*.env.example&quot;, &quot;effect&quot;: &quot;allow&quot; },
+    { &quot;action&quot;: &quot;shell&quot;, &quot;resource&quot;: &quot;*&quot;, &quot;effect&quot;: &quot;ask&quot; },
+    { &quot;action&quot;: &quot;shell&quot;, &quot;resource&quot;: &quot;git status *&quot;, &quot;effect&quot;: &quot;allow&quot; },
+    { &quot;action&quot;: &quot;shell&quot;, &quot;resource&quot;: &quot;git diff *&quot;, &quot;effect&quot;: &quot;allow&quot; },
+    { &quot;action&quot;: &quot;shell&quot;, &quot;resource&quot;: &quot;git log *&quot;, &quot;effect&quot;: &quot;allow&quot; },
+    { &quot;action&quot;: &quot;shell&quot;, &quot;resource&quot;: &quot;git * --output*&quot;, &quot;effect&quot;: &quot;deny&quot; }
+  ],
+
+  // Políticas: ningún proyecto puede relajarlas
+  &quot;policies&quot;: [
+    { &quot;action&quot;: &quot;provider.use&quot;, &quot;resource&quot;: &quot;*&quot;, &quot;effect&quot;: &quot;deny&quot; },
+    { &quot;action&quot;: &quot;provider.use&quot;, &quot;resource&quot;: &quot;anthropic&quot;, &quot;effect&quot;: &quot;allow&quot; },
+    { &quot;action&quot;: &quot;provider.use&quot;, &quot;resource&quot;: &quot;ollama&quot;, &quot;effect&quot;: &quot;allow&quot; },
+    { &quot;action&quot;: &quot;tool.use&quot;, &quot;resource&quot;: &quot;shell:sudo *&quot;, &quot;effect&quot;: &quot;deny&quot; },
+    { &quot;action&quot;: &quot;tool.use&quot;, &quot;resource&quot;: &quot;shell:git push *&quot;, &quot;effect&quot;: &quot;deny&quot; },
+    { &quot;action&quot;: &quot;tool.use&quot;, &quot;resource&quot;: &quot;read:*/.ssh/*&quot;, &quot;effect&quot;: &quot;deny&quot; }
+  ],
+
+  // Agentes; los de instrucciones largas, mejor en ficheros Markdown
+  &quot;agents&quot;: {
+    &quot;title&quot;: { &quot;model&quot;: &quot;ollama/qwen3:8b&quot; }
+  },
+
+  // Extensiones
+  &quot;mcp&quot;: { &quot;servers&quot;: {} },
+  &quot;plugins&quot;: []
+}</code></pre></div>
+<p>Los motivos de cada bloque están en los módulos <a href="configuracion.html">6</a> y <a href="permisos-y-seguridad.html">7</a>.</p><nav class="pasar" aria-label="Módulos"><a href="chuleta-terminal.html">Anterior: Chuleta de la terminal</a><a href="solucion-de-problemas.html">Siguiente: Solución de problemas</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

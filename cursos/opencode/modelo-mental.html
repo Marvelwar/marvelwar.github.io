@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Modelo mental · Curso de OpenCode</title><meta name="description" content="Qué se ejecuta en tu máquina, qué viaja al proveedor y dónde está cada cosa."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/opencode/modelo-mental.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Modelo mental · Curso de OpenCode"><meta property="og:description" content="Qué se ejecuta en tu máquina, qué viaja al proveedor y dónde está cada cosa."><meta property="og:url" content="https://marvelwar.com/cursos/opencode/modelo-mental.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de OpenCode</a> · Módulo 01</p><h1>Modelo mental</h1><p>Qué se ejecuta en tu máquina, qué viaja al proveedor y dónde está cada cosa.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#que-es">Qué es</a><a href="#las-seis-piezas">Las seis piezas</a><a href="#cliente-y-servidor">Cliente y servidor</a><a href="#rutas-en-linux">Rutas en Linux</a><a href="#practica">Práctica</a></aside><article class="curso"><div class="aviso-curso info"><p class="rotulo">Vigencia</p><p>Revisado en diciembre de 2026 con la documentación oficial de <strong>OpenCode 2</strong> (versión 2.7). Es un curso independiente, sin relación con el proyecto. OpenCode cambia deprisa: ante la duda manda <code>opencode --help</code>. Si vienes de la versión 1, empieza por <a href="migrar-desde-v1.html">Migrar desde OpenCode 1</a>.</p></div>
+<div class="aviso-curso abstract"><p class="rotulo">Objetivo</p><p>Entender la arquitectura antes de tocar la configuración, para que después todo encaje.</p></div>
+<h2 id="que-es">Qué es</h2>
+<p>OpenCode es un agente de programación de código abierto. Se ejecuta en tu máquina y trabaja en bucle:</p>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>tu petición
+   ↓
+el modelo decide qué herramienta usar (leer, buscar, shell, editar…)
+   ↓
+OpenCode ejecuta esa herramienta EN TU MÁQUINA
+   ↓
+el resultado vuelve al modelo
+   ↓
+repite hasta que el modelo da la tarea por terminada</code></pre></div>
+<p>Tres consecuencias que conviene tener claras desde el principio:</p>
+<ol><li><strong>El modelo no está en tu máquina</strong>, salvo que uses uno local. Al proveedor viajan tu petición, los fragmentos de código que el agente lee y las salidas de los comandos.</li><li><strong>Las herramientas sí se ejecutan en tu máquina</strong>, con tus permisos de usuario. Un comando que decida lanzar el agente es un comando real. Por eso el <a href="permisos-y-seguridad.html">módulo 7</a> es el más importante del curso.</li><li><strong>No depende de un proveedor.</strong> Los agentes, las reglas, los permisos y los comandos son tuyos; el modelo se cambia en una línea.</li></ol>
+<h2 id="las-seis-piezas">Las seis piezas</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Pieza</th><th>Qué es</th><th>Dónde se define</th></tr></thead><tbody><tr><td><strong>Proveedor y modelo</strong></td><td>De dónde sale la inteligencia</td><td><code>providers</code>, <code>model</code></td></tr><tr><td><strong>Agente</strong></td><td>Instrucciones, permisos y modelo con un nombre</td><td><code>agents/*.md</code> o <code>agents</code></td></tr><tr><td><strong>Herramientas</strong></td><td>Lo que el agente puede hacer: <code>read</code>, <code>edit</code>, <code>shell</code>, <code>grep</code>, <code>webfetch</code>, <code>subagent</code>, <code>skill</code>…</td><td>De serie, por MCP o por plugins</td></tr><tr><td><strong>Permisos</strong></td><td>Qué puede usar y sobre qué</td><td><code>permissions</code></td></tr><tr><td><strong>Reglas</strong></td><td>Contexto permanente del proyecto</td><td><code>AGENTS.md</code></td></tr><tr><td><strong>Sesión</strong></td><td>La conversación y las instantáneas para deshacer</td><td>Base de datos local</td></tr></tbody></table></div>
+<h2 id="cliente-y-servidor">Cliente y servidor</h2>
+<p>La versión 2 separa dos partes. Un <strong>servicio en segundo plano</strong>, uno por usuario, guarda las sesiones, los permisos y los plugins. Las interfaces son <strong>clientes</strong> que se conectan a él:</p>
+<ul><li><strong>Terminal</strong> (<code>opencode</code>): la interfaz completa. Existe otra mínima, <code>opencode mini</code>.</li><li><strong>Línea de comandos</strong> (<code>opencode run &quot;…&quot;</code>): para scripts y automatización.</li><li><strong>Aplicación de escritorio</strong>: para Linux, macOS y Windows.</li><li><strong>Web</strong> (<code>opencode pair</code>): la misma sesión desde el navegador.</li><li><strong>Editores</strong>: mediante el protocolo ACP (<code>opencode acp</code>).</li></ul>
+<p>Esto explica un despiste frecuente: una variable de entorno que defines en tu terminal <strong>no llega</strong> al servicio si ya estaba en marcha. Lo resolvemos en el <a href="proveedores-y-modelos.html">módulo 3</a>.</p>
+<h2 id="rutas-en-linux">Rutas en Linux</h2>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>~/.config/opencode/opencode.jsonc     configuración global
+~/.config/opencode/cli.json           ajustes de la interfaz de terminal
+~/.config/opencode/AGENTS.md          reglas globales
+~/.config/opencode/agents/            agentes globales
+~/.config/opencode/commands/          comandos globales
+~/.config/opencode/skills/            skills globales
+~/.config/opencode/plugins/           plugins globales
+~/.local/share/opencode/opencode.db   sesiones y credenciales
+~/.local/share/opencode/log/          registro
+/etc/opencode/                        configuración gestionada (requiere root)
+
+./opencode.jsonc                      configuración del proyecto
+./AGENTS.md                           reglas del proyecto
+./.opencode/                          agentes, comandos, skills y plugins del proyecto</code></pre></div>
+<p>La base de datos contiene credenciales y el contenido de tus sesiones. Trátala como información sensible: ni en copias sin cifrar ni en carpetas compartidas.</p>
+<h2 id="practica">Práctica</h2>
+<p>Con OpenCode ya instalado (módulo 2), comprueba las rutas reales de tu equipo:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>opencode debug paths
+opencode service status</code></pre></div>
+<div class="aviso-curso warning"><p class="rotulo">Errores habituales</p><ul><li>Pensar que «código abierto» implica «todo local». El agente es local; el modelo no, salvo que lo configures así.</li><li>Pensar que el agente Plan es un entorno aislado. No lo es: es un agente con permisos restringidos, y esos permisos se pueden cambiar.</li></ul></div><nav class="pasar" aria-label="Módulos"><a href="index.html">Índice del curso</a><a href="instalacion.html">Siguiente: Instalación en Debian</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chuleta de la línea de comandos · Curso de OpenCode</title><meta name="description" content="Las órdenes habituales en una página."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/opencode/chuleta-cli.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Chuleta de la línea de comandos · Curso de OpenCode"><meta property="og:description" content="Las órdenes habituales en una página."><meta property="og:url" content="https://marvelwar.com/cursos/opencode/chuleta-cli.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de OpenCode</a></p><h1>Chuleta de la línea de comandos</h1><p>Las órdenes habituales en una página.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#trabajar">Trabajar</a><a href="#proveedores-y-modelos">Proveedores y modelos</a><a href="#servidores-mcp-y-plugins">Servidores MCP y plugins</a><a href="#sesiones-y-gasto">Sesiones y gasto</a><a href="#servicio-y-servidor">Servicio y servidor</a><a href="#diagnostico-y-mantenimiento">Diagnóstico y mantenimiento</a></aside><article class="curso"><h2 id="trabajar">Trabajar</h2>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>opencode                                  # interfaz en el directorio actual
+opencode ~/proyectos/web                  # en otro directorio
+opencode mini --continue                  # interfaz mínima, última sesión
+opencode run --agent plan &quot;petición&quot;      # sin interfaz
+opencode run --file informe.md &quot;petición&quot;
+opencode run --format json &quot;petición&quot;</code></pre></div>
+<h2 id="proveedores-y-modelos">Proveedores y modelos</h2>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>opencode auth login
+opencode auth list
+opencode auth logout
+opencode models</code></pre></div>
+<h2 id="servidores-mcp-y-plugins">Servidores MCP y plugins</h2>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>opencode mcp list
+opencode mcp add nombre --url https://mcp.example.com/mcp
+opencode mcp add nombre -- orden argumento
+opencode mcp auth nombre
+opencode mcp logout nombre
+opencode plugin list
+opencode plugin add paquete@1.2.0
+opencode plugin remove paquete@1.2.0</code></pre></div>
+<h2 id="sesiones-y-gasto">Sesiones y gasto</h2>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>opencode session list --max-count 20
+opencode session export ses_ejemplo --sanitize &gt; sesion.json
+opencode session import sesion.json
+opencode session delete ses_ejemplo       # borra también las hijas
+opencode stats --days 30 --models
+opencode stats --cost</code></pre></div>
+<h2 id="servicio-y-servidor">Servicio y servidor</h2>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>opencode service status
+opencode service restart
+opencode service set env NOMBRE valor
+opencode service get hostname
+opencode pair                             # abrir en el navegador
+opencode serve --port 4096                # servidor en primer plano
+opencode --server http://127.0.0.1:4096</code></pre></div>
+<h2 id="diagnostico-y-mantenimiento">Diagnóstico y mantenimiento</h2>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>opencode debug config
+opencode debug agents
+opencode debug paths
+opencode reload
+opencode upgrade
+opencode uninstall --dry-run
+opencode --version</code></pre></div><nav class="pasar" aria-label="Módulos"><a href="despliegue-corporativo.html">Anterior: Despliegue corporativo</a><a href="chuleta-terminal.html">Siguiente: Chuleta de la terminal</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

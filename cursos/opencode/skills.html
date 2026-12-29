@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skills · Curso de OpenCode</title><meta name="description" content="Procedimientos que se cargan solo cuando hacen falta."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/opencode/skills.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Skills · Curso de OpenCode"><meta property="og:description" content="Procedimientos que se cargan solo cuando hacen falta."><meta property="og:url" content="https://marvelwar.com/cursos/opencode/skills.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de OpenCode</a> · Módulo 11</p><h1>Skills</h1><p>Procedimientos que se cargan solo cuando hacen falta.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#que-es-una-skill">Qué es una skill</a><a href="#donde-se-guardan">Dónde se guardan</a><a href="#ejemplo">Ejemplo</a><a href="#usarla">Usarla</a><a href="#permisos">Permisos</a><a href="#si-no-aparece">Si no aparece</a><a href="#practica">Práctica</a></aside><article class="curso"><div class="aviso-curso abstract"><p class="rotulo">Objetivo</p><p>Empaquetar procedimientos que el agente carga solo cuando los necesita.</p></div>
+<h2 id="que-es-una-skill">Qué es una skill</h2>
+<p>Una carpeta con un fichero <code>SKILL.md</code>. El agente ve el nombre y la descripción de todas, y lee el contenido completo <strong>solo de la que decide usar</strong>.</p>
+<div class="tabla" tabindex="0"><table><thead><tr><th></th><th><code>AGENTS.md</code></th><th>Skill</th><th>Comando</th></tr></thead><tbody><tr><td>Cuándo se carga</td><td>Siempre</td><td>Cuando hace falta</td><td>Cuando lo invocas</td></tr><tr><td>Para qué</td><td>Normas del proyecto</td><td>Procedimientos</td><td>Peticiones repetidas</td></tr></tbody></table></div>
+<h2 id="donde-se-guardan">Dónde se guardan</h2>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>~/.config/opencode/skills/&lt;nombre&gt;/SKILL.md   todos tus proyectos
+.opencode/skills/&lt;nombre&gt;/SKILL.md            un proyecto</code></pre></div>
+<p>También se leen las carpetas <code>.claude/skills</code> y <code>.agents/skills</code>, así que las que uses con Claude Code sirven sin duplicarlas.</p>
+<p>El identificador es el <strong>nombre de la carpeta</strong>; <code>name</code> es solo una etiqueta. Usa minúsculas y guiones, y haz que coincidan. <code>description</code> es lo que ve el modelo para decidir: sin ella, la skill no se anuncia.</p>
+<h2 id="ejemplo">Ejemplo</h2>
+<p><code>~/.config/opencode/skills/despliegue-wordpress/SKILL.md</code>:</p>
+<div class="codigo"><span>markdown</span><button type="button">Copiar</button><pre tabindex="0"><code>---
+name: despliegue-wordpress
+description: Despliegue y marcha atrás de cambios en sitios WordPress, con copia previa, purga de caché y verificación. Úsala al publicar temas, plugins o configuración, o al revertir un despliegue fallido.
+---
+
+## Procedimiento
+
+1. Copia de la base de datos y de los ficheros. Sin copia comprobada no se despliega.
+2. Verifica en preproducción. Si el sitio no tiene, dilo y para.
+3. Presenta los pasos concretos y espera aprobación.
+4. Despliega los ficheros. No edites directamente en producción.
+5. Purga la caché en este orden: objetos, página y CDN.
+6. Verifica portada, una entrada, un formulario y el panel.
+7. Revisa el registro de errores de PHP durante cinco minutos.
+
+## Marcha atrás
+
+Si el despliegue no cambió la base de datos, restaura solo los ficheros.
+Si la cambió, restaura ficheros y base de datos de la misma copia, y avisa antes:
+se pierde lo escrito desde entonces (pedidos, comentarios, formularios).
+Purga la caché al terminar.
+
+## Fallos frecuentes
+
+- Plugins de caché que ignoran la purga automática: compruébalo a mano.
+- Rutas absolutas guardadas en la base de datos al migrar entre entornos.</code></pre></div>
+<p>Junto a <code>SKILL.md</code> puedes poner carpetas <code>scripts/</code> y <code>references/</code>. El agente las abre solo si las instrucciones se lo indican.</p>
+<h2 id="usarla">Usarla</h2>
+<p>El agente la carga cuando la tarea encaja. Para forzarlo, menciónala:</p>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>@despliegue-wordpress prepara el despliegue del tema nuevo en preproducción</code></pre></div>
+<h2 id="permisos">Permisos</h2>
+<div class="codigo"><span>jsonc</span><button type="button">Copiar</button><pre tabindex="0"><code>{
+  &quot;$schema&quot;: &quot;https://opencode.ai/config.json&quot;,
+  &quot;permissions&quot;: [
+    { &quot;action&quot;: &quot;skill&quot;, &quot;resource&quot;: &quot;*&quot;, &quot;effect&quot;: &quot;allow&quot; },
+    { &quot;action&quot;: &quot;skill&quot;, &quot;resource&quot;: &quot;despliegue-*&quot;, &quot;effect&quot;: &quot;ask&quot; }
+  ]
+}</code></pre></div>
+<p>Con <code>deny</code>, la skill desaparece de la vista del agente. Una skill no concede permisos: si pide ejecutar algo, se aplican las reglas del <a href="permisos-y-seguridad.html">módulo 7</a>.</p>
+<h2 id="si-no-aparece">Si no aparece</h2>
+<ol><li>El fichero debe llamarse exactamente <code>SKILL.md</code>.</li><li>Debe tener <code>description</code>.</li><li>El identificador es la carpeta, y distingue mayúsculas.</li><li>Puede haber otra con el mismo nombre en una ubicación de más prioridad.</li><li>Revisa los permisos: las prohibidas no se ven.</li></ol>
+<h2 id="practica">Práctica</h2>
+<p>Escribe la skill de un procedimiento que hagas de memoria y que a otra persona le costaría reproducir. Pruébala en una sesión nueva sin mencionarla: si no se carga, mejora la descripción.</p>
+<div class="aviso-curso warning"><p class="rotulo">Errores habituales</p><ul><li>Una descripción que cuenta qué es, pero no cuándo usarla.</li><li>Instalar skills ajenas sin leerlas. Son instrucciones y a veces traen scripts.</li></ul></div><nav class="pasar" aria-label="Módulos"><a href="servidores-mcp.html">Anterior: Servidores MCP</a><a href="automatizacion.html">Siguiente: Automatización sin interfaz</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Despliegue corporativo · Curso de OpenCode</title><meta name="description" content="Políticas que el usuario no puede saltarse."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/opencode/despliegue-corporativo.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Despliegue corporativo · Curso de OpenCode"><meta property="og:description" content="Políticas que el usuario no puede saltarse."><meta property="og:url" content="https://marvelwar.com/cursos/opencode/despliegue-corporativo.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de OpenCode</a> · Módulo 14</p><h1>Despliegue corporativo</h1><p>Políticas que el usuario no puede saltarse.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#donde-va-la-configuracion-gestionada">Dónde va la configuración gestionada</a><a href="#ajuste-o-politica">Ajuste o política</a><a href="#desplegar-y-verificar">Desplegar y verificar</a><a href="#decisiones-previas">Decisiones previas</a><a href="#que-sale-realmente-del-equipo">Qué sale realmente del equipo</a><a href="#practica">Práctica</a></aside><article class="curso"><div class="aviso-curso abstract"><p class="rotulo">Objetivo</p><p>Desplegar OpenCode en varios equipos con límites que el usuario no pueda saltarse.</p></div>
+<h2 id="donde-va-la-configuracion-gestionada">Dónde va la configuración gestionada</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Sistema</th><th>Ubicación</th></tr></thead><tbody><tr><td>Linux</td><td><code>/etc/opencode/opencode.json</code></td></tr><tr><td>macOS</td><td><code>/Library/Application Support/opencode/opencode.json</code>, o preferencias por MDM</td></tr><tr><td>Windows</td><td>Directiva de grupo o Intune: valor <code>Config</code> en <code>HKLM\SOFTWARE\Policies\opencode</code></td></tr></tbody></table></div>
+<p>En Windows es preferible el registro. La carpeta <code>C:\ProgramData\opencode</code> admite por defecto que cualquier usuario añada ficheros, que se cargarían como configuración gestionada.</p>
+<h2 id="ajuste-o-politica">Ajuste o política</h2>
+<p>Un <strong>ajuste</strong> gestionado fija un valor, pero no impide que alguien añada proveedores, agentes o servidores. Y una regla de <code>permissions</code> puede quedar relajada por la de un agente, que se aplica después. Lo que deba cumplirse va en <code>policies</code>:</p>
+<div class="codigo"><span>jsonc</span><button type="button">Copiar</button><pre tabindex="0"><code>{
+  &quot;$schema&quot;: &quot;https://opencode.ai/config.json&quot;,
+  &quot;share&quot;: &quot;disabled&quot;,
+  &quot;update&quot;: &quot;disable&quot;,
+  &quot;policies&quot;: [
+    { &quot;action&quot;: &quot;provider.use&quot;, &quot;resource&quot;: &quot;*&quot;, &quot;effect&quot;: &quot;deny&quot; },
+    { &quot;action&quot;: &quot;provider.use&quot;, &quot;resource&quot;: &quot;anthropic&quot;, &quot;effect&quot;: &quot;allow&quot; },
+    { &quot;action&quot;: &quot;provider.use&quot;, &quot;resource&quot;: &quot;ollama&quot;, &quot;effect&quot;: &quot;allow&quot; },
+
+    { &quot;action&quot;: &quot;mcp.use&quot;, &quot;resource&quot;: &quot;*&quot;, &quot;effect&quot;: &quot;deny&quot; },
+    { &quot;action&quot;: &quot;mcp.use&quot;, &quot;resource&quot;: &quot;github&quot;, &quot;effect&quot;: &quot;allow&quot; },
+    { &quot;action&quot;: &quot;plugin.use&quot;, &quot;resource&quot;: &quot;*&quot;, &quot;effect&quot;: &quot;deny&quot; },
+
+    { &quot;action&quot;: &quot;tool.use&quot;, &quot;resource&quot;: &quot;external_directory:*&quot;, &quot;effect&quot;: &quot;deny&quot; },
+    { &quot;action&quot;: &quot;tool.use&quot;, &quot;resource&quot;: &quot;shell:sudo *&quot;, &quot;effect&quot;: &quot;deny&quot; },
+    { &quot;action&quot;: &quot;tool.use&quot;, &quot;resource&quot;: &quot;shell:git push *&quot;, &quot;effect&quot;: &quot;deny&quot; },
+    { &quot;action&quot;: &quot;tool.use&quot;, &quot;resource&quot;: &quot;read:*.env&quot;, &quot;effect&quot;: &quot;deny&quot; },
+
+    { &quot;action&quot;: &quot;experimental.tool.auto&quot;, &quot;resource&quot;: &quot;shell:*&quot;, &quot;effect&quot;: &quot;deny&quot; },
+    { &quot;action&quot;: &quot;experimental.permission.save&quot;, &quot;resource&quot;: &quot;*&quot;, &quot;effect&quot;: &quot;deny&quot; },
+    { &quot;action&quot;: &quot;experimental.server.pair&quot;, &quot;resource&quot;: &quot;*&quot;, &quot;effect&quot;: &quot;deny&quot; }
+  ]
+}</code></pre></div>
+<p>Las tres últimas obligan a aprobar cada comando, anulan «permitir siempre» y cierran el acceso remoto. Son experimentales: exigen la versión 2.4.6 o posterior y las antiguas <strong>las ignoran</strong>. Controla también la versión instalada.</p>
+<p>Los nombres de proveedor y de servidor los pone quien configura. Un usuario puede llamar <code>github</code> a otro servidor o cambiar la dirección de un proveedor. Define también en el fichero gestionado los que autorices, y limita la salida en el cortafuegos.</p>
+<h2 id="desplegar-y-verificar">Desplegar y verificar</h2>
+<ol><li>Prueba el fichero en un equipo.</li><li>Distribúyelo con tu herramienta habitual. En Linux, propiedad de root y permisos <code>644</code>.</li><li>Reinicia el servicio de cada usuario con <code>opencode service restart</code>.</li><li>Verifica <strong>como usuario normal</strong>, no como administrador:</li></ol>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>opencode debug config
+opencode models
+grep -i 'policy\|config' ~/.local/share/opencode/log/opencode.log | tail</code></pre></div>
+<ol start="5"><li>Intenta saltártelo: añade un proveedor prohibido, conecta otro servidor MCP y pide un <code>git push</code>. Los tres deben fallar.</li></ol>
+<p>Una política mal escrita se descarta con un aviso en el registro y las demás siguen activas. Es decir: una errata deja un hueco sin que nada parezca roto. Por eso el paso 5 no es opcional.</p>
+<h2 id="decisiones-previas">Decisiones previas</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Decisión</th><th>Recomendación</th><th>Motivo</th></tr></thead><tbody><tr><td>Proveedores</td><td>Lista blanca</td><td>Decide por dónde sale el código</td></tr><tr><td>Compartir sesiones</td><td>Desactivado</td><td>Evita publicarlas por error</td></tr><tr><td>Actualizaciones</td><td>Centralizadas</td><td>Controlas los cambios, pero alguien debe aplicarlas</td></tr><tr><td>Comandos</td><td>Aprobación siempre</td><td>De serie están permitidos</td></tr><tr><td>Fuera del proyecto</td><td>Prohibido</td><td>Limita el alcance</td></tr><tr><td>Servidores MCP y plugins</td><td>Lista blanca</td><td>Son código y servicios de terceros</td></tr><tr><td>Acceso remoto</td><td>Prohibido</td><td>Expone un proceso que ejecuta comandos</td></tr><tr><td>Modelo local</td><td>Ofrecerlo</td><td>Para repositorios confidenciales</td></tr></tbody></table></div>
+<h2 id="que-sale-realmente-del-equipo">Qué sale realmente del equipo</h2>
+<p>Conviene ser preciso al explicarlo a seguridad o a dirección:</p>
+<ul><li><strong>Al proveedor del modelo</strong>: las peticiones, los ficheros que lee el agente, las salidas de comandos y las reglas del proyecto. Es lo relevante, y depende de su contrato: retención, uso para entrenar y región.</li><li><strong>A los servidores MCP remotos y a las webs consultadas</strong>: lo que se envíe en cada llamada.</li><li><strong>A los servicios de OpenCode</strong>: la comprobación de versiones y el catálogo de modelos, y todo el tráfico del modelo si usas los suyos.</li><li><strong>Con un modelo local</strong>: nada de lo anterior hacia un proveedor, siempre que no uses web ni servidores remotos.</li></ul>
+<p>La política de privacidad de la herramienta no sustituye la evaluación del proveedor del modelo. Son dos análisis distintos.</p>
+<h2 id="practica">Práctica</h2>
+<p>En una máquina virtual, despliega la configuración anterior con un proveedor permitido y otro prohibido. Documenta en una tabla cada control, cómo intentaste saltártelo y el resultado. Esa tabla es lo que te pedirá una auditoría.</p>
+<div class="aviso-curso warning"><p class="rotulo">Errores habituales</p><ul><li>Imponer reglas sin explicar el motivo. La gente buscará cómo rodearlas.</li><li>Usar <code>{env:…}</code> o <code>{file:~/…}</code> en el fichero gestionado. El usuario controla esos valores.</li><li>Confiar solo en la herramienta. Quien puede ejecutar otro binario puede esquivarla: la red y los permisos del equipo siguen siendo el control principal.</li></ul></div><nav class="pasar" aria-label="Módulos"><a href="plugins.html">Anterior: Plugins</a><a href="chuleta-cli.html">Siguiente: Chuleta de la línea de comandos</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

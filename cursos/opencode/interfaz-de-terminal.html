@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La interfaz de terminal · Curso de OpenCode</title><meta name="description" content="Atajos, Build y Plan, y cómo deshacer cambios."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/opencode/interfaz-de-terminal.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="La interfaz de terminal · Curso de OpenCode"><meta property="og:description" content="Atajos, Build y Plan, y cómo deshacer cambios."><meta property="og:url" content="https://marvelwar.com/cursos/opencode/interfaz-de-terminal.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de OpenCode</a> · Módulo 04</p><h1>La interfaz de terminal</h1><p>Atajos, Build y Plan, y cómo deshacer cambios.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#cuatro-formas-de-escribir">Cuatro formas de escribir</a><a href="#ordenes-y-atajos-esenciales">Órdenes y atajos esenciales</a><a href="#build-y-plan">Build y Plan</a><a href="#deshacer-con-sus-limites">Deshacer, con sus límites</a><a href="#practica-ajustar-la-interfaz">Práctica: ajustar la interfaz</a><a href="#practica-una-sesion-completa">Práctica: una sesión completa</a></aside><article class="curso"><div class="aviso-curso abstract"><p class="rotulo">Objetivo</p><p>Manejar la interfaz con soltura y sin ratón.</p></div>
+<h2 id="cuatro-formas-de-escribir">Cuatro formas de escribir</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Escribes</th><th>Qué ocurre</th></tr></thead><tbody><tr><td>Texto normal</td><td>Petición al agente</td></tr><tr><td><code>@ruta</code></td><td>Adjunta un fichero; admite líneas, como <code>@src/auth.ts#20-45</code></td></tr><tr><td><code>!orden</code></td><td>Ejecuta un comando de shell y deja su salida en la sesión</td></tr><tr><td><code>/orden</code></td><td>Comando interno o propio</td></tr></tbody></table></div>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>¿Cómo se gestiona la autenticación en @src/auth/index.ts?</code></pre></div>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>!systemctl status nginx</code></pre></div>
+<p><code>!</code> es la forma limpia de dar contexto real del sistema sin copiar y pegar. Recuerda que esa salida viaja al proveedor del modelo.</p>
+<h2 id="ordenes-y-atajos-esenciales">Órdenes y atajos esenciales</h2>
+<p>La tecla líder es <code>ctrl+x</code>: se pulsa, se suelta y después la siguiente.</p>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Acción</th><th>Orden</th><th>Atajo</th></tr></thead><tbody><tr><td>Paleta con todas las acciones</td><td></td><td><code>ctrl+p</code></td></tr><tr><td>Cambiar de modelo</td><td><code>/models</code></td><td><code>ctrl+x</code> <code>m</code></td></tr><tr><td>Rotar la variante del modelo</td><td></td><td><code>ctrl+t</code></td></tr><tr><td>Cambiar de agente</td><td><code>/agents</code></td><td><code>shift+tab</code></td></tr><tr><td>Sesión nueva</td><td><code>/new</code></td><td><code>ctrl+x</code> <code>n</code></td></tr><tr><td>Lista de sesiones</td><td><code>/sessions</code></td><td><code>ctrl+x</code> <code>l</code></td></tr><tr><td>Deshacer mensaje y cambios</td><td><code>/undo</code></td><td><code>ctrl+x</code> <code>u</code></td></tr><tr><td>Rehacer</td><td><code>/redo</code></td><td><code>ctrl+x</code> <code>r</code></td></tr><tr><td>Compactar el contexto</td><td></td><td><code>ctrl+x</code> <code>c</code></td></tr><tr><td>Escribir en tu editor</td><td><code>/editor</code></td><td><code>ctrl+x</code> <code>e</code></td></tr><tr><td>Exportar la conversación</td><td></td><td><code>ctrl+x</code> <code>x</code></td></tr><tr><td>Interrumpir al agente</td><td></td><td><code>esc</code></td></tr><tr><td>Pregunta aparte, sin ensuciar la sesión</td><td><code>/btw</code></td><td></td></tr></tbody></table></div>
+<p>Mientras el agente trabaja, <code>intro</code> le manda una corrección al momento. Con <code>ctrl+x</code> <code>intro</code>, el mensaje espera en cola.</p>
+<h2 id="build-y-plan">Build y Plan</h2>
+<ul><li><strong>Build</strong>: el agente por defecto. Puede usar todas las herramientas.</li><li><strong>Plan</strong>: analiza y propone. No edita los ficheros del proyecto, pero <strong>sí puede ejecutar comandos de shell</strong> según tus permisos.</li></ul>
+<p>Para cualquier cambio que no sea trivial:</p>
+<ol><li><code>shift+tab</code> hasta Plan.</li><li>Describe el objetivo y las restricciones.</li><li>Discute el plan hasta que lo firmarías.</li><li><code>shift+tab</code> a Build y «adelante».</li></ol>
+<h2 id="deshacer-con-sus-limites">Deshacer, con sus límites</h2>
+<p><code>/undo</code> recupera los ficheros gracias a unas instantáneas que OpenCode guarda aparte de tu historial de Git. No cubren:</p>
+<ul><li>Ficheros ignorados por Git.</li><li>Ficheros sin seguimiento de más de 2 MiB.</li><li>Lo que esté fuera del directorio de la sesión.</li><li>Los efectos de los comandos: bases de datos, servicios, commits o llamadas a la red.</li></ul>
+<p>Es una comodidad, no una copia de seguridad. Antes de un cambio importante, haz un commit.</p>
+<h2 id="practica-ajustar-la-interfaz">Práctica: ajustar la interfaz</h2>
+<p>Los ajustes de terminal viven en <code>~/.config/opencode/cli.json</code>, un fichero <strong>distinto</strong> del de configuración:</p>
+<div class="codigo"><span>json</span><button type="button">Copiar</button><pre tabindex="0"><code>{
+  &quot;$schema&quot;: &quot;https://opencode.ai/v2/cli.json&quot;,
+  &quot;theme&quot;: { &quot;name&quot;: &quot;tokyonight&quot;, &quot;mode&quot;: &quot;system&quot; },
+  &quot;attention&quot;: {
+    &quot;notifications&quot;: true,
+    &quot;sound&quot;: true,
+    &quot;volume&quot;: 0.4
+  },
+  &quot;session&quot;: { &quot;permissions&quot;: &quot;prompt&quot; }
+}</code></pre></div>
+<p><code>attention</code> te avisa cuando el agente termina o necesita tu permiso, que es justo cuando has cambiado de ventana. Deja <code>session.permissions</code> en <code>prompt</code>: el otro valor, <code>autoaccept</code>, aprueba todas las peticiones.</p>
+<h2 id="practica-una-sesion-completa">Práctica: una sesión completa</h2>
+<p>En un repositorio tuyo con los cambios confirmados:</p>
+<ol><li>En Plan, pide: <em>«Explícame la estructura de este proyecto y las tres cosas que más deuda técnica acumulan»</em>.</li><li>Añade contexto con <code>@</code> a los ficheros clave.</li><li>Pasa a Build y pide un cambio pequeño.</li><li>Revisa con <code>!git diff</code>.</li><li>Ejecuta <code>/undo</code> y comprueba con <code>!git status</code> que los ficheros han vuelto atrás.</li></ol>
+<div class="aviso-curso warning"><p class="rotulo">Errores habituales</p><ul><li>Compactar en mitad de algo delicado. El resumen pierde matices; suele ser mejor una sesión nueva con un buen <code>AGENTS.md</code>.</li><li>Usar una misma sesión para todo. Una tarea, una sesión.</li></ul></div><nav class="pasar" aria-label="Módulos"><a href="proveedores-y-modelos.html">Anterior: Proveedores y modelos</a><a href="reglas-del-proyecto.html">Siguiente: Reglas del proyecto</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

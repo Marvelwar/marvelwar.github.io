@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reglas del proyecto · Curso de OpenCode</title><meta name="description" content="Un AGENTS.md breve que evita repetir el contexto."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/opencode/reglas-del-proyecto.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Reglas del proyecto · Curso de OpenCode"><meta property="og:description" content="Un AGENTS.md breve que evita repetir el contexto."><meta property="og:url" content="https://marvelwar.com/cursos/opencode/reglas-del-proyecto.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de OpenCode</a> · Módulo 05</p><h1>Reglas del proyecto</h1><p>Un AGENTS.md breve que evita repetir el contexto.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#que-es-agents-md">Qué es AGENTS.md</a><a href="#que-ficheros-se-cargan">Qué ficheros se cargan</a><a href="#que-poner-y-que-no">Qué poner y qué no</a><a href="#ejemplo-infraestructura-y-scripting">Ejemplo: infraestructura y scripting</a><a href="#reutilizar-lo-que-ya-tienes-escrito">Reutilizar lo que ya tienes escrito</a><a href="#practica">Práctica</a></aside><article class="curso"><div class="aviso-curso abstract"><p class="rotulo">Objetivo</p><p>Dejar de repetir el mismo contexto en cada sesión.</p></div>
+<h2 id="que-es-agents-md">Qué es AGENTS.md</h2>
+<p>Un fichero Markdown que se añade al contexto del modelo en cada sesión del proyecto. Equivale a <code>CLAUDE.md</code> en Claude Code; de hecho, OpenCode lee <code>CLAUDE.md</code> en los directorios donde no hay <code>AGENTS.md</code>.</p>
+<h2 id="que-ficheros-se-cargan">Qué ficheros se cargan</h2>
+<p>OpenCode <strong>combina</strong> varios; no elige uno:</p>
+<ol><li>El global: <code>~/.config/opencode/AGENTS.md</code>.</li><li>Todos los que encuentre desde el directorio actual hacia arriba.</li><li>Los de subcarpetas, cuando el agente lee algo en esa zona.</li></ol>
+<p>Si dos se contradicen, OpenCode no decide por ti: el modelo recibe ambas instrucciones. Usa el global solo para preferencias personales, como el idioma o el tono, y deja lo técnico en el proyecto.</p>
+<p>Para ignorar los ficheros de Claude Code existen <code>OPENCODE_DISABLE_CLAUDE_CODE_PROMPT</code> (solo las reglas) y <code>OPENCODE_DISABLE_CLAUDE_CODE</code> (también las skills). Las lee el servicio al arrancar:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>opencode service set env OPENCODE_DISABLE_CLAUDE_CODE_PROMPT 1
+opencode service restart</code></pre></div>
+<h2 id="que-poner-y-que-no">Qué poner y qué no</h2>
+<p><strong>Sí:</strong></p>
+<ul><li>Órdenes de compilación, análisis y pruebas, en el orden correcto.</li><li>La estructura que no se deduce del nombre de las carpetas.</li><li>Convenciones propias y trampas operativas.</li><li>Comprobaciones obligatorias antes de dar algo por terminado.</li></ul>
+<p><strong>No:</strong></p>
+<ul><li>Documentación general del lenguaje: el modelo ya la conoce y ocupa contexto.</li><li>Lo que cambia cada semana.</li><li>Secretos. Nunca.</li></ul>
+<h2 id="ejemplo-infraestructura-y-scripting">Ejemplo: infraestructura y scripting</h2>
+<div class="codigo"><span>markdown</span><button type="button">Copiar</button><pre tabindex="0"><code># Automatización de infraestructura
+
+Scripts de administración para virtualización, directorio y gestión de equipos.
+
+## Estructura
+- `scripts/virtualizacion/`: PowerCLI
+- `scripts/directorio/`: Active Directory
+- `scripts/equipos/`: Microsoft Graph
+- `docs/runbooks/`: procedimientos operativos
+
+## Reglas obligatorias
+- Todo script destructivo implementa `SupportsShouldProcess` y admite `-WhatIf`.
+- Ni nombres de equipo ni credenciales en el código: van en `config/*.psd1`.
+- Antes de cambiar `scripts/virtualizacion/`, lee `docs/runbooks/cambios.md`.
+- Cada script empieza validando la conectividad y termina verificando el resultado.
+
+## Verificación
+- `Invoke-ScriptAnalyzer -Path scripts -Recurse` debe salir limpio.
+- `Invoke-Pester tests/` debe pasar.
+
+## No hacer
+- No ejecutes nada contra producción. Los scripts se entregan, no se lanzan.
+- No modifiques `config/produccion.psd1`.</code></pre></div>
+<p>El último bloque suele ser el más valioso. Aun así, son <strong>instrucciones, no un control</strong>: el modelo puede saltárselas. Lo que no deba ocurrir nunca se impide con permisos.</p>
+<h2 id="reutilizar-lo-que-ya-tienes-escrito">Reutilizar lo que ya tienes escrito</h2>
+<p>No dupliques guías. Apunta a ellas desde <code>opencode.jsonc</code>:</p>
+<div class="codigo"><span>jsonc</span><button type="button">Copiar</button><pre tabindex="0"><code>{
+  &quot;$schema&quot;: &quot;https://opencode.ai/config.json&quot;,
+  &quot;instructions&quot;: [
+    &quot;CONTRIBUTING.md&quot;,
+    &quot;docs/guias/*.md&quot;,
+    &quot;https://example.com/reglas/estilo.md&quot;
+  ]
+}</code></pre></div>
+<p>Admite patrones y direcciones web. Usa solo direcciones que controles: quien pueda modificar ese fichero puede dar órdenes a tu agente.</p>
+<p>Para documentos largos, pide que se lean solo cuando hagan falta:</p>
+<div class="codigo"><span>markdown</span><button type="button">Copiar</button><pre tabindex="0"><code>## Documentación bajo demanda
+Lee estos ficheros solo si la tarea lo requiere:
+- Estilo de PowerShell: `docs/estilo-powershell.md`
+- Cambios en virtualización: `docs/runbooks/cambios.md`</code></pre></div>
+<h2 id="practica">Práctica</h2>
+<ol><li>En un repositorio real, pide: <em>«Analiza el proyecto y propón un AGENTS.md breve: órdenes de verificación, estructura no evidente y convenciones»</em>.</li><li>Corrígelo. Habrá deducido cosas que no son ciertas y faltará la trampa operativa que solo tú conoces.</li><li>Añade el apartado «No hacer» y confirma el fichero en Git.</li><li>Abre una sesión nueva, pide algo que antes salía mal y compara.</li></ol>
+<div class="aviso-curso warning"><p class="rotulo">Errores habituales</p><ul><li>Un <code>AGENTS.md</code> de 500 líneas. Consume contexto en cada petición y diluye lo importante.</li><li>Abrir un repositorio ajeno sin leer antes su <code>AGENTS.md</code> y su carpeta <code>.opencode/</code>: son instrucciones para tu agente escritas por otra persona.</li></ul></div><nav class="pasar" aria-label="Módulos"><a href="interfaz-de-terminal.html">Anterior: La interfaz de terminal</a><a href="configuracion.html">Siguiente: Configuración y precedencia</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>
