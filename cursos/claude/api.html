@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La API de Claude · Curso de Claude</title><meta name="description" content="Primera llamada, streaming, salidas estructuradas y errores."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/claude/api.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="La API de Claude · Curso de Claude"><meta property="og:description" content="Primera llamada, streaming, salidas estructuradas y errores."><meta property="og:url" content="https://marvelwar.com/cursos/claude/api.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de Claude</a> · Módulo 04</p><h1>La API de Claude</h1><p>Primera llamada, streaming, salidas estructuradas y errores.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#4-1-puesta-en-marcha">4.1 Puesta en marcha</a><a href="#4-2-tu-primera-llamada">4.2 Tu primera llamada</a><a href="#4-3-anatomia-de-la-peticion-y-la-respuesta">4.3 Anatomía de la petición y la respuesta</a><a href="#4-4-conversaciones-multi-turno">4.4 Conversaciones multi-turno</a><a href="#4-5-streaming">4.5 Streaming</a><a href="#4-6-entradas-multimodales">4.6 Entradas multimodales</a><a href="#4-7-salidas-estructuradas">4.7 Salidas estructuradas</a><a href="#4-8-conteo-de-tokens-y-control-de-tamano">4.8 Conteo de tokens y control de tamaño</a><a href="#4-9-errores-reintentos-y-limites">4.9 Errores, reintentos y límites</a><a href="#4-10-ejercicios">4.10 Ejercicios</a></aside><article class="curso"><div class="aviso-curso warning"><p class="rotulo">Los parámetros caducan</p><p>Ejemplos revisados para los modelos de diciembre de 2026. Con otros modelos, consulta antes la documentación oficial.</p></div>
+<h2 id="4-1-puesta-en-marcha">4.1 Puesta en marcha</h2>
+<ol><li>Crea una cuenta en la Claude Console (<code>platform.claude.com</code>). Es distinta de la de claude.ai y se paga por uso.</li><li>Instala el SDK y carga la clave en una variable de entorno. <strong>Nunca</strong> la escribas en el código ni en el historial de la terminal.</li></ol>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code># Linux / macOS, dentro de un entorno virtual de Python
+pip install anthropic
+read -rs ANTHROPIC_API_KEY &amp;&amp; export ANTHROPIC_API_KEY   # pega la clave y pulsa Intro; no se muestra</code></pre></div>
+<div class="codigo"><span>powershell</span><button type="button">Copiar</button><pre tabindex="0"><code># Windows PowerShell, solo para la sesión actual
+$segura = Read-Host &quot;Clave&quot; -AsSecureString
+Set-Item Env:ANTHROPIC_API_KEY ([System.Net.NetworkCredential]::new(&quot;&quot;, $segura).Password)</code></pre></div>
+<p>En servidores, usa el gestor de secretos de la plataforma. En tu propio equipo también puedes iniciar sesión con la CLI oficial (<code>ant auth login</code>), sin crear ninguna clave.</p>
+<h2 id="4-2-tu-primera-llamada">4.2 Tu primera llamada</h2>
+<div class="codigo"><span>python</span><button type="button">Copiar</button><pre tabindex="0"><code>import anthropic
+
+client = anthropic.Anthropic()  # lee ANTHROPIC_API_KEY del entorno
+
+message = client.messages.create(
+    model=&quot;claude-sonnet-5-6&quot;,
+    max_tokens=16000,                # incluye lo que el modelo razona
+    system=&quot;Eres un ingeniero de sistemas. Respondes de forma concisa y práctica.&quot;,
+    messages=[
+        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;¿Cómo compruebo el estado de replicación de AD desde PowerShell?&quot;}
+    ],
+)
+
+print(&quot;&quot;.join(b.text for b in message.content if b.type == &quot;text&quot;))</code></pre></div>
+<p>No uses <code>message.content[0].text</code>: con el razonamiento activo, el primer bloque puede no ser texto.</p>
+<p>Equivalente en PowerShell puro (útil si integras en scripts de administración):</p>
+<div class="codigo"><span>powershell</span><button type="button">Copiar</button><pre tabindex="0"><code>$headers = @{
+    &quot;x-api-key&quot;         = $env:ANTHROPIC_API_KEY
+    &quot;anthropic-version&quot; = &quot;2026-10-21&quot;
+    &quot;content-type&quot;      = &quot;application/json&quot;
+}
+
+$body = @{
+    model      = &quot;claude-sonnet-5-6&quot;
+    max_tokens = 16000
+    system     = &quot;Eres un ingeniero de sistemas. Respondes de forma concisa.&quot;
+    messages   = @(@{ role = &quot;user&quot;; content = &quot;Resume este log en 3 puntos: $logText&quot; })
+} | ConvertTo-Json -Depth 10
+
+$resp = Invoke-RestMethod -Uri &quot;https://api.anthropic.com/v1/messages&quot; `
+        -Method Post -Headers $headers -Body ([Text.Encoding]::UTF8.GetBytes($body))
+($resp.content | Where-Object type -eq &quot;text&quot;).text</code></pre></div>
+<h2 id="4-3-anatomia-de-la-peticion-y-la-respuesta">4.3 Anatomía de la petición y la respuesta</h2>
+<p><strong>Petición:</strong></p>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Campo</th><th>Obligatorio</th><th>Notas</th></tr></thead><tbody><tr><td><code>model</code></td><td>Sí</td><td>ID fijo del modelo</td></tr><tr><td><code>max_tokens</code></td><td>Sí</td><td>Tope duro de salida, razonamiento incluido</td></tr><tr><td><code>messages</code></td><td>Sí</td><td>Array alternando <code>user</code> / <code>assistant</code></td></tr><tr><td><code>system</code></td><td>No</td><td>Instrucciones persistentes (string o array de bloques)</td></tr><tr><td><code>stop_sequences</code></td><td>No</td><td>Cadenas que cortan la generación</td></tr><tr><td><code>thinking</code></td><td>No</td><td><code>{&quot;type&quot;:&quot;adaptive&quot;}</code></td></tr><tr><td><code>output_config</code></td><td>No</td><td><code>effort</code> y formato de salida (<code>format</code>)</td></tr><tr><td><code>tools</code></td><td>No</td><td>Definiciones de herramientas</td></tr><tr><td><code>tool_choice</code></td><td>No</td><td><code>auto</code> o <code>none</code> en los modelos actuales (módulo 5)</td></tr><tr><td><code>stream</code></td><td>No</td><td>Respuesta por SSE</td></tr><tr><td><code>metadata</code></td><td>No</td><td><code>user_id</code> para trazabilidad</td></tr></tbody></table></div>
+<p><strong>Respuesta:</strong> objeto <code>Message</code> con <code>id</code>, <code>model</code>, <code>role</code>, <code>content</code> (array de bloques), <code>stop_reason</code> y <code>usage</code>.</p>
+<p>Los bloques de <code>content</code> pueden ser de tipo <code>text</code>, <code>thinking</code>, <code>tool_use</code>, <code>mcp_tool_use</code>, <code>mcp_tool_result</code>… <strong>Nunca asumas la posición</strong>: filtra por tipo.</p>
+<div class="codigo"><span>python</span><button type="button">Copiar</button><pre tabindex="0"><code>texto = &quot;&quot;.join(b.text for b in message.content if b.type == &quot;text&quot;)</code></pre></div>
+<p><code>stop_reason</code> es importante: <code>end_turn</code> (terminó), <code>max_tokens</code> (truncado — súbelo), <code>stop_sequence</code>, <code>tool_use</code> (espera el resultado de una herramienta), <code>pause_turn</code> (una herramienta de servidor necesita continuar), <code>schema_enforcement_failed</code> (la salida no cumplió el esquema: descártala y reintenta) y <code>refusal</code> (petición rechazada por seguridad; llega con HTTP 200, así que compruébalo antes de leer el contenido).</p>
+<h2 id="4-4-conversaciones-multi-turno">4.4 Conversaciones multi-turno</h2>
+<p>La API no tiene estado. Tú mantienes el historial:</p>
+<div class="codigo"><span>python</span><button type="button">Copiar</button><pre tabindex="0"><code>historial = []
+
+def preguntar(texto):
+    historial.append({&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: texto})
+    r = client.messages.create(
+        model=&quot;claude-sonnet-5-6&quot;,
+        max_tokens=16000,
+        system=SYSTEM,
+        messages=historial,
+    )
+    historial.append({&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: r.content})  # íntegro, sin modificar
+    return &quot;&quot;.join(b.text for b in r.content if b.type == &quot;text&quot;)</code></pre></div>
+<p>Devuelve <code>r.content</code> tal cual, no solo el texto. Los bloques de razonamiento están ligados a la conversación, y alterar turnos anteriores puede provocar un error 400 en los modelos actuales. Añade siempre al final.</p>
+<h2 id="4-5-streaming">4.5 Streaming</h2>
+<p>Obligatorio en cualquier interfaz de usuario: mejora la latencia percibida y evita timeouts con respuestas largas.</p>
+<div class="codigo"><span>python</span><button type="button">Copiar</button><pre tabindex="0"><code>with client.messages.stream(
+    model=&quot;claude-sonnet-5-6&quot;,
+    max_tokens=64000,
+    messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Escribe un runbook de recuperación de vCenter&quot;}],
+) as stream:
+    for texto in stream.text_stream:
+        print(texto, end=&quot;&quot;, flush=True)
+    final = stream.get_final_message()</code></pre></div>
+<h2 id="4-6-entradas-multimodales">4.6 Entradas multimodales</h2>
+<p><strong>Imágenes</strong> (capturas de pantalla, diagramas, fotos de racks, paneles de monitorización):</p>
+<div class="codigo"><span>python</span><button type="button">Copiar</button><pre tabindex="0"><code>messages=[{
+    &quot;role&quot;: &quot;user&quot;,
+    &quot;content&quot;: [
+        {&quot;type&quot;: &quot;image&quot;, &quot;source&quot;: {&quot;type&quot;: &quot;base64&quot;, &quot;media_type&quot;: &quot;image/png&quot;, &quot;data&quot;: b64}},
+        {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;¿Qué error muestra esta consola y cuál es la causa probable?&quot;}
+    ]
+}]</code></pre></div>
+<p><strong>PDFs</strong>:</p>
+<div class="codigo"><span>python</span><button type="button">Copiar</button><pre tabindex="0"><code>{&quot;type&quot;: &quot;document&quot;, &quot;source&quot;: {&quot;type&quot;: &quot;base64&quot;, &quot;media_type&quot;: &quot;application/pdf&quot;, &quot;data&quot;: b64}}</code></pre></div>
+<p>Truco de rendimiento con imágenes: darle al modelo una <strong>herramienta de recorte</strong> para que pueda &quot;hacer zoom&quot; en regiones concretas mejora de forma consistente los resultados en tareas de extracción visual.</p>
+<h2 id="4-7-salidas-estructuradas">4.7 Salidas estructuradas</h2>
+<p>Dos niveles, de menos a más fiable:</p>
+<p><strong>Nivel 1. Instrucción.</strong> Pides el JSON en el prompt. Sirve para pruebas, pero nada garantiza el formato.</p>
+<p><strong>Nivel 2. Salidas estructuradas.</strong> Envías un esquema y la API ajusta la respuesta a él. Es lo que debes usar en producción cuando el JSON alimenta a otro sistema:</p>
+<div class="codigo"><span>python</span><button type="button">Copiar</button><pre tabindex="0"><code>import json
+
+r = client.messages.create(
+    model=&quot;claude-sonnet-5-6&quot;,
+    max_tokens=16000,
+    messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Clasifica: el servidor SRV-DC01 no responde a ping&quot;}],
+    output_config={&quot;format&quot;: {
+        &quot;type&quot;: &quot;json_schema&quot;,
+        &quot;schema&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;properties&quot;: {
+                &quot;severidad&quot;: {&quot;type&quot;: &quot;string&quot;, &quot;enum&quot;: [&quot;baja&quot;, &quot;media&quot;, &quot;alta&quot;]},
+                &quot;equipo&quot;: {&quot;type&quot;: &quot;string&quot;},
+            },
+            &quot;required&quot;: [&quot;severidad&quot;, &quot;equipo&quot;],
+            &quot;additionalProperties&quot;: False,
+        },
+    }},
+)
+
+if r.stop_reason != &quot;end_turn&quot;:
+    raise RuntimeError(f&quot;Respuesta no utilizable: {r.stop_reason}&quot;)
+datos = json.loads(&quot;&quot;.join(b.text for b in r.content if b.type == &quot;text&quot;))</code></pre></div>
+<p>Para los argumentos de tus herramientas existe el equivalente: <code>strict: true</code> en su definición. El truco antiguo de forzar una herramienta con <code>tool_choice</code> ya no vale: devuelve error 400 en Fable 5.2, Opus 5.6 y Sonnet 5.6.</p>
+<p>Y siempre, pase lo que pase: <strong>valida en tu código</strong> antes de insertar en base de datos.</p>
+<h2 id="4-8-conteo-de-tokens-y-control-de-tamano">4.8 Conteo de tokens y control de tamaño</h2>
+<div class="codigo"><span>python</span><button type="button">Copiar</button><pre tabindex="0"><code>r = client.messages.count_tokens(
+    model=&quot;claude-sonnet-5-6&quot;,
+    system=SYSTEM,
+    messages=messages,
+)
+print(r.input_tokens)</code></pre></div>
+<p>Úsalo para: presupuestar coste antes de lanzar un lote, decidir si algo cabe en contexto, y <strong>medir antes de migrar de modelo</strong>. Desde la generación 4.7 el tokenizador es distinto y el mismo texto ocupa en torno a un 30 % más de tokens; no supongas, mide.</p>
+<h2 id="4-9-errores-reintentos-y-limites">4.9 Errores, reintentos y límites</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Código</th><th>Significado</th><th>Qué hacer</th></tr></thead><tbody><tr><td>400</td><td>Petición inválida</td><td>Revisa el esquema y los parámetros retirados (anexo A)</td></tr><tr><td>401</td><td>Autenticación</td><td>Clave incorrecta o no cargada</td></tr><tr><td>403</td><td>Permisos</td><td>La clave no tiene acceso a ese recurso</td></tr><tr><td>404</td><td>No encontrado</td><td>Revisa el ID del modelo</td></tr><tr><td>413</td><td>Demasiado grande</td><td>Reduce contexto</td></tr><tr><td>429</td><td>Rate limit</td><td>Backoff exponencial + jitter; revisa cabeceras de límite</td></tr><tr><td>500 / 529</td><td>Error o sobrecarga</td><td>Reintento con backoff</td></tr></tbody></table></div>
+<p>Los SDK oficiales ya reintentan los errores transitorios (dos veces por defecto): ajusta <code>max_retries</code> antes de escribir tu propio bucle. En producción añade <strong>timeouts explícitos, operaciones idempotentes y registro del <code>request_id</code></strong> para poder abrir incidencias con soporte.</p>
+<h2 id="4-10-ejercicios">4.10 Ejercicios</h2>
+<ol><li>Script que lea un fichero de log, lo trocee en bloques de 50k tokens y devuelva un resumen consolidado.</li><li>Añade streaming y una barra de progreso.</li><li>Implementa una función que configure <code>max_retries</code> y <code>timeout</code> en el SDK y registre <code>request_id</code> y <code>usage</code> en cada llamada.</li><li>Compara el coste real (campo <code>usage</code>) de la misma tarea en Haiku 5.5, Sonnet 5.6 y Opus 5.6. Anota si la calidad extra justifica la diferencia.</li></ol><nav class="pasar" aria-label="Módulos"><a href="prompting-2.html">Anterior: Prompting avanzado</a><a href="herramientas.html">Siguiente: Uso de herramientas</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

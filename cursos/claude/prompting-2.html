@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prompting avanzado · Curso de Claude</title><meta name="description" content="Contexto largo, razonamiento, verbosidad y menos alucinaciones."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/claude/prompting-2.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Prompting avanzado · Curso de Claude"><meta property="og:description" content="Contexto largo, razonamiento, verbosidad y menos alucinaciones."><meta property="og:url" content="https://marvelwar.com/cursos/claude/prompting-2.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de Claude</a> · Módulo 03</p><h1>Prompting avanzado</h1><p>Contexto largo, razonamiento, verbosidad y menos alucinaciones.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#3-1-prompting-con-contexto-largo-20k-tokens">3.1 Prompting con contexto largo (20k+ tokens)</a><a href="#3-2-thinking-adaptativo-y-effort">3.2 Thinking adaptativo y effort</a><a href="#3-3-control-de-verbosidad-y-formato">3.3 Control de verbosidad y formato</a><a href="#3-4-prefill-ya-no-existe-importante-si-vienes-de-antes">3.4 Prefill: ya no existe (importante si vienes de antes)</a><a href="#3-5-encadenamiento-de-prompts-prompt-chaining">3.5 Encadenamiento de prompts (prompt chaining)</a><a href="#3-6-reducir-alucinaciones">3.6 Reducir alucinaciones</a><a href="#3-7-aumentar-la-consistencia">3.7 Aumentar la consistencia</a><a href="#3-8-ejercicios">3.8 Ejercicios</a></aside><article class="curso"><div class="aviso-curso warning"><p class="rotulo">Los parámetros caducan</p><p>Ejemplos revisados para los modelos de diciembre de 2026. Con otros modelos, consulta antes la documentación oficial.</p></div>
+<h2 id="3-1-prompting-con-contexto-largo-20k-tokens">3.1 Prompting con contexto largo (20k+ tokens)</h2>
+<p>Tres reglas contrastadas:</p>
+<ol><li><strong>Los datos largos, arriba del todo.</strong> Documentos e inputs voluminosos por encima de tu pregunta, instrucciones y ejemplos. Coloca la consulta al final: ayuda sobre todo con entradas complejas de varios documentos.</li><li><strong>Estructura documentos con metadatos:</strong></li></ol>
+<div class="codigo"><span>xml</span><button type="button">Copiar</button><pre tabindex="0"><code>&lt;documents&gt;
+  &lt;document index=&quot;1&quot;&gt;
+    &lt;source&gt;politica_backup_2026.pdf&lt;/source&gt;
+    &lt;document_content&gt;{{TEXTO}}&lt;/document_content&gt;
+  &lt;/document&gt;
+  &lt;document index=&quot;2&quot;&gt;
+    &lt;source&gt;informe_auditoria_Q2.docx&lt;/source&gt;
+    &lt;document_content&gt;{{TEXTO}}&lt;/document_content&gt;
+  &lt;/document&gt;
+&lt;/documents&gt;
+
+Basándote solo en los documentos anteriores, responde: ¿cumple la política de backup los requisitos señalados en la auditoría?</code></pre></div>
+<ol start="3"><li><strong>Ancla en citas.</strong> Pide primero que extraiga las citas relevantes y después que responda. Esto reduce drásticamente la alucinación en documentos largos:</li></ol>
+<blockquote><p>&quot;Antes de responder, extrae en <code>&lt;citas&gt;</code> los fragmentos literales de los documentos que sustentan tu respuesta, con su <code>source</code>. Después responde en <code>&lt;respuesta&gt;</code> usando únicamente esas citas.&quot;</p></blockquote>
+<h2 id="3-2-thinking-adaptativo-y-effort">3.2 Thinking adaptativo y <code>effort</code></h2>
+<p>Este es el cambio más importante respecto a generaciones anteriores.</p>
+<ul><li>Los modelos actuales usan <strong>thinking adaptativo</strong> (<code>thinking: {type: &quot;adaptive&quot;}</code>): Claude decide dinámicamente cuándo y cuánto razonar, según el parámetro <code>effort</code> y la complejidad de la consulta.</li><li>En Fable 5.2, Opus 5.6 y Sonnet 5.6 está <strong>siempre activo</strong>: intentar desactivarlo devuelve error 400. Para que piense menos, baja <code>effort</code>.</li><li>En Haiku 5.5 está activo por defecto y solo se puede desactivar con <code>effort</code> en <code>high</code> o inferior.</li><li>El antiguo <strong>extended thinking con <code>budget_tokens</code></strong> devuelve error 400 en los modelos 4.7 y posteriores.</li><li>Lo que el modelo razona <strong>cuenta dentro de <code>max_tokens</code></strong>, aunque no lo veas. Deja margen o la respuesta saldrá cortada.</li></ul>
+<p>Migración típica:</p>
+<div class="codigo"><span>python</span><button type="button">Copiar</button><pre tabindex="0"><code># Antiguo (modelos previos)
+client.messages.create(
+    model=&quot;claude-opus-4-6&quot;,
+    max_tokens=16000,
+    thinking={&quot;type&quot;: &quot;enabled&quot;, &quot;budget_tokens&quot;: 10000},
+    messages=[...],
+)
+
+# Actual
+client.messages.create(
+    model=&quot;claude-opus-5-6&quot;,
+    max_tokens=16000,
+    thinking={&quot;type&quot;: &quot;adaptive&quot;},      # opcional: ya es el valor por defecto
+    output_config={&quot;effort&quot;: &quot;medium&quot;},
+    messages=[...],
+)</code></pre></div>
+<p><strong>Cómo dirigir el razonamiento:</strong></p>
+<ul><li>Prefiere instrucciones generales (&quot;razona a fondo el problema&quot;) a planes paso a paso escritos por ti. El razonamiento del modelo suele superar al guion humano.</li><li>No le pidas que escriba su razonamiento interno en la respuesta: los modelos con clasificadores de seguridad pueden rechazar la petición. Si necesitas ver el proceso, pide una justificación breve del resultado.</li><li>Si piensa demasiado y añade latencia:</li></ul>
+<blockquote><p>&quot;Pensar añade latencia y solo debe usarse cuando mejore de forma significativa la calidad de la respuesta, normalmente en problemas de razonamiento multipaso. En caso de duda, responde directamente.&quot;</p></blockquote>
+<ul><li>Si divaga entre alternativas:</li></ul>
+<blockquote><p>&quot;Cuando decidas cómo abordar un problema, elige un enfoque y comprométete con él. Evita revisar decisiones salvo que encuentres información nueva que contradiga directamente tu razonamiento.&quot;</p></blockquote>
+<h2 id="3-3-control-de-verbosidad-y-formato">3.3 Control de verbosidad y formato</h2>
+<p>Los modelos actuales son más concisos y directos que los anteriores, y pueden <strong>saltarse los resúmenes tras usar herramientas</strong>. Si quieres visibilidad:</p>
+<blockquote><p>&quot;Tras completar una tarea que implique uso de herramientas, incluye un resumen breve del trabajo realizado.&quot;</p></blockquote>
+<p><strong><code>effort</code> no controla la longitud.</strong> Apenas cambia lo que ocupa la respuesta visible: si la quieres corta, pídelo en el prompt con un límite concreto.</p>
+<p>Para minimizar markdown excesivo, un bloque que funciona:</p>
+<div class="codigo"><span>xml</span><button type="button">Copiar</button><pre tabindex="0"><code>&lt;evitar_markdown_excesivo&gt;
+Al escribir informes, documentos, explicaciones técnicas o contenido largo, escribe en
+prosa clara y fluida con párrafos completos. Reserva el markdown para `código en línea`,
+bloques de código y encabezados simples (## y ###). No uses listas numeradas ni viñetas
+salvo que presentes elementos realmente discretos o que yo pida una lista explícitamente.
+&lt;/evitar_markdown_excesivo&gt;</code></pre></div>
+<p>Para salida matemática en texto plano, hay que pedirlo: los modelos actuales usan LaTeX por defecto.</p>
+<h2 id="3-4-prefill-ya-no-existe-importante-si-vienes-de-antes">3.4 Prefill: ya no existe (importante si vienes de antes)</h2>
+<p>A partir de los modelos 4.6, <strong>las respuestas prerrellenadas en el último turno del asistente ya no están soportadas</strong>; devuelven error 400. Alternativas:</p>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Uso antiguo del prefill</th><th>Alternativa actual</th></tr></thead><tbody><tr><td>Forzar que empiece por <code>{</code> para JSON</td><td>Salidas estructuradas (módulo 4)</td></tr><tr><td>Eliminar preámbulos (&quot;Claro, aquí tienes&quot;)</td><td>Instrucción directa en el system prompt</td></tr><tr><td>Mantener consistencia de rol</td><td>System prompt bien definido</td></tr><tr><td>Continuaciones</td><td>Nuevo turno de usuario: &quot;continúa desde donde lo dejaste&quot;</td></tr></tbody></table></div>
+<h2 id="3-5-encadenamiento-de-prompts-prompt-chaining">3.5 Encadenamiento de prompts (prompt chaining)</h2>
+<p>Con thinking adaptativo, el modelo resuelve internamente casi todo el razonamiento multipaso. El encadenamiento explícito sigue siendo útil cuando necesitas <strong>inspeccionar resultados intermedios</strong> o <strong>imponer una estructura de pipeline</strong>.</p>
+<p>El patrón más rentable es la <strong>autocorrección</strong>:</p>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>Llamada 1: genera un borrador
+Llamada 2: revisa el borrador contra una rúbrica explícita → lista de defectos
+Llamada 3: reescribe el borrador corrigiendo esos defectos</code></pre></div>
+<p>Cada paso es una llamada separada, así que puedes registrar, evaluar o bifurcar en cualquier punto. En tareas de redacción y análisis, este patrón suele mejorar más que retocar el prompt una y otra vez.</p>
+<h2 id="3-6-reducir-alucinaciones">3.6 Reducir alucinaciones</h2>
+<p>Palanca por palanca, de mayor a menor impacto:</p>
+<ol><li><strong>Dale la fuente.</strong> Un modelo con el documento delante inventa mucho menos que uno que tira de memoria.</li><li><strong>Permítele decir &quot;no lo sé&quot;.</strong> Añade: <em>&quot;Si la información no está en el material proporcionado, responde exactamente: NO CONSTA. No infieras.&quot;</em></li><li><strong>Exige citas verificables</strong> con referencia al <code>source</code>.</li><li><strong>Pide verificación explícita</strong> al final (&quot;comprueba tu respuesta contra estos criterios&quot;). Mídelo: en Opus 5, por ejemplo, la documentación aconseja quitarlo porque ya se revisa solo.</li><li><strong>Divide</strong> tareas complejas: menos superficie para inventar.</li></ol>
+<p>Para código, un bloque que funciona muy bien:</p>
+<div class="codigo"><span>xml</span><button type="button">Copiar</button><pre tabindex="0"><code>&lt;investigar_antes_de_responder&gt;
+Nunca especules sobre código que no hayas abierto. Si el usuario hace referencia a un
+fichero concreto, DEBES leerlo antes de responder. Investiga y lee los ficheros relevantes
+ANTES de responder preguntas sobre el código. No hagas afirmaciones sobre el código sin
+haberlo investigado.
+&lt;/investigar_antes_de_responder&gt;</code></pre></div>
+<h2 id="3-7-aumentar-la-consistencia">3.7 Aumentar la consistencia</h2>
+<ul><li>Ejemplos few-shot y criterios explícitos.</li><li>Formato de salida rígido (JSON con esquema, tool use en modo estricto).</li><li>System prompt versionado en git como cualquier otro artefacto de producción.</li><li>Evalúa con un conjunto fijo de casos (módulo 10) cada vez que toques el prompt.</li></ul>
+<h2 id="3-8-ejercicios">3.8 Ejercicios</h2>
+<ol><li>Coge un PDF de 40 páginas. Haz la misma pregunta con (a) documento al final, (b) documento arriba + citas obligatorias. Compara precisión.</li><li>Implementa el ciclo borrador → crítica → reescritura sobre un texto tuyo real, con una rúbrica de 5 criterios.</li><li>Escribe un prompt que devuelva <code>NO CONSTA</code> cuando corresponde. Pruébalo con 5 preguntas cuya respuesta no esté en el documento y verifica que no inventa ninguna.</li></ol><nav class="pasar" aria-label="Módulos"><a href="prompting-1.html">Anterior: Prompting: los seis pilares</a><a href="api.html">Siguiente: La API de Claude</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

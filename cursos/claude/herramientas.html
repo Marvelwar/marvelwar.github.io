@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Uso de herramientas · Curso de Claude</title><meta name="description" content="Que el modelo consulte y actúe sobre tus sistemas."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/claude/herramientas.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Uso de herramientas · Curso de Claude"><meta property="og:description" content="Que el modelo consulte y actúe sobre tus sistemas."><meta property="og:url" content="https://marvelwar.com/cursos/claude/herramientas.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de Claude</a> · Módulo 05</p><h1>Uso de herramientas</h1><p>Que el modelo consulte y actúe sobre tus sistemas.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#5-1-el-ciclo">5.1 El ciclo</a><a href="#5-2-definir-una-herramienta">5.2 Definir una herramienta</a><a href="#5-3-el-bucle-completo">5.3 El bucle completo</a><a href="#5-4-tool-choice">5.4 tool_choice</a><a href="#5-5-llamadas-en-paralelo">5.5 Llamadas en paralelo</a><a href="#5-6-herramientas-que-define-anthropic">5.6 Herramientas que define Anthropic</a><a href="#5-7-disparo-de-herramientas-sobre-y-sub">5.7 Disparo de herramientas: sobre y sub</a><a href="#5-8-ejercicios">5.8 Ejercicios</a></aside><article class="curso"><div class="aviso-curso warning"><p class="rotulo">Los parámetros caducan</p><p>Ejemplos revisados para los modelos de diciembre de 2026. Con otros modelos, consulta antes la documentación oficial.</p></div>
+<h2 id="5-1-el-ciclo">5.1 El ciclo</h2>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>1. Tú envías: mensaje + definiciones de herramientas
+2. Claude responde con stop_reason = &quot;tool_use&quot; y un bloque tool_use (nombre + argumentos)
+3. TU CÓDIGO ejecuta la herramienta (Claude solo la pide)
+4. Tú devuelves un mensaje user con un bloque tool_result (mismo tool_use_id)
+5. Claude produce la respuesta final, o pide otra herramienta → vuelta al paso 2</code></pre></div>
+<p>El punto 3 es el que más se malinterpreta: <strong>la ejecución es tuya</strong>, con tus credenciales y tus permisos. Ahí es donde aplicas seguridad.</p>
+<h2 id="5-2-definir-una-herramienta">5.2 Definir una herramienta</h2>
+<div class="codigo"><span>python</span><button type="button">Copiar</button><pre tabindex="0"><code>tools = [{
+    &quot;name&quot;: &quot;consultar_estado_servidor&quot;,
+    &quot;description&quot;: (
+        &quot;Consulta el estado operativo actual de un servidor en el CMDB. &quot;
+        &quot;Úsala cuando el usuario pregunte por disponibilidad, carga o incidencias &quot;
+        &quot;de un servidor concreto. Devuelve estado, uptime, CPU y memoria.&quot;
+    ),
+    &quot;input_schema&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+            &quot;hostname&quot;: {&quot;type&quot;: &quot;string&quot;, &quot;description&quot;: &quot;Nombre del host, p. ej. SRV-DC01&quot;},
+            &quot;incluir_historico&quot;: {&quot;type&quot;: &quot;boolean&quot;, &quot;description&quot;: &quot;Incluir últimas 24 h&quot;}
+        },
+        &quot;required&quot;: [&quot;hostname&quot;]
+    }
+}]</code></pre></div>
+<p><strong>La descripción es el prompt de la herramienta.</strong> Es lo que más influye en que se use bien. Escribe 3–4 frases: qué hace, cuándo usarla, qué devuelve, y cuándo <em>no</em> usarla. Una herramienta mal descrita se dispara cuando no toca o no se dispara nunca.</p>
+<h2 id="5-3-el-bucle-completo">5.3 El bucle completo</h2>
+<div class="codigo"><span>python</span><button type="button">Copiar</button><pre tabindex="0"><code>import json
+
+messages = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;¿Cómo está SRV-DC01?&quot;}]
+
+for _ in range(15):                       # límite de vueltas: nunca un bucle infinito
+    r = client.messages.create(
+        model=&quot;claude-sonnet-5-6&quot;, max_tokens=16000, tools=tools, messages=messages
+    )
+    messages.append({&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: r.content})
+
+    if r.stop_reason != &quot;tool_use&quot;:
+        break
+
+    resultados = []
+    for bloque in r.content:
+        if bloque.type == &quot;tool_use&quot;:
+            try:
+                salida = EJECUTORES[bloque.name](**bloque.input)
+                resultados.append({
+                    &quot;type&quot;: &quot;tool_result&quot;, &quot;tool_use_id&quot;: bloque.id,
+                    &quot;content&quot;: json.dumps(salida, ensure_ascii=False)
+                })
+            except Exception as e:
+                resultados.append({
+                    &quot;type&quot;: &quot;tool_result&quot;, &quot;tool_use_id&quot;: bloque.id,
+                    &quot;content&quot;: f&quot;Error: {e}&quot;, &quot;is_error&quot;: True
+                })
+    messages.append({&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: resultados})</code></pre></div>
+<p>Devuelve los errores como <code>tool_result</code> con <code>is_error: true</code>: el modelo se recupera bien y reintenta con otros parámetros.</p>
+<h2 id="5-4-tool-choice">5.4 <code>tool_choice</code></h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Valor</th><th>Comportamiento</th></tr></thead><tbody><tr><td><code>{&quot;type&quot;:&quot;auto&quot;}</code></td><td>El modelo decide (por defecto)</td></tr><tr><td><code>{&quot;type&quot;:&quot;none&quot;}</code></td><td>Prohibido usar herramientas</td></tr></tbody></table></div>
+<p>Los valores <code>any</code> y <code>tool</code>, que obligaban a usar una herramienta, <strong>devuelven error 400</strong> en Fable 5.2, Opus 5.6 y Sonnet 5.6. Usa <code>auto</code> e indica en el prompt cuándo debe utilizarla. Si solo lo querías para obtener JSON, usa salidas estructuradas.</p>
+<h2 id="5-5-llamadas-en-paralelo">5.5 Llamadas en paralelo</h2>
+<p>Los modelos actuales ejecutan en paralelo las llamadas independientes: varias búsquedas especulativas, leer varios ficheros a la vez, comandos simultáneos. Tu bucle <strong>debe</strong> manejar múltiples bloques <code>tool_use</code> en una sola respuesta (por eso el bucle anterior recorre todos los bloques).</p>
+<p>Para maximizarlo:</p>
+<div class="codigo"><span>xml</span><button type="button">Copiar</button><pre tabindex="0"><code>&lt;usar_llamadas_paralelas&gt;
+Si vas a llamar a varias herramientas y no hay dependencias entre ellas, haz todas las
+llamadas independientes en paralelo. Prioriza llamar a las herramientas simultáneamente
+siempre que las acciones puedan hacerse en paralelo en lugar de secuencialmente. Si
+alguna llamada depende de resultados previos, hazla secuencialmente. Nunca uses
+marcadores de posición ni adivines parámetros que falten.
+&lt;/usar_llamadas_paralelas&gt;</code></pre></div>
+<h2 id="5-6-herramientas-que-define-anthropic">5.6 Herramientas que define Anthropic</h2>
+<p>Hay dos grupos, y la diferencia es <strong>quién las ejecuta</strong>.</p>
+<p><strong>De servidor.</strong> Las ejecuta Anthropic; basta con declararlas en la petición:</p>
+<ul><li><strong>Web search</strong> y <strong>web fetch</strong>: información actual y lectura de páginas. La búsqueda se cobra aparte.</li><li><strong>Code execution</strong>: código en un entorno aislado para cálculo, análisis y generación de ficheros.</li><li><strong>Tool search</strong>: carga definiciones de herramientas bajo demanda cuando tienes decenas.</li></ul>
+<p><strong>De cliente.</strong> Anthropic define el formato, pero <strong>las ejecuta tu código</strong>, con tus permisos:</p>
+<ul><li><strong>Bash</strong> y <strong>text editor</strong>: comandos y edición de ficheros.</li><li><strong>Computer use</strong>: control de la interfaz gráfica con ratón, teclado y capturas.</li><li><strong>Memory tool</strong>: memoria persistente fuera del contexto, útil en tareas largas.</li></ul>
+<h2 id="5-7-disparo-de-herramientas-sobre-y-sub">5.7 Disparo de herramientas: sobre y sub</h2>
+<p>Los modelos actuales siguen instrucciones de forma muy literal. Si dices &quot;¿puedes sugerir algunos cambios?&quot;, a veces sugerirá en lugar de implementar. Sé explícito.</p>
+<p>Para más proactividad:</p>
+<div class="codigo"><span>xml</span><button type="button">Copiar</button><pre tabindex="0"><code>&lt;actuar_por_defecto&gt;
+Por defecto, implementa los cambios en lugar de solo sugerirlos. Si la intención del
+usuario no está clara, infiere la acción más útil y procede, usando herramientas para
+descubrir los detalles que falten en lugar de adivinar.
+&lt;/actuar_por_defecto&gt;</code></pre></div>
+<p>Para más cautela:</p>
+<div class="codigo"><span>xml</span><button type="button">Copiar</button><pre tabindex="0"><code>&lt;no_actuar_sin_instruccion&gt;
+No pases a la implementación ni modifiques ficheros salvo que se te indique claramente.
+Cuando la intención sea ambigua, informa, investiga y recomienda en lugar de actuar.
+&lt;/no_actuar_sin_instruccion&gt;</code></pre></div>
+<p>Y un aviso importante: si tus prompts antiguos llevaban &quot;CRÍTICO: DEBES usar esta herramienta cuando…&quot;, <strong>quítalo</strong>. Los modelos actuales sobredisparan con ese lenguaje. Basta con &quot;Usa esta herramienta cuando…&quot;.</p>
+<h2 id="5-8-ejercicios">5.8 Ejercicios</h2>
+<ol><li>Implementa dos herramientas reales de tu entorno (por ejemplo, consultar un CMDB y abrir un ticket) y un bucle agéntico que las combine.</li><li>Provoca un error en una herramienta y comprueba cómo se recupera el modelo con <code>is_error: true</code>.</li><li>Diseña un caso donde tres herramientas deban llamarse en paralelo y verifica que tu bucle lo soporta.</li></ol><nav class="pasar" aria-label="Módulos"><a href="api.html">Anterior: La API de Claude</a><a href="coste-y-rendimiento.html">Siguiente: Contexto, coste y rendimiento</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

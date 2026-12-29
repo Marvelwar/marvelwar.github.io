@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prompting: los seis pilares · Curso de Claude</title><meta name="description" content="Instrucciones claras, contexto, ejemplos, etiquetas, rol y formato."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/claude/prompting-1.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Prompting: los seis pilares · Curso de Claude"><meta property="og:description" content="Instrucciones claras, contexto, ejemplos, etiquetas, rol y formato."><meta property="og:url" content="https://marvelwar.com/cursos/claude/prompting-1.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de Claude</a> · Módulo 02</p><h1>Prompting: los seis pilares</h1><p>Instrucciones claras, contexto, ejemplos, etiquetas, rol y formato.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#pilar-1-claridad-y-direccion-explicita">Pilar 1 — Claridad y dirección explícita</a><a href="#pilar-2-contexto-y-motivo">Pilar 2 — Contexto y motivo</a><a href="#pilar-3-ejemplos-few-shot-multishot">Pilar 3 — Ejemplos (few-shot / multishot)</a><a href="#pilar-4-etiquetas-xml">Pilar 4 — Etiquetas XML</a><a href="#pilar-5-rol">Pilar 5 — Rol</a><a href="#pilar-6-formato-de-salida">Pilar 6 — Formato de salida</a><a href="#2-1-plantilla-base-reutilizable">2.1 Plantilla base reutilizable</a><a href="#2-2-anti-patrones-frecuentes">2.2 Anti-patrones frecuentes</a><a href="#2-3-ejercicios">2.3 Ejercicios</a></aside><article class="curso"><p>La regla de oro oficial: <strong>enseña tu prompt a un colega sin contexto y pídele que lo ejecute. Si se confunde, Claude también.</strong></p>
+<p>La metáfora correcta: Claude es un empleado brillante y recién llegado. Sabe muchísimo del mundo y nada de tu empresa, tus normas y tus manías.</p>
+<h2 id="pilar-1-claridad-y-direccion-explicita">Pilar 1 — Claridad y dirección explícita</h2>
+<p>Sé específico sobre el formato, las restricciones y el resultado esperado. Si quieres que se esfuerce por encima de lo normal, <strong>pídelo explícitamente</strong>; no lo deduce de un prompt vago.</p>
+<p><strong>Mal:</strong> <code>Analiza estos logs.</code></p>
+<p><strong>Bien:</strong> <code>Analiza estos logs de IIS y devuélveme: (1) las 5 IPs con más errores 5xx, (2) la franja horaria con mayor tasa de error, (3) una hipótesis de causa raíz con el nivel de confianza. Formato: tabla markdown para 1 y 2, prosa para 3. No inventes datos que no estén en los logs.</code></p>
+<p>Cuando el orden o la exhaustividad importan, usa <strong>listas numeradas de pasos</strong>.</p>
+<h2 id="pilar-2-contexto-y-motivo">Pilar 2 — Contexto y motivo</h2>
+<p>Explicar <em>por qué</em> quieres algo mejora la respuesta, porque el modelo generaliza a partir de la razón.</p>
+<p><strong>Mal:</strong> <code>Responde en menos de 200 palabras.</code></p>
+<p><strong>Bien:</strong> <code>Responde en menos de 200 palabras: esto va en un correo a dirección general, que no tiene formación técnica y lee desde el móvil.</code></p>
+<p>El segundo prompt no solo acorta: también ajusta el vocabulario y elimina jerga.</p>
+<h2 id="pilar-3-ejemplos-few-shot-multishot">Pilar 3 — Ejemplos (few-shot / multishot)</h2>
+<p>Los ejemplos son la forma más fiable de fijar formato, tono y estructura. Deben ser:</p>
+<ul><li><strong>Relevantes</strong>: parecidos a tu caso real.</li><li><strong>Diversos</strong>: que cubran casos límite y no induzcan patrones no deseados.</li><li><strong>Estructurados</strong>: envueltos en etiquetas <code>&lt;example&gt;</code> (y el conjunto en <code>&lt;examples&gt;</code>).</li></ul>
+<p>Entre 3 y 5 ejemplos es el punto óptimo. Truco: puedes pedirle a Claude que <strong>evalúe tus ejemplos</strong> por relevancia y diversidad, o que genere más a partir de los tuyos.</p>
+<div class="codigo"><span>xml</span><button type="button">Copiar</button><pre tabindex="0"><code>&lt;examples&gt;
+  &lt;example&gt;
+    &lt;entrada&gt;El servidor SRV-DC01 no responde a ping desde las 03:12&lt;/entrada&gt;
+    &lt;salida&gt;{&quot;severidad&quot;:&quot;alta&quot;,&quot;categoria&quot;:&quot;infraestructura&quot;,&quot;equipo&quot;:&quot;SRV-DC01&quot;,&quot;accion&quot;:&quot;escalar_guardia&quot;}&lt;/salida&gt;
+  &lt;/example&gt;
+  &lt;example&gt;
+    &lt;entrada&gt;¿Cómo cambio mi contraseña?&lt;/entrada&gt;
+    &lt;salida&gt;{&quot;severidad&quot;:&quot;baja&quot;,&quot;categoria&quot;:&quot;soporte_usuario&quot;,&quot;equipo&quot;:null,&quot;accion&quot;:&quot;responder_kb&quot;}&lt;/salida&gt;
+  &lt;/example&gt;
+&lt;/examples&gt;</code></pre></div>
+<h2 id="pilar-4-etiquetas-xml">Pilar 4 — Etiquetas XML</h2>
+<p>Cuando un prompt mezcla instrucciones, contexto, ejemplos y datos variables, las etiquetas XML eliminan la ambigüedad.</p>
+<div class="codigo"><span>xml</span><button type="button">Copiar</button><pre tabindex="0"><code>&lt;rol&gt;Eres un analista de seguridad senior.&lt;/rol&gt;
+
+&lt;instrucciones&gt;
+1. Lee el informe entre &lt;informe&gt;.
+2. Extrae los indicadores de compromiso.
+3. Clasifícalos según MITRE ATT&amp;CK.
+&lt;/instrucciones&gt;
+
+&lt;contexto&gt;
+La organización usa Windows Server 2022, Entra ID y VMware vSphere 8.
+&lt;/contexto&gt;
+
+&lt;informe&gt;
+{{TEXTO_DEL_INFORME}}
+&lt;/informe&gt;
+
+&lt;formato_salida&gt;
+Tabla markdown con columnas: IOC | Tipo | Táctica ATT&amp;CK | Confianza (alta/media/baja)
+&lt;/formato_salida&gt;</code></pre></div>
+<p>Buenas prácticas: nombres de etiqueta consistentes y descriptivos, y anidamiento cuando hay jerarquía natural (<code>&lt;documents&gt;</code> → <code>&lt;document index=&quot;1&quot;&gt;</code>).</p>
+<h2 id="pilar-5-rol">Pilar 5 — Rol</h2>
+<p>Una sola frase en el system prompt cambia significativamente el enfoque y el tono.</p>
+<div class="codigo"><span>python</span><button type="button">Copiar</button><pre tabindex="0"><code>system=&quot;Eres un ingeniero de infraestructura senior especializado en VMware y Active Directory. Priorizas soluciones probadas en producción sobre novedades.&quot;</code></pre></div>
+<p>El rol va en el <strong>system prompt</strong>, no en el mensaje de usuario. Es donde tiene más peso y donde no se pierde en conversaciones largas.</p>
+<h2 id="pilar-6-formato-de-salida">Pilar 6 — Formato de salida</h2>
+<p>Tres técnicas que funcionan mucho mejor que pedir por favor:</p>
+<ol><li><strong>Di lo que sí quieres, no lo que no quieres.</strong> En vez de &quot;no uses markdown&quot;, escribe &quot;responde en párrafos de prosa fluida&quot;.</li><li><strong>Usa indicadores XML de formato</strong>: &quot;escribe las secciones narrativas dentro de etiquetas <code>&lt;prosa&gt;</code>&quot;.</li><li><strong>Iguala el estilo de tu prompt al de la salida deseada.</strong> Si tu prompt está lleno de bullets, la respuesta tenderá a bullets. Si escribes en prosa, responderá en prosa.</li></ol>
+<h2 id="2-1-plantilla-base-reutilizable">2.1 Plantilla base reutilizable</h2>
+<div class="codigo"><span>xml</span><button type="button">Copiar</button><pre tabindex="0"><code>&lt;rol&gt;{quién es Claude en esta tarea}&lt;/rol&gt;
+
+&lt;contexto&gt;
+{organización, sistemas, restricciones, audiencia}
+&lt;/contexto&gt;
+
+&lt;tarea&gt;
+{objetivo en una frase}
+&lt;/tarea&gt;
+
+&lt;instrucciones&gt;
+1. {paso}
+2. {paso}
+3. {paso}
+&lt;/instrucciones&gt;
+
+&lt;restricciones&gt;
+- {qué no hacer}
+- {qué hacer si falta información: preguntar, no inventar}
+&lt;/restricciones&gt;
+
+&lt;examples&gt;
+{2-5 ejemplos entrada/salida}
+&lt;/examples&gt;
+
+&lt;datos&gt;
+{{VARIABLE}}
+&lt;/datos&gt;
+
+&lt;formato_salida&gt;
+{estructura exacta esperada}
+&lt;/formato_salida&gt;</code></pre></div>
+<h2 id="2-2-anti-patrones-frecuentes">2.2 Anti-patrones frecuentes</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Anti-patrón</th><th>Por qué falla</th><th>Arreglo</th></tr></thead><tbody><tr><td>&quot;Hazlo bien / sé profesional&quot;</td><td>No es accionable</td><td>Define criterios medibles</td></tr><tr><td>Amontonar 15 tareas en un prompt</td><td>El modelo prioriza mal</td><td>Encadena prompts (módulo 3)</td></tr><tr><td>&quot;NO hagas X&quot; repetido en mayúsculas</td><td>Sobredispara y degrada</td><td>Formula en positivo, una vez</td></tr><tr><td>Pegar 40 páginas sin estructura</td><td>Se pierde la señal</td><td>Etiquetas XML + pregunta al final</td></tr><tr><td>Cambiar el prompt y el modelo a la vez</td><td>No sabes qué mejoró</td><td>Cambia una variable por iteración</td></tr><tr><td>&quot;CRÍTICO: DEBES usar esta herramienta&quot;</td><td>Los modelos actuales sobredisparan con lenguaje agresivo</td><td>&quot;Usa esta herramienta cuando...&quot;</td></tr></tbody></table></div>
+<h2 id="2-3-ejercicios">2.3 Ejercicios</h2>
+<ol><li>Coge un prompt que uses habitualmente y reescríbelo aplicando los seis pilares. Ejecuta ambos cinco veces y compara la varianza de las respuestas.</li><li>Construye un clasificador de tickets con 4 ejemplos few-shot y salida JSON estricta. Pruébalo con 10 tickets reales y mide la precisión.</li><li>Escribe el mismo prompt en dos estilos (uno lleno de bullets, otro en prosa) y observa cómo cambia el formato de la respuesta.</li></ol><nav class="pasar" aria-label="Módulos"><a href="claude-ai.html">Anterior: Claude.ai a fondo</a><a href="prompting-2.html">Siguiente: Prompting avanzado</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

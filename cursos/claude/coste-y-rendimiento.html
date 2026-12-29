@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contexto, coste y rendimiento · Curso de Claude</title><meta name="description" content="Caché, lotes, compactación y cálculo de costes."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/claude/coste-y-rendimiento.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Contexto, coste y rendimiento · Curso de Claude"><meta property="og:description" content="Caché, lotes, compactación y cálculo de costes."><meta property="og:url" content="https://marvelwar.com/cursos/claude/coste-y-rendimiento.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de Claude</a> · Módulo 06</p><h1>Contexto, coste y rendimiento</h1><p>Caché, lotes, compactación y cálculo de costes.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#6-1-la-ventana-de-contexto-no-es-un-almacen">6.1 La ventana de contexto no es un almacén</a><a href="#6-2-prompt-caching-la-optimizacion-n-1">6.2 Prompt caching — la optimización nº 1</a><a href="#6-3-batch-api-la-optimizacion-n-2">6.3 Batch API — la optimización nº 2</a><a href="#6-4-compaction-y-context-editing">6.4 Compaction y context editing</a><a href="#6-5-presupuesto-de-tarea">6.5 Presupuesto de tarea</a><a href="#6-6-formula-de-coste-y-ejemplo">6.6 Fórmula de coste y ejemplo</a><a href="#6-7-reducir-latencia">6.7 Reducir latencia</a><a href="#6-8-ejercicios">6.8 Ejercicios</a></aside><article class="curso"><div class="aviso-curso warning"><p class="rotulo">Los parámetros caducan</p><p>Ejemplos revisados para los modelos de diciembre de 2026. Con otros modelos, consulta antes la documentación oficial.</p></div>
+<h2 id="6-1-la-ventana-de-contexto-no-es-un-almacen">6.1 La ventana de contexto no es un almacén</h2>
+<p>Con 1M de tokens es tentador meterlo todo. No lo hagas: coste, latencia y dilución de la señal. El contexto es un <strong>espacio de trabajo</strong>, no un disco duro.</p>
+<p>Jerarquía de decisión:</p>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>¿El dato cabe y es estable entre llamadas?      → contexto + prompt caching
+¿Es un corpus grande y variable?                → RAG (módulo 7)
+¿Es estado que debe sobrevivir a la sesión?     → memory tool / ficheros / base de datos
+¿Es un histórico largo de conversación?         → compaction / context editing</code></pre></div>
+<h2 id="6-2-prompt-caching-la-optimizacion-n-1">6.2 Prompt caching — la optimización nº 1</h2>
+<p>Marcas las partes estables del prompt (system prompt largo, documentación, definiciones de herramientas, ejemplos) y las siguientes llamadas reutilizan esa caché. <strong>Leer de la caché cuesta entre el 2,5 % y el 10 % del precio de entrada</strong>: el 2,5 % en Fable 5.2, el 5 % en Opus 5.6 y Sonnet 5.6, y el 10 % en Haiku 5.5.</p>
+<div class="codigo"><span>python</span><button type="button">Copiar</button><pre tabindex="0"><code>system=[{
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;text&quot;: DOCUMENTACION_INTERNA,          # 30k tokens estables
+    &quot;cache_control&quot;: {&quot;type&quot;: &quot;ephemeral&quot;}   # ← marca el punto de corte
+}]</code></pre></div>
+<p>Reglas prácticas:</p>
+<ul><li>Pon lo <strong>estable primero</strong> y lo variable después. La caché funciona por prefijo: si cambias algo al principio, invalidas todo lo posterior.</li><li>Escribir en caché cuesta 1,25 veces la entrada normal si dura 5 minutos y 2 veces si dura 1 hora. La primera se amortiza con una lectura; la segunda, con dos.</li><li>Hay un tamaño mínimo, que depende del modelo. Por debajo no se guarda nada y <strong>no avisa</strong>: comprueba <code>usage.cache_read_input_tokens</code>.</li><li>Ideal para: asistentes con base de conocimiento fija, agentes con muchas herramientas, análisis repetido sobre el mismo documento.</li></ul>
+<h2 id="6-3-batch-api-la-optimizacion-n-2">6.3 Batch API — la optimización nº 2</h2>
+<p>Procesamiento asíncrono en un plazo de hasta 24 horas con un <strong>50 % de descuento</strong> sobre entrada y salida, en todos los modelos. Y se <strong>acumula con el prompt caching</strong>.</p>
+<p>Casos ideales: resumir miles de documentos, extracción masiva, generación de contenido a escala, evaluaciones de modelos, reclasificación de un histórico de tickets.</p>
+<p>Extra: con la cabecera beta <code>output-300k-2026-03-24</code>, varios modelos admiten hasta 300k tokens de salida por lotes. Entre ellos están Haiku 5.5, Sonnet 5.5 y Opus 5.5; Sonnet 5.6 y Opus 5.6 no figuran en la lista.</p>
+<h2 id="6-4-compaction-y-context-editing">6.4 Compaction y context editing</h2>
+<p>En sesiones largas o bucles agénticos, el contexto se llena. Dos mecanismos:</p>
+<ul><li><strong>Compaction</strong>: se comprime automáticamente el historial y la sesión continúa.</li><li><strong>Context editing</strong>: eliminar o sustituir bloques antiguos (por ejemplo, resultados de herramientas ya consumidos) para liberar espacio.</li></ul>
+<p>Si tu agente corre en un entorno con compactación, díselo, o tenderá a cerrar la tarea al acercarse al límite:</p>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>Tu ventana de contexto se compactará automáticamente al acercarse al límite, así que
+puedes seguir trabajando indefinidamente desde donde lo dejaste. No termines tareas
+antes de tiempo por preocupación por el presupuesto de tokens. Al acercarte al límite,
+guarda tu progreso y estado antes de que se refresque el contexto.</code></pre></div>
+<h2 id="6-5-presupuesto-de-tarea">6.5 Presupuesto de tarea</h2>
+<p>Los modelos actuales no saben por sí mismos cuánto contexto les queda; eso solo lo hacían Sonnet 4.5 y Haiku 4.5. Para que un agente se administre, usa los <strong>task budgets</strong> (en beta): le das un total orientativo de tokens y ve cuánto lleva gastado, de modo que puede cerrar la tarea con orden.</p>
+<p>No sustituye a <code>max_tokens</code>, que es un corte duro que el modelo no ve. Con la memory tool permite trabajos que abarcan varias ventanas de contexto.</p>
+<h2 id="6-6-formula-de-coste-y-ejemplo">6.6 Fórmula de coste y ejemplo</h2>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>coste = (tokens_entrada / 1e6) × precio_in
+      + (tokens_salida  / 1e6) × precio_out</code></pre></div>
+<p>Ejemplo: asistente interno, 1.000 consultas/día, 8k tokens de entrada (6k estables) y 800 de salida.</p>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Configuración</th><th>Coste diario aprox.</th></tr></thead><tbody><tr><td>Opus 5.6, sin optimizar</td><td>48 $</td></tr><tr><td>Sonnet 5.6, sin optimizar</td><td>24 $</td></tr><tr><td>Sonnet 5.6 + caché sobre los 6k estables</td><td>12,6 $</td></tr><tr><td>Sonnet 5.6 + caché + lotes (si no hace falta respuesta inmediata)</td><td>6,3 $</td></tr><tr><td>Haiku 5.5 para el 70 % sencillo y Sonnet 5.6 para el resto, ambos con caché</td><td>4,2 $</td></tr></tbody></table></div>
+<p>Cálculo con los precios de diciembre de 2026, sin contar las escrituras en caché y suponiendo que todas las lecturas aciertan. El mismo servicio, más de diez veces más barato, <strong>siempre que la calidad aguante en tus pruebas</strong>.</p>
+<h2 id="6-7-reducir-latencia">6.7 Reducir latencia</h2>
+<ol><li>Modelo más pequeño para la tarea (Haiku para clasificar/enrutar).</li><li>Streaming siempre en interfaces de usuario.</li><li>Pedir respuestas breves en el prompt. Bajar <code>max_tokens</code> no acelera: solo corta.</li><li>Bajar <code>effort</code> cuando la tarea no requiere razonamiento profundo.</li><li>Prompt caching (reduce también el tiempo hasta el primer token).</li><li>Paralelizar peticiones independientes en tu código, no solo las herramientas.</li></ol>
+<h2 id="6-8-ejercicios">6.8 Ejercicios</h2>
+<ol><li>Implementa una calculadora de coste que lea el campo <code>usage</code> de tus respuestas y acumule gasto por día y por caso de uso.</li><li>Coge tu prompt más largo, sepáralo en bloque estable + bloque variable, activa caching y mide el ahorro real en 20 llamadas.</li><li>Convierte un proceso por lotes que tengas a Batch API y compara coste y tiempo total.</li></ol><nav class="pasar" aria-label="Módulos"><a href="herramientas.html">Anterior: Uso de herramientas</a><a href="rag.html">Siguiente: RAG y datos propios</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

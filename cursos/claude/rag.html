@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAG y datos propios · Curso de Claude</title><meta name="description" content="Respuestas con tu documentación, citas y evaluación."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/claude/rag.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="RAG y datos propios · Curso de Claude"><meta property="og:description" content="Respuestas con tu documentación, citas y evaluación."><meta property="og:url" content="https://marvelwar.com/cursos/claude/rag.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de Claude</a> · Módulo 07</p><h1>RAG y datos propios</h1><p>Respuestas con tu documentación, citas y evaluación.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#7-1-necesitas-rag-de-verdad">7.1 ¿Necesitas RAG de verdad?</a><a href="#7-2-anatomia-de-un-pipeline-rag">7.2 Anatomía de un pipeline RAG</a><a href="#7-3-el-prompt-de-generacion">7.3 El prompt de generación</a><a href="#7-4-evaluar-el-rag">7.4 Evaluar el RAG</a><a href="#7-5-ejercicios">7.5 Ejercicios</a></aside><article class="curso"><h2 id="7-1-necesitas-rag-de-verdad">7.1 ¿Necesitas RAG de verdad?</h2>
+<p>Con ventanas de 1M tokens y prompt caching, muchos casos que en 2023 exigían RAG hoy se resuelven metiendo el corpus entero en contexto y cacheándolo.</p>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Situación</th><th>Solución</th></tr></thead><tbody><tr><td>&lt; 500k tokens, corpus estable</td><td>Contexto completo + prompt caching</td></tr><tr><td>Corpus grande, consultas puntuales</td><td>RAG clásico</td></tr><tr><td>Corpus grande, muchas consultas sobre las mismas secciones</td><td>RAG + caching del contexto recuperado</td></tr><tr><td>Datos que cambian cada minuto</td><td>Tool use contra la fuente en vivo, no RAG</td></tr><tr><td>Necesitas trazabilidad de fuentes</td><td>RAG con citas</td></tr></tbody></table></div>
+<p>Empieza siempre por lo simple. Un RAG mal construido rinde peor que pegar el documento.</p>
+<h2 id="7-2-anatomia-de-un-pipeline-rag">7.2 Anatomía de un pipeline RAG</h2>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>Ingesta → Trocear → Embeddings → Índice vectorial
+                                        ↓
+Consulta → Embedding → Recuperación (top-k) → Reranking → Contexto → Claude → Respuesta + citas</code></pre></div>
+<p><strong>Ingesta.</strong> Normaliza a texto plano o markdown, conserva metadatos (fuente, fecha, sección, permisos). Indexado incremental por hash (SHA256) para no reprocesar lo que no cambió.</p>
+<p><strong>Troceado (chunking).</strong> El punto donde más pipelines mueren.</p>
+<ul><li>Trocea por <strong>estructura semántica</strong> (encabezados, secciones), no por número fijo de caracteres.</li><li>500–1.500 tokens por chunk como punto de partida.</li><li>Solapamiento del 10–15 % para no cortar ideas por la mitad.</li><li>Guarda siempre con cada chunk: título del documento, ruta de encabezados y fecha.</li></ul>
+<p><strong>Embeddings.</strong> Anthropic no ofrece modelo de embeddings propio; se usan proveedores externos (la documentación menciona Voyage AI, y también valen alternativas open source si necesitas todo on-premise). Elige uno multilingüe si trabajas en español.</p>
+<p><strong>Recuperación híbrida.</strong> Combina búsqueda vectorial (semántica) con BM25 (léxica). La híbrida gana casi siempre, sobre todo con nombres propios, códigos de error y referencias técnicas — justo donde la búsqueda vectorial sola falla.</p>
+<p><strong>Reranking.</strong> Recupera 20–50 candidatos y reordénalos con un reranker (o con Haiku 5.5 como juez barato) antes de quedarte con los 5–8 mejores. Es la mejora de calidad más rentable de todo el pipeline.</p>
+<p><strong>Contextual retrieval.</strong> Antes de indexar, genera con un modelo barato 1–2 frases que sitúen cada chunk en su documento y anteponlas al texto del chunk. Reduce drásticamente los fallos de recuperación por chunks descontextualizados.</p>
+<h2 id="7-3-el-prompt-de-generacion">7.3 El prompt de generación</h2>
+<div class="codigo"><span>xml</span><button type="button">Copiar</button><pre tabindex="0"><code>&lt;contexto_recuperado&gt;
+  &lt;fragmento id=&quot;1&quot; fuente=&quot;politica_backup_v4.md&quot; seccion=&quot;Retención&quot;&gt;
+  ...
+  &lt;/fragmento&gt;
+  &lt;fragmento id=&quot;2&quot; fuente=&quot;runbook_vcenter.md&quot; seccion=&quot;Restauración&quot;&gt;
+  ...
+  &lt;/fragmento&gt;
+&lt;/contexto_recuperado&gt;
+
+&lt;instrucciones&gt;
+Responde a la pregunta usando ÚNICAMENTE los fragmentos anteriores.
+Cita el id del fragmento tras cada afirmación, así: [1].
+Si los fragmentos no contienen la información necesaria, responde exactamente:
+&quot;No consta en la documentación disponible&quot; e indica qué información falta.
+No uses conocimiento general para completar huecos.
+&lt;/instrucciones&gt;
+
+&lt;pregunta&gt;{{PREGUNTA}}&lt;/pregunta&gt;</code></pre></div>
+<p>Esas tres reglas — solo el contexto, cita obligatoria, salida de escape explícita — son lo que convierte un RAG de demo en uno usable.</p>
+<h2 id="7-4-evaluar-el-rag">7.4 Evaluar el RAG</h2>
+<p>Se evalúan <strong>dos cosas separadas</strong>, y confundirlas hace que optimices a ciegas:</p>
+<ol><li><strong>Recuperación</strong>: ¿está el fragmento correcto entre los k recuperados? (recall@k, MRR). Construye un conjunto de 50 preguntas con el fragmento correcto anotado a mano.</li><li><strong>Generación</strong>: dado el contexto correcto, ¿la respuesta es fiel y completa? (fidelidad, ausencia de alucinación, cobertura).</li></ol>
+<p>Si falla 1, no toques el prompt. Si falla 2, no toques el chunking.</p>
+<h2 id="7-5-ejercicios">7.5 Ejercicios</h2>
+<ol><li>Monta un RAG mínimo sobre 20 documentos internos: ingesta con hash incremental, chunking por encabezados, embeddings, búsqueda híbrida.</li><li>Crea un conjunto de evaluación de 30 preguntas con respuesta esperada y fragmento correcto anotado. Mide recall@5.</li><li>Añade reranking y vuelve a medir. Documenta la mejora.</li><li>Añade contextual retrieval y mide de nuevo.</li></ol><nav class="pasar" aria-label="Módulos"><a href="coste-y-rendimiento.html">Anterior: Contexto, coste y rendimiento</a><a href="agentes-y-mcp.html">Siguiente: Agentes y MCP</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

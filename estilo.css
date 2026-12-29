@@ -70,6 +70,9 @@ pre,code,.escena text{font-variant-ligatures:none!important}
 @media(max-width:800px){nav[aria-label=Principal] a[href$="#acerca"]{display:none}}
 @media(max-width:380px){nav[aria-label=Principal]{column-gap:10px}nav[aria-label=Principal] a:not(.marca){font-size:14px;margin-left:0}}
 
+/* Direcciones largas: se parten en pantallas estrechas */
+main a { overflow-wrap: anywhere; }
+
 /*ilustracion:plano*/
 @font-face{font-family:Titular;src:url(fuentes/RedHatMono.woff) format("woff");font-weight:800;font-display:swap}
 @font-face{font-family:Texto;src:url(fuentes/RedHatText-Regular.woff) format("woff");font-weight:400;font-display:swap}

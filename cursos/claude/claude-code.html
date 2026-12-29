@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude Code · Curso de Claude</title><meta name="description" content="Flujo de trabajo, CLAUDE.md, skills, hooks y automatización."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/claude/claude-code.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Claude Code · Curso de Claude"><meta property="og:description" content="Flujo de trabajo, CLAUDE.md, skills, hooks y automatización."><meta property="og:url" content="https://marvelwar.com/cursos/claude/claude-code.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de Claude</a> · Módulo 09</p><h1>Claude Code</h1><p>Flujo de trabajo, CLAUDE.md, skills, hooks y automatización.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#9-1-instalacion">9.1 Instalación</a><a href="#9-2-el-flujo-de-trabajo-que-funciona">9.2 El flujo de trabajo que funciona</a><a href="#9-3-claude-md-la-constitucion-del-proyecto">9.3 CLAUDE.md — la constitución del proyecto</a><a href="#9-4-los-mecanismos-de-extension">9.4 Los mecanismos de extensión</a><a href="#9-5-modo-headless-y-automatizacion">9.5 Modo headless y automatización</a><a href="#9-6-tareas-recurrentes-y-movilidad">9.6 Tareas recurrentes y movilidad</a><a href="#9-7-buenas-practicas">9.7 Buenas prácticas</a><a href="#9-8-ejercicios">9.8 Ejercicios</a></aside><article class="curso"><p>Claude Code es un agente de codificación que lee tu código, edita ficheros, ejecuta comandos y se integra con tus herramientas. No es un chat con autocompletado: es un agente con acceso real a tu máquina. Y es, con diferencia, la forma más productiva de usar Claude si trabajas con sistemas.</p>
+<h2 id="9-1-instalacion">9.1 Instalación</h2>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code># macOS, Linux, WSL
+curl -fsSL https://claude.ai/install.sh | bash</code></pre></div>
+<div class="codigo"><span>powershell</span><button type="button">Copiar</button><pre tabindex="0"><code># Windows PowerShell
+irm https://claude.ai/install.ps1 | iex</code></pre></div>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>brew install --cask claude-code     # macOS (stable)
+winget install Anthropic.ClaudeCode # Windows</code></pre></div>
+<p>En Debian, Fedora, RHEL y Alpine también hay paquetes para apt, dnf y apk.</p>
+<p>En Windows nativo se recomienda <strong>Git for Windows</strong> para que Claude Code disponga de la herramienta Bash; sin él usará PowerShell como shell.</p>
+<p>Arranque:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>cd tu-proyecto
+claude</code></pre></div>
+<p>Otras superficies: extensión de <strong>VS Code/Cursor</strong>, plugin de <strong>JetBrains</strong>, <strong>app de escritorio</strong> (diffs visuales, sesiones en paralelo, tareas programadas) y <strong>web</strong> en <code>claude.ai/code</code>. Todas comparten el mismo motor, tus <code>CLAUDE.md</code>, ajustes y servidores MCP.</p>
+<h2 id="9-2-el-flujo-de-trabajo-que-funciona">9.2 El flujo de trabajo que funciona</h2>
+<p>El error del principiante es pedir la funcionalidad completa de golpe. El ciclo correcto:</p>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>1. EXPLORAR   &quot;Lee src/auth/ y explícame cómo se valida el token. No cambies nada.&quot;
+2. PLANIFICAR &quot;Propón un plan para migrar a Entra ID. No implementes todavía.&quot;
+3. EJECUTAR   &quot;Implementa el paso 1 del plan.&quot;
+4. VERIFICAR  &quot;Ejecuta los tests y corrige lo que falle.&quot;
+5. ENTREGAR   &quot;Haz commit con un mensaje descriptivo y abre un PR.&quot;</code></pre></div>
+<p>Separar exploración de ejecución es lo que más mejora los resultados. Usa el <strong>modo plan</strong> para forzar esa separación.</p>
+<h2 id="9-3-claude-md-la-constitucion-del-proyecto">9.3 CLAUDE.md — la constitución del proyecto</h2>
+<p>Fichero markdown en la raíz que Claude lee al inicio de cada sesión. Además, Claude construye <strong>memoria automática</strong> con aprendizajes (comandos de build, hallazgos de depuración) que persisten entre sesiones.</p>
+<div class="codigo"><span>markdown</span><button type="button">Copiar</button><pre tabindex="0"><code># CLAUDE.md
+
+## Contexto
+API interna de gestión de activos. Python 3.12, FastAPI, PostgreSQL 16, Docker.
+
+## Comandos
+- Tests: `pytest -q`
+- Lint: `ruff check . &amp;&amp; ruff format --check .`
+- Levantar entorno: `./scripts/init.sh`
+
+## Convenciones
+- Type hints obligatorios.
+- Errores de dominio como excepciones propias en `app/errors.py`, nunca `Exception` genérica.
+- Migraciones solo con Alembic; jamás SQL manual sobre producción.
+
+## Restricciones
+- No tocar `legacy/` sin permiso explícito.
+- No modificar ni eliminar tests para hacerlos pasar.
+- Nada de `git push --force` sobre ramas compartidas.</code></pre></div>
+<p>Consejo: mantenlo <strong>corto y verdadero</strong>. Un CLAUDE.md de 800 líneas desactualizado hace más daño que ninguno.</p>
+<h2 id="9-4-los-mecanismos-de-extension">9.4 Los mecanismos de extensión</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Mecanismo</th><th>Qué es</th><th>Cuándo usarlo</th></tr></thead><tbody><tr><td><strong>Skill</strong></td><td>Carpeta <code>.claude/skills/&lt;nombre&gt;/SKILL.md</code> con instrucciones y scripts; se invoca con <code>/nombre</code></td><td>Un procedimiento que repites</td></tr><tr><td><strong>Subagente</strong></td><td>Instancia con su propio contexto y permisos</td><td>Trabajo aislado o paralelo (revisión, investigación)</td></tr><tr><td><strong>Hook</strong></td><td>Comando de shell que se dispara en eventos (<code>PreToolUse</code>, <code>PostToolUse</code>, <code>UserPromptSubmit</code>, <code>Stop</code>, <code>Notification</code>)</td><td>Necesitas garantía determinista, no confianza</td></tr><tr><td><strong>MCP server</strong></td><td>Proceso externo con herramientas reales</td><td>Acceso a sistemas externos</td></tr></tbody></table></div>
+<p>Los antiguos comandos de <code>.claude/commands/</code> se han fusionado con las skills y siguen funcionando. Los <strong>plugins</strong> empaquetan varios de estos en una unidad instalable.</p>
+<p>Regla de oro: <strong>si escribiste las mismas instrucciones dos veces, debería haber sido una skill la primera vez.</strong></p>
+<p>Ejemplo con dos hooks, en <code>.claude/settings.json</code>: uno valida la ruta antes de escribir y otro formatea después.</p>
+<div class="codigo"><span>json</span><button type="button">Copiar</button><pre tabindex="0"><code>{
+  &quot;hooks&quot;: {
+    &quot;PreToolUse&quot;: [{
+      &quot;matcher&quot;: &quot;Write|Edit&quot;,
+      &quot;hooks&quot;: [{&quot;type&quot;: &quot;command&quot;, &quot;command&quot;: &quot;\&quot;$CLAUDE_PROJECT_DIR\&quot;/.claude/hooks/validar-ruta.sh&quot;}]
+    }],
+    &quot;PostToolUse&quot;: [{
+      &quot;matcher&quot;: &quot;Write|Edit&quot;,
+      &quot;hooks&quot;: [{&quot;type&quot;: &quot;command&quot;, &quot;command&quot;: &quot;f=$(jq -r '.tool_input.file_path') &amp;&amp; case \&quot;$f\&quot; in *.py) ruff format \&quot;$f\&quot;;; esac&quot;}]
+    }]
+  }
+}</code></pre></div>
+<p>El hook recibe los datos en JSON por la entrada estándar. Si termina con código 2, la acción se bloquea y Claude lee el motivo:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>#!/usr/bin/env bash
+# .claude/hooks/validar-ruta.sh: solo permite escribir dentro del proyecto
+ruta=$(jq -er '.tool_input.file_path') || { echo &quot;No puedo leer la ruta&quot; &gt;&amp;2; exit 2; }
+real=$(realpath -m -- &quot;$ruta&quot;) || { echo &quot;Ruta no válida&quot; &gt;&amp;2; exit 2; }
+raiz=$(realpath -- &quot;$CLAUDE_PROJECT_DIR&quot;) || { echo &quot;Proyecto no encontrado&quot; &gt;&amp;2; exit 2; }
+case &quot;$real&quot; in
+  &quot;$raiz&quot;/*) exit 0 ;;
+  *) echo &quot;Escritura fuera del proyecto: $real&quot; &gt;&amp;2; exit 2 ;;
+esac</code></pre></div>
+<p>Dale permiso de ejecución y ten <code>jq</code> instalado. Este hook cubre las herramientas de edición, no lo que haga un comando de shell.</p>
+<p>Hooks típicos en producción: formatear tras cada edición, bloquear ediciones a ficheros generados, correr tests antes de terminar, escanear secretos en cada comando de shell, exigir ID de incidencia en el nombre de rama.</p>
+<h2 id="9-5-modo-headless-y-automatizacion">9.5 Modo headless y automatización</h2>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code># Análisis puntual
+claude -p &quot;resume los errores de este log y propón causa raíz&quot; &lt; app.log
+
+# En pipeline
+tail -200 app.log | claude -p &quot;avísame si detectas anomalías&quot;
+git diff main --name-only | claude -p &quot;revisa estos ficheros modificados buscando problemas de seguridad&quot;
+
+# En CI
+claude -p &quot;traduce las cadenas nuevas al francés y abre un PR para revisión&quot;</code></pre></div>
+<p>Integraciones: <strong>GitHub Actions</strong>, <strong>GitLab CI/CD</strong>, revisión automática de PRs, y <strong>Slack</strong> (mencionas <code>@Claude</code> con un informe de error y recibes un pull request).</p>
+<h2 id="9-6-tareas-recurrentes-y-movilidad">9.6 Tareas recurrentes y movilidad</h2>
+<ul><li><strong>Tareas programadas en la nube</strong> (antes <em>routines</em>): se ejecutan en la nube, siguen corriendo con tu equipo apagado y pueden dispararse por llamadas de API o eventos de GitHub. Se crean desde la web, la app de escritorio o con <code>/schedule</code>.</li><li><strong>Tareas programadas de escritorio</strong>: se ejecutan en tu máquina, con acceso a ficheros y herramientas locales.</li><li><strong><code>/loop</code></strong>: repite un prompt dentro de una sesión de CLI.</li><li><strong>Remote Control</strong>, <code>claude --cloud</code>, <code>claude --teleport</code>, <code>/desktop</code>: mover una sesión entre terminal, web, móvil y escritorio.</li></ul>
+<h2 id="9-7-buenas-practicas">9.7 Buenas prácticas</h2>
+<p><strong>Sí:</strong></p>
+<ul><li>Un CLAUDE.md breve y actualizado.</li><li>Modo plan antes de cambios grandes.</li><li>Commits pequeños y frecuentes (puntos de restauración).</li><li>Tests antes de la funcionalidad para tareas largas.</li><li>Revisar el diff <strong>siempre</strong> antes de aceptar.</li><li>Un hook de seguridad como mínimo.</li></ul>
+<p><strong>No:</strong></p>
+<ul><li>Dar permisos amplios &quot;para ir más rápido&quot; en repos con secretos o acceso a producción.</li><li>Sesiones interminables sin commits.</li><li>Instalar diez servidores MCP &quot;por si acaso&quot;.</li><li>Aceptar código que no entiendes porque &quot;los tests pasan&quot;.</li><li>Dejar que borre o modifique tests para que pasen.</li></ul>
+<h2 id="9-8-ejercicios">9.8 Ejercicios</h2>
+<ol><li>Escribe un CLAUDE.md para un repositorio real tuyo y valida que Claude respeta las convenciones pidiéndole un cambio pequeño.</li><li>Crea una skill <code>/revisar-seguridad</code> que analice el diff actual.</li><li>Crea otra skill que documente cómo se despliega en tu entorno, con un script auxiliar.</li><li>Configura un hook <code>PostToolUse</code> que formatee automáticamente y otro <code>PreToolUse</code> que bloquee escrituras fuera del repositorio.</li><li>Automatiza una tarea repetitiva real (auditoría semanal de dependencias, informe de logs) con <code>claude -p</code> y una tarea programada.</li></ol><nav class="pasar" aria-label="Módulos"><a href="agentes-y-mcp.html">Anterior: Agentes y MCP</a><a href="produccion.html">Siguiente: Evaluación, seguridad y producción</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>
