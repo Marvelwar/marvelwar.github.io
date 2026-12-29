@@ -59,6 +59,16 @@ pre,code,.escena text{font-variant-ligatures:none!important}
 .aviso-curso code{background:var(--fondo)}.aviso-curso .codigo code,.plegable .codigo code{background:none}
 .pasar{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:56px}.pasar a{border:1px solid var(--linea);padding:16px 18px;font-size:16px}.pasar a:last-child{text-align:right;justify-content:flex-end}
 @media(max-width:560px){.pasar{grid-template-columns:1fr}}
+/* proyectos */
+.foto{margin:0}.foto a{display:block}.foto img,.proyecto img{display:block;width:100%;height:auto;border-radius:var(--radio);background:#0b0f1a}.foto figcaption{margin-top:10px;font-size:15px}
+.proyecto{display:block;color:inherit;text-decoration:none}.proyecto h3{margin:20px 0 6px;color:var(--acento)}.proyecto:hover h3{text-decoration:underline}.proyecto p{margin:0 0 8px}.proyecto span{font-size:15px;font-weight:600}
+.nivel.sin{border-top:0;padding-top:0}.ficha,.avance{margin:0}.ficha div{display:flex;justify-content:space-between;gap:20px;padding:12px 0;border-bottom:1px solid var(--linea)}.ficha dt,.avance dt{font-weight:600}.ficha dd,.avance dd{margin:0}.ficha dd{text-align:right}
+.avance div{display:grid;grid-template-columns:130px 1fr;gap:20px;padding:18px 0;border-bottom:1px solid var(--linea)}.avance div:first-child{padding-top:0}
+.claves{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(24px,4vw,56px);margin-top:28px}.claves p{margin:8px 0 0}
+.galeria{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,3vw,36px);margin-top:28px}.galeria .foto:first-child{grid-column:1/-1}
+@media(max-width:760px){.claves,.galeria{grid-template-columns:1fr}}@media(max-width:560px){.avance div{grid-template-columns:1fr;gap:4px}}
+@media(max-width:800px){nav[aria-label=Principal] a[href$="#acerca"]{display:none}}
+@media(max-width:380px){nav[aria-label=Principal]{column-gap:10px}nav[aria-label=Principal] a:not(.marca){font-size:14px;margin-left:0}}
 
 /*ilustracion:plano*/
 @font-face{font-family:Titular;src:url(fuentes/RedHatMono.woff) format("woff");font-weight:800;font-display:swap}
