@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>El sistema de ficheros · Curso de Linux</title><meta name="description" content="El árbol de directorios, las rutas y la salida de ls."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/linux/sistema-de-ficheros.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="El sistema de ficheros · Curso de Linux"><meta property="og:description" content="El árbol de directorios, las rutas y la salida de ls."><meta property="og:url" content="https://marvelwar.com/cursos/linux/sistema-de-ficheros.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de Linux</a> · Módulo 03</p><h1>El sistema de ficheros</h1><p>El árbol de directorios, las rutas y la salida de ls.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#1-un-unico-arbol">1. Un único árbol</a><a href="#2-para-que-sirve-cada-directorio-fhs">2. Para qué sirve cada directorio (FHS)</a><a href="#3-rutas-absolutas-y-relativas">3. Rutas absolutas y relativas</a><a href="#4-navegar-pwd-cd-ls">4. Navegar: pwd, cd, ls</a><a href="#5-ficheros-ocultos">5. Ficheros ocultos</a><a href="#6-las-extensiones-no-mandan">6. Las extensiones no mandan</a><a href="#7-ver-la-estructura-tree">7. Ver la estructura: tree</a><a href="#8-metadatos-stat">8. Metadatos: stat</a><a href="#9-todo-es-un-fichero-proc-sys-y-dev">9. &quot;Todo es un fichero&quot;: /proc, /sys y /dev</a><a href="#10-espacio-en-disco-primer-contacto">10. Espacio en disco (primer contacto)</a><a href="#11-nombres-de-ficheros">11. Nombres de ficheros</a><a href="#12-errores-tipicos">12. Errores típicos</a><a href="#13-ejercicios">13. Ejercicios</a><a href="#14-autoevaluacion">14. Autoevaluación</a><a href="#para-profundizar">Para profundizar</a></aside><article class="curso"><div class="aviso-curso abstract"><p class="rotulo">Al terminar este módulo sabrás</p><ul><li>Cómo está organizado Linux: <strong>un único árbol</strong> que empieza en <code>/</code>.</li><li>Para qué sirve cada directorio principal (<strong>FHS</strong>) y cuáles puedes tocar.</li><li>Usar <strong>rutas absolutas y relativas</strong> sin equivocarte.</li><li>Navegar con <code>pwd</code>, <code>cd</code> y <code>ls</code>, e <strong>interpretar la salida de <code>ls -l</code></strong>.</li><li>Ver en la práctica que &quot;<strong>todo es un fichero</strong>&quot; (<code>/proc</code>, <code>/sys</code>, <code>/dev</code>).</li></ul></div>
+<h2 id="1-un-unico-arbol">1. Un único árbol</h2>
+<p>En Windows cada disco tiene una letra (<code>C:\</code>, <code>D:\</code>). En Linux <strong>todo cuelga de un único directorio raíz: <code>/</code></strong>. Los demás discos, USB o carpetas de red se <strong>montan</strong> (se &quot;enganchan&quot;) en algún punto de ese árbol.</p>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>/
+├── bin -&gt; usr/bin
+├── boot
+├── dev
+├── etc
+├── home
+│   └── alumno
+├── mnt
+│   └── usb        ← aquí podría estar montado un pendrive
+├── proc
+├── root
+├── tmp
+├── usr
+└── var</code></pre></div>
+<div class="aviso-curso note"><p class="rotulo">Separador de rutas</p><p>Linux usa la barra normal <code>/</code>, no la invertida <code>\</code> de Windows.</p></div>
+<h2 id="2-para-que-sirve-cada-directorio-fhs">2. Para qué sirve cada directorio (FHS)</h2>
+<p>El <strong>FHS</strong> (<em>Filesystem Hierarchy Standard</em>) define qué va en cada sitio. Gracias a él, en cualquier distribución sabes dónde buscar.</p>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Directorio</th><th>Contenido</th><th>¿Lo tocas?</th></tr></thead><tbody><tr><td><code>/</code></td><td>Raíz de todo</td><td>—</td></tr><tr><td><code>/bin</code>, <code>/sbin</code>, <code>/lib</code></td><td>Hoy son <strong>enlaces</strong> a <code>/usr/bin</code>, <code>/usr/sbin</code>, <code>/usr/lib</code></td><td>No</td></tr><tr><td><code>/boot</code></td><td>Kernel, <em>initramfs</em> y cargador de arranque (GRUB)</td><td>Con mucho cuidado</td></tr><tr><td><code>/dev</code></td><td><strong>Dispositivos</strong> representados como ficheros (discos, terminales...)</td><td>Solo mirar</td></tr><tr><td><code>/etc</code></td><td><strong>Configuración</strong> del sistema y de los servicios (texto plano)</td><td>Sí, a diario</td></tr><tr><td><code>/home</code></td><td>Carpetas personales de los usuarios (<code>/home/alumno</code>)</td><td>Sí</td></tr><tr><td><code>/root</code></td><td>Carpeta personal de <strong>root</strong> (no confundir con <code>/</code>)</td><td>Con cuidado</td></tr><tr><td><code>/media</code></td><td>Montaje automático de dispositivos extraíbles</td><td>Solo leer</td></tr><tr><td><code>/mnt</code></td><td>Montajes manuales temporales</td><td>Sí</td></tr><tr><td><code>/opt</code></td><td>Software de terceros que no viene en paquetes de la distro</td><td>Sí</td></tr><tr><td><code>/proc</code></td><td><strong>Virtual</strong>: información de procesos y del kernel (vive en memoria)</td><td>Solo leer</td></tr><tr><td><code>/sys</code></td><td><strong>Virtual</strong>: dispositivos y parámetros del kernel</td><td>Solo leer</td></tr><tr><td><code>/run</code></td><td>Datos temporales desde el arranque (PIDs, sockets). Se vacía al reiniciar</td><td>Solo leer</td></tr><tr><td><code>/srv</code></td><td>Datos que sirve el equipo (web, FTP)</td><td>Sí</td></tr><tr><td><code>/tmp</code></td><td>Temporales de cualquier usuario. Se borran solos</td><td>Sí (sin guardar nada importante)</td></tr><tr><td><code>/usr</code></td><td>Programas, bibliotecas y documentación instalados por el sistema</td><td>No: lo gestiona el gestor de paquetes</td></tr><tr><td><code>/usr/local</code></td><td>Software instalado <strong>a mano</strong> por el administrador</td><td>Sí</td></tr><tr><td><code>/var</code></td><td>Datos <strong>variables</strong>: logs, cachés, bases de datos, colas de correo</td><td>Sí, sobre todo leer</td></tr><tr><td><code>/var/log</code></td><td><strong>Logs</strong> (registros) del sistema y servicios</td><td>Solo leer, a diario</td></tr></tbody></table></div>
+<div class="aviso-curso tip"><p class="rotulo">Los cinco que usarás a diario como administrador</p><p><code>/etc</code> (configuración) · <code>/var/log</code> (logs) · <code>/home</code> (usuarios) · <code>/tmp</code> (temporales) · <code>/var/lib</code> (datos de servicios: bases de datos, contenedores...).</p></div>
+<div class="aviso-curso note"><p class="rotulo">Debian 13 y <code>/tmp</code></p><p>Desde Debian 13, <code>/tmp</code> está <strong>en memoria RAM</strong> (<em>tmpfs</em>): todo se borra al reiniciar. En RHEL está en disco y se limpia periódicamente (ficheros de más de 10 días).</p></div>
+<h2 id="3-rutas-absolutas-y-relativas">3. Rutas absolutas y relativas</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Tipo</th><th>Empieza por</th><th>Se interpreta desde</th><th>Ejemplo</th></tr></thead><tbody><tr><td><strong>Absoluta</strong></td><td><code>/</code></td><td>La raíz. Funciona siempre, estés donde estés</td><td><code>/etc/ssh/sshd_config</code></td></tr><tr><td><strong>Relativa</strong></td><td>Cualquier otra cosa</td><td>El <strong>directorio actual</strong></td><td><code>ssh/sshd_config</code> (si estás en <code>/etc</code>)</td></tr></tbody></table></div>
+<h3 id="atajos-especiales">Atajos especiales</h3>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Símbolo</th><th>Significado</th><th>Ejemplo</th></tr></thead><tbody><tr><td><code>.</code></td><td>Directorio actual</td><td><code>./script.sh</code></td></tr><tr><td><code>..</code></td><td>Directorio padre (un nivel arriba)</td><td><code>cd ..</code></td></tr><tr><td><code>~</code></td><td>Tu carpeta personal</td><td><code>cd ~/lab</code> = <code>cd /home/alumno/lab</code></td></tr><tr><td><code>~usuario</code></td><td>La carpeta personal de otro usuario</td><td><code>ls ~root</code></td></tr><tr><td><code>-</code></td><td>(Solo con <code>cd</code>) El directorio anterior</td><td><code>cd -</code></td></tr></tbody></table></div>
+<p><strong>Ejemplo:</strong> si estás en <code>/home/alumno/docs</code>:</p>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>..            → /home/alumno
+../fotos      → /home/alumno/fotos
+../../        → /home
+./informe.txt → /home/alumno/docs/informe.txt</code></pre></div>
+<div class="aviso-curso tip"><p class="rotulo">En scripts y documentación, rutas absolutas</p><p>Una ruta relativa depende de dónde estés. En scripts, procedimientos y tareas programadas usa <strong>siempre rutas absolutas</strong>: evitan sorpresas.</p></div>
+<h2 id="4-navegar-pwd-cd-ls">4. Navegar: <code>pwd</code>, <code>cd</code>, <code>ls</code></h2>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>pwd               # ¿dónde estoy? (print working directory)
+cd /etc           # ir a /etc (ruta absoluta)
+cd ssh            # ir a /etc/ssh (ruta relativa)
+cd ..             # subir un nivel → /etc
+cd ../..          # subir dos niveles
+cd                # sin argumentos: volver a tu carpeta personal
+cd ~              # lo mismo
+cd -              # volver al directorio anterior (como &quot;atrás&quot;)</code></pre></div>
+<h3 id="ls-a-fondo"><code>ls</code> a fondo</h3>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Opción</th><th>Qué hace</th></tr></thead><tbody><tr><td><code>-l</code></td><td>Formato largo: permisos, propietario, tamaño, fecha</td></tr><tr><td><code>-a</code></td><td>Mostrar también los ocultos (incluidos <code>.</code> y <code>..</code>)</td></tr><tr><td><code>-A</code></td><td>Ocultos, pero sin <code>.</code> ni <code>..</code></td></tr><tr><td><code>-h</code></td><td>Tamaños legibles (K, M, G). Con <code>-l</code></td></tr><tr><td><code>-t</code></td><td>Ordenar por fecha (más reciente primero)</td></tr><tr><td><code>-S</code></td><td>Ordenar por tamaño (más grande primero)</td></tr><tr><td><code>-r</code></td><td>Invertir el orden</td></tr><tr><td><code>-R</code></td><td>Recursivo: también el contenido de los subdirectorios</td></tr><tr><td><code>-d</code></td><td>Mostrar el directorio en sí, no su contenido</td></tr><tr><td><code>-i</code></td><td>Mostrar el número de inodo</td></tr><tr><td><code>-1</code></td><td>Un elemento por línea</td></tr><tr><td><code>-F</code></td><td>Añade un símbolo según el tipo: <code>/</code> directorio, <code>*</code> ejecutable, <code>@</code> enlace</td></tr></tbody></table></div>
+<p>Combinaciones que usarás a diario:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>ls -la            # todo, en detalle
+ls -lh            # detalle con tamaños legibles
+ls -lt            # lo más reciente arriba
+ls -ltr           # lo más reciente ABAJO (ideal para logs)
+ls -ld /etc       # información del propio directorio /etc</code></pre></div>
+<h3 id="interpretar-ls-l">Interpretar <code>ls -l</code></h3>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>-rw-r--r-- 1 root root 2.1K Dec  5 10:22 passwd
+│└───┬───┘ │ └┬─┘ └┬─┘ └┬─┘ └────┬─────┘ └─┬──┘
+│    │     │  │    │    │        │         └─ nombre
+│    │     │  │    │    │        └─ fecha de última modificación
+│    │     │  │    │    └─ tamaño
+│    │     │  │    └─ grupo propietario
+│    │     │  └─ usuario propietario
+│    │     └─ número de enlaces duros
+│    └─ permisos (módulo 06)
+└─ TIPO de fichero</code></pre></div>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Primer carácter</th><th>Tipo</th><th>Ejemplo</th></tr></thead><tbody><tr><td><code>-</code></td><td>Fichero normal</td><td><code>/etc/passwd</code></td></tr><tr><td><code>d</code></td><td>Directorio</td><td><code>/etc</code></td></tr><tr><td><code>l</code></td><td>Enlace simbólico</td><td><code>/bin</code></td></tr><tr><td><code>c</code></td><td>Dispositivo de caracteres (flujo de datos)</td><td><code>/dev/null</code>, <code>/dev/tty</code></td></tr><tr><td><code>b</code></td><td>Dispositivo de bloques (almacenamiento)</td><td><code>/dev/vda</code> (disco de una VM KVM)</td></tr><tr><td><code>s</code></td><td>Socket (comunicación entre procesos)</td><td><code>/run/systemd/journal/socket</code></td></tr><tr><td><code>p</code></td><td>Tubería con nombre (<em>named pipe</em>)</td><td>Se crean con <code>mkfifo</code></td></tr></tbody></table></div>
+<h2 id="5-ficheros-ocultos">5. Ficheros ocultos</h2>
+<p>Todo fichero o directorio cuyo nombre <strong>empieza por punto</strong> está oculto: <code>ls</code> no lo muestra salvo con <code>-a</code>.</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>ls ~          # no muestra los ocultos
+ls -a ~       # .bashrc, .profile, .bash_history, .ssh...</code></pre></div>
+<p>No es un mecanismo de seguridad: es solo para no &quot;ensuciar&quot; los listados. Suelen ser ficheros de configuración de usuario.</p>
+<h2 id="6-las-extensiones-no-mandan">6. Las extensiones no mandan</h2>
+<p>En Linux la extensión (<code>.txt</code>, <code>.sh</code>) es <strong>solo parte del nombre</strong>. El sistema no la usa para saber qué es un fichero. Para eso está <code>file</code>, que mira el <strong>contenido</strong>:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>file /etc/passwd     # ASCII text
+file /usr/bin/ls     # ELF 64-bit LSB pie executable...
+file /bin            # symbolic link to usr/bin
+file /dev/null       # character special</code></pre></div>
+<h2 id="7-ver-la-estructura-tree">7. Ver la estructura: <code>tree</code></h2>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>sudo apt install tree     # Debian
+sudo dnf install tree     # Rocky
+
+tree -L 1 /               # un nivel desde la raíz
+tree -d -L 2 /etc         # solo directorios, dos niveles</code></pre></div>
+<h2 id="8-metadatos-stat">8. Metadatos: <code>stat</code></h2>
+<p><code>stat</code> muestra <strong>todo</strong> lo que el sistema sabe de un fichero:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>stat /etc/hostname</code></pre></div>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>  File: /etc/hostname
+  Size: 8          Blocks: 8          IO Block: 4096   regular file
+Device: 254,1      Inode: 1572898     Links: 1
+Access: (0644/-rw-r--r--)  Uid: (    0/    root)   Gid: (    0/    root)
+Access: 2026-12-05 09:10:11.000000000 +0100
+Modify: 2026-11-20 18:02:44.000000000 +0100
+Change: 2026-11-20 18:02:44.000000000 +0100
+ Birth: 2026-11-20 18:02:44.000000000 +0100</code></pre></div>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Fecha</th><th>Cambia cuando...</th></tr></thead><tbody><tr><td><strong>Access</strong> (atime)</td><td>Se <strong>lee</strong> el contenido</td></tr><tr><td><strong>Modify</strong> (mtime)</td><td>Se <strong>modifica el contenido</strong> (la que muestra <code>ls -l</code>)</td></tr><tr><td><strong>Change</strong> (ctime)</td><td>Cambian los <strong>metadatos</strong> (permisos, propietario, nombre) o el contenido</td></tr><tr><td><strong>Birth</strong></td><td>Se creó (no todos los sistemas de ficheros la guardan)</td></tr></tbody></table></div>
+<p>El <strong>inodo</strong> es la &quot;ficha&quot; interna del fichero: lo verás a fondo con los enlaces en <a href="ficheros-y-directorios.html">Trabajar con ficheros y directorios</a>.</p>
+<h2 id="9-todo-es-un-fichero-proc-sys-y-dev">9. &quot;Todo es un fichero&quot;: <code>/proc</code>, <code>/sys</code> y <code>/dev</code></h2>
+<p>Estos directorios <strong>no están en el disco</strong>: el kernel los genera al vuelo para mostrarte información como si fueran ficheros de texto.</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>cat /proc/version          # versión del kernel
+cat /proc/cpuinfo          # información de la CPU
+cat /proc/meminfo          # información de la memoria
+cat /proc/uptime           # segundos encendido
+ls /proc                   # cada directorio numérico es un PROCESO en marcha
+ls /sys/class/net          # interfaces de red</code></pre></div>
+<p>Dispositivos especiales de <code>/dev</code> muy usados:</p>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Dispositivo</th><th>Qué hace</th></tr></thead><tbody><tr><td><code>/dev/null</code></td><td>&quot;Agujero negro&quot;: todo lo que se escribe ahí desaparece</td></tr><tr><td><code>/dev/zero</code></td><td>Fuente infinita de ceros</td></tr><tr><td><code>/dev/urandom</code></td><td>Fuente infinita de datos aleatorios</td></tr><tr><td><code>/dev/vda</code>, <code>/dev/sda</code>, <code>/dev/nvme0n1</code></td><td>Discos (VM KVM, SATA/SCSI, NVMe)</td></tr></tbody></table></div>
+<h2 id="10-espacio-en-disco-primer-contacto">10. Espacio en disco (primer contacto)</h2>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>df -h            # espacio libre por sistema de ficheros montado
+du -sh ~         # cuánto ocupa tu carpeta personal
+sudo du -sh /var/*   # cuánto ocupa cada directorio dentro de /var</code></pre></div>
+<p>Lo verás a fondo en el módulo 16. De momento, recuerda: <strong><code>df</code> = disco libre; <code>du</code> = lo que ocupa algo</strong>.</p>
+<h2 id="11-nombres-de-ficheros">11. Nombres de ficheros</h2>
+<ul><li><strong>Distingue mayúsculas</strong>: <code>Informe.txt</code>, <code>informe.txt</code> e <code>INFORME.txt</code> son tres ficheros distintos.</li><li>Se permite casi cualquier carácter salvo <code>/</code>, pero <strong>evita espacios, tildes y símbolos</strong>: complican el trabajo en la terminal.</li><li>Convención profesional: minúsculas, guiones o guiones bajos. <code>informe_ventas_2026-12.txt</code>.</li></ul>
+<h2 id="12-errores-tipicos">12. Errores típicos</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Error</th><th>Explicación</th></tr></thead><tbody><tr><td>Confundir <code>/</code> con <code>~</code></td><td><code>/</code> es la raíz del sistema; <code>~</code> es tu carpeta personal</td></tr><tr><td>Confundir <code>/</code> con <code>/root</code></td><td><code>/root</code> es la carpeta personal de root</td></tr><tr><td>Usar una ruta relativa desde el sitio equivocado</td><td>Mira el prompt o ejecuta <code>pwd</code></td></tr><tr><td><code>cd</code> a un fichero</td><td><code>cd</code> solo entra en directorios: <code>Not a directory</code></td></tr><tr><td>Buscar <code>C:</code> o <code>\</code></td><td>En Linux todo empieza en <code>/</code></td></tr></tbody></table></div>
+<h2 id="13-ejercicios">13. Ejercicios</h2>
+<div class="aviso-curso example"><p class="rotulo">Dónde</p><p>En <code>deb-lab</code> (y compara con <code>rocky-lab</code> donde se indique). Ninguno de estos ejercicios modifica el sistema.</p></div>
+<h3 id="ejercicio-1-explora-la-raiz-basico">Ejercicio 1 — Explora la raíz (básico)</h3>
+<ol><li>Lista el contenido de <code>/</code> en formato largo.</li><li>¿Cuáles de sus elementos son enlaces simbólicos y a dónde apuntan?</li><li>¿Qué tienen de curioso los enlaces de la raíz de Debian que no estén en Rocky?</li></ol>
+<details class="plegable"><summary>Solución</summary><div><div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>ls -l /</code></pre></div>
+<p>Los que empiezan por <code>l</code>: <code>bin -&gt; usr/bin</code>, <code>lib -&gt; usr/lib</code>, <code>lib64 -&gt; usr/lib64</code>, <code>sbin -&gt; usr/sbin</code>. Es la <strong>fusión de <code>/usr</code></strong> (<em>usrmerge</em>) de las distribuciones modernas.</p>
+<p>En Debian es probable que veas además <code>vmlinuz</code> e <code>initrd.img</code> en la raíz: enlaces al kernel y al <em>initramfs</em> actuales de <code>/boot</code>.</p></div></details>
+<h3 id="ejercicio-2-navegacion-basico">Ejercicio 2 — Navegación (básico)</h3>
+<p>Haz este recorrido <strong>comprobando con <code>pwd</code> tras cada paso</strong>:</p>
+<ol><li>Ve a <code>/usr/share/doc</code> con una ruta absoluta.</li><li>Desde ahí, ve a <code>/usr/share/man</code> con una ruta <strong>relativa</strong>.</li><li>Vuelve al directorio anterior sin escribir su ruta.</li><li>Ve a <code>/etc/ssh</code> con una ruta absoluta.</li><li>Vuelve a tu carpeta personal de la forma más corta posible.</li></ol>
+<details class="plegable"><summary>Solución</summary><div><div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>cd /usr/share/doc
+cd ../man
+cd -
+cd /etc/ssh
+cd</code></pre></div></div></details>
+<h3 id="ejercicio-3-calcula-rutas-intermedio">Ejercicio 3 — Calcula rutas (intermedio)</h3>
+<p>Eres el usuario <code>ana</code> (carpeta personal <code>/home/ana</code>) y estás en <code>/home/ana/proyectos/web</code>. ¿A qué ruta absoluta se refiere cada una?</p>
+<ol><li><code>../../docs</code></li><li><code>./css/../img</code></li><li><code>~/../luis</code></li><li><code>/../etc</code></li><li><code>../web/../../proyectos</code></li></ol>
+<p>Escribe tus respuestas y compruébalas con <code>realpath -m</code>, que resuelve rutas aunque no existan:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>realpath -m /home/ana/proyectos/web/../../docs</code></pre></div>
+<details class="plegable"><summary>Solución</summary><div><ol><li><code>/home/ana/docs</code></li><li><code>/home/ana/proyectos/web/img</code></li><li><code>/home/luis</code></li><li><code>/etc</code> → el padre de la raíz es la propia raíz.</li><li><code>/home/ana/proyectos</code></li></ol></div></details>
+<h3 id="ejercicio-4-identifica-tipos-de-fichero-intermedio">Ejercicio 4 — Identifica tipos de fichero (intermedio)</h3>
+<p>Ejecuta este comando y di de qué <strong>tipo</strong> es cada elemento y cómo lo sabes:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>ls -ld /etc /etc/hostname /bin /dev/null /dev/vda /run/systemd/journal/socket</code></pre></div>
+<details class="plegable"><summary>Solución</summary><div><div class="tabla" tabindex="0"><table><thead><tr><th>Elemento</th><th>Primer carácter</th><th>Tipo</th></tr></thead><tbody><tr><td><code>/etc</code></td><td><code>d</code></td><td>Directorio</td></tr><tr><td><code>/etc/hostname</code></td><td><code>-</code></td><td>Fichero normal</td></tr><tr><td><code>/bin</code></td><td><code>l</code></td><td>Enlace simbólico (→ <code>usr/bin</code>)</td></tr><tr><td><code>/dev/null</code></td><td><code>c</code></td><td>Dispositivo de caracteres</td></tr><tr><td><code>/dev/vda</code></td><td><code>b</code></td><td>Dispositivo de bloques (el disco de la VM)</td></tr><tr><td><code>/run/systemd/journal/socket</code></td><td><code>s</code></td><td>Socket</td></tr></tbody></table></div>
+<p>Si tu disco no se llama <code>vda</code>, mira cuál es con <code>ls -l /dev/vd* /dev/sd* /dev/nvme*</code>.</p>
+<p><code>-d</code> hace que <code>ls</code> muestre el directorio en sí y no su contenido.</p></div></details>
+<h3 id="ejercicio-5-todo-es-un-fichero-intermedio">Ejercicio 5 — Todo es un fichero (intermedio)</h3>
+<p>Usando <strong>solo</strong> <code>cat</code> y <code>ls</code> sobre <code>/proc</code> y <code>/sys</code>, averigua:</p>
+<ol><li>El modelo de CPU.</li><li>La memoria RAM total.</li><li>La versión del kernel.</li><li>Cuántos segundos lleva encendida la VM.</li><li>El nombre de tu interfaz de red y su dirección MAC.</li></ol>
+<details class="plegable"><summary>Solución</summary><div><div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>cat /proc/cpuinfo                       # línea &quot;model name&quot;
+cat /proc/meminfo                       # primera línea: MemTotal
+cat /proc/version
+cat /proc/uptime                        # primer número = segundos encendido
+ls /sys/class/net                       # p. ej.: enp1s0  lo
+cat /sys/class/net/enp1s0/address       # sustituye enp1s0 por tu interfaz</code></pre></div>
+<p><code>lo</code> es la interfaz <em>loopback</em> (127.0.0.1): la red interna del propio equipo.</p>
+<p>Herramientas como <code>lscpu</code>, <code>free</code> o <code>ip</code> leen precisamente estos ficheros y te los presentan más bonitos.</p></div></details>
+<h3 id="ejercicio-6-visita-guiada-por-etc-reto">Ejercicio 6 — Visita guiada por <code>/etc</code> (reto)</h3>
+<p>Encuentra y muestra con <code>cat</code> el fichero que contiene:</p>
+<ol><li>El nombre del equipo.</li><li>La lista de usuarios del sistema.</li><li>Los servidores DNS que usa el equipo.</li><li>La resolución local de nombres (nombre ↔ IP sin DNS).</li><li>Los sistemas de ficheros que se montan al arrancar.</li><li>La versión de la distribución. ¿Es un fichero normal? Compruébalo.</li></ol>
+<details class="plegable"><summary>Solución</summary><div><div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>cat /etc/hostname
+cat /etc/passwd
+cat /etc/resolv.conf
+cat /etc/hosts
+cat /etc/fstab
+cat /etc/os-release
+ls -l /etc/os-release      # es un ENLACE → ../usr/lib/os-release</code></pre></div>
+<p>Estos seis ficheros aparecerán una y otra vez a lo largo del curso. Apúntalos.</p></div></details>
+<h3 id="ejercicio-7-quien-ocupa-mas-reto">Ejercicio 7 — ¿Quién ocupa más? (reto)</h3>
+<p>En <code>deb-lab</code>, averigua qué subdirectorio de <code>/usr</code> ocupa más espacio y cuánto espacio libre queda en <code>/</code>.</p>
+<details class="plegable"><summary>Solución</summary><div><div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>sudo du -sh /usr/*
+df -h /</code></pre></div>
+<p>Normalmente ganan <code>/usr/lib</code> o <code>/usr/share</code>. En el módulo 08 aprenderás a ordenar el resultado automáticamente con <code>du -sh /usr/* | sort -h</code>.</p></div></details>
+<h2 id="14-autoevaluacion">14. Autoevaluación</h2>
+<details class="plegable"><summary>1. ¿Cuál es la diferencia entre <code>/</code>, <code>/root</code> y <code>~</code>?</summary><div><p><code>/</code> es la raíz del sistema; <code>/root</code> es la carpeta personal de root; <code>~</code> es la carpeta personal del usuario actual.</p></div></details>
+<details class="plegable"><summary>2. ¿En qué directorio buscarías la configuración de un servicio? ¿Y sus logs?</summary><div><p>Configuración en <code>/etc</code>; logs en <code>/var/log</code> (o en el journal, módulo 20).</p></div></details>
+<details class="plegable"><summary>3. ¿Por qué no debes instalar cosas a mano en <code>/usr/bin</code>?</summary><div><p>Porque lo gestiona el gestor de paquetes: podría sobrescribirlas o entrar en conflicto. Lo manual va en <code>/usr/local</code> u <code>/opt</code>.</p></div></details>
+<details class="plegable"><summary>4. ¿Qué es una ruta absoluta y por qué se recomienda en scripts?</summary><div><p>La que empieza por <code>/</code>. No depende del directorio actual, así que siempre apunta al mismo sitio.</p></div></details>
+<details class="plegable"><summary>5. ¿Qué hace <code>cd -</code>? ¿Y <code>cd</code> sin argumentos?</summary><div><p><code>cd -</code> vuelve al directorio anterior; <code>cd</code> solo, a tu carpeta personal.</p></div></details>
+<details class="plegable"><summary>6. En <code>ls -l</code>, ¿qué indican <code>d</code>, <code>l</code> y <code>b</code> al principio de la línea?</summary><div><p>Directorio, enlace simbólico y dispositivo de bloques.</p></div></details>
+<details class="plegable"><summary>7. ¿Ocupan espacio en disco <code>/proc</code> y <code>/sys</code>?</summary><div><p>No. Son virtuales: el kernel los genera en memoria.</p></div></details>
+<details class="plegable"><summary>8. ¿Cómo sabes qué tipo de contenido tiene un fichero sin extensión?</summary><div><p>Con <code>file nombre</code>.</p></div></details>
+<details class="plegable"><summary>9. ¿Qué diferencia hay entre <code>df</code> y <code>du</code>?</summary><div><p><code>df</code> muestra el espacio libre de cada sistema de ficheros; <code>du</code>, lo que ocupa un fichero o directorio.</p></div></details>
+<h2 id="para-profundizar">Para profundizar</h2>
+<ul><li><code>man hier</code> → descripción oficial de la jerarquía de directorios.</li><li><code>man file-hierarchy</code> → versión de systemd, más moderna.</li></ul><nav class="pasar" aria-label="Módulos"><a href="terminal-y-shell.html">Anterior: La terminal y la shell</a><a href="ficheros-y-directorios.html">Siguiente: Trabajar con ficheros y directorios</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

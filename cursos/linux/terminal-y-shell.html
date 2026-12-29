@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La terminal y la shell · Curso de Linux</title><meta name="description" content="Estructura de un comando, ayuda, atajos, historial y códigos de salida."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/linux/terminal-y-shell.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="La terminal y la shell · Curso de Linux"><meta property="og:description" content="Estructura de un comando, ayuda, atajos, historial y códigos de salida."><meta property="og:url" content="https://marvelwar.com/cursos/linux/terminal-y-shell.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de Linux</a> · Módulo 02</p><h1>La terminal y la shell</h1><p>Estructura de un comando, ayuda, atajos, historial y códigos de salida.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#1-terminal-consola-y-shell">1. Terminal, consola y shell</a><a href="#2-el-prompt">2. El prompt</a><a href="#3-anatomia-de-un-comando">3. Anatomía de un comando</a><a href="#4-tipos-de-comandos">4. Tipos de comandos</a><a href="#5-pedir-ayuda-lo-mas-importante-del-modulo">5. Pedir ayuda (lo más importante del módulo)</a><a href="#6-atajos-de-teclado">6. Atajos de teclado</a><a href="#7-el-historial">7. El historial</a><a href="#8-primeros-comandos-utiles">8. Primeros comandos útiles</a><a href="#9-root-y-sudo">9. root y sudo</a><a href="#10-encadenar-comandos-y-codigos-de-salida">10. Encadenar comandos y códigos de salida</a><a href="#11-errores-tipicos">11. Errores típicos</a><a href="#12-ejercicios">12. Ejercicios</a><a href="#13-autoevaluacion">13. Autoevaluación</a><a href="#para-profundizar">Para profundizar</a></aside><article class="curso"><div class="aviso-curso abstract"><p class="rotulo">Al terminar este módulo sabrás</p><ul><li>Qué son la terminal, la consola y la shell, y en qué se diferencian.</li><li>Leer el <strong>prompt</strong> y la <strong>estructura de cualquier comando</strong>.</li><li>Pedir ayuda al sistema: <code>man</code>, <code>--help</code>, <code>help</code>, <code>apropos</code>.</li><li>Trabajar rápido con <strong>atajos de teclado</strong> e <strong>historial</strong>.</li><li>Usar <code>sudo</code> con criterio y entender los <strong>códigos de salida</strong>.</li></ul></div>
+<h2 id="1-terminal-consola-y-shell">1. Terminal, consola y shell</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Concepto</th><th>Qué es</th><th>Ejemplo</th></tr></thead><tbody><tr><td><strong>Terminal</strong> (emulador de terminal)</td><td>La ventana donde escribes</td><td>GNOME Terminal, Konsole, Windows Terminal</td></tr><tr><td><strong>Consola</strong></td><td>La terminal física o virtual del propio equipo</td><td>Las TTY (<code>Ctrl+Alt+F3</code>)</td></tr><tr><td><strong>Shell</strong></td><td>El <strong>intérprete</strong> que lee lo que escribes, lo traduce y se lo pide al sistema</td><td><code>bash</code>, <code>zsh</code>, <code>sh</code>, <code>fish</code></td></tr></tbody></table></div>
+<p><strong>Analogía:</strong> la terminal es el teléfono; la shell es la persona que contesta, entiende tu petición y se encarga de que se haga.</p>
+<h3 id="shells-mas-comunes">Shells más comunes</h3>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Shell</th><th>Dónde la verás</th></tr></thead><tbody><tr><td><strong>bash</strong></td><td>Shell por defecto de los usuarios en Debian y RHEL. <strong>El estándar en servidores y scripts</strong></td></tr><tr><td><strong>sh / dash</strong></td><td>Shell mínima y rápida. En Debian, <code>/bin/sh</code> es <code>dash</code>; en RHEL, <code>/bin/sh</code> apunta a <code>bash</code></td></tr><tr><td><strong>zsh</strong></td><td>Muy personalizable. Por defecto en macOS</td></tr><tr><td><strong>fish</strong></td><td>Amigable, pero no compatible con la sintaxis de bash</td></tr></tbody></table></div>
+<p>En este curso usamos <strong>bash</strong>. Casi todo lo que veas aquí funciona igual en zsh.</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>echo $SHELL       # tu shell de inicio de sesión
+echo $0           # la shell que estás ejecutando ahora (-bash = shell de inicio de sesión)
+cat /etc/shells   # shells disponibles en el sistema</code></pre></div>
+<h2 id="2-el-prompt">2. El prompt</h2>
+<p>El <strong>prompt</strong> es el texto que la shell muestra cuando espera una orden:</p>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>alumno@deb-lab:~$          ← Debian
+[alumno@rocky-lab ~]$      ← Rocky</code></pre></div>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Parte</th><th>Significado</th></tr></thead><tbody><tr><td><code>alumno</code></td><td>Usuario actual</td></tr><tr><td><code>deb-lab</code></td><td>Nombre del equipo (<em>hostname</em>)</td></tr><tr><td><code>~</code></td><td>Directorio actual (<code>~</code> = tu carpeta personal, <code>/home/alumno</code>)</td></tr><tr><td><code>$</code></td><td>Eres un usuario normal</td></tr><tr><td><code>#</code></td><td>Eres <strong>root</strong> (administrador): cuidado</td></tr></tbody></table></div>
+<div class="aviso-curso tip"><p class="rotulo">Mira siempre el prompt antes de pulsar Enter</p><p>Te dice <strong>quién eres</strong>, <strong>en qué máquina estás</strong> y <strong>dónde estás</strong>. Muchos desastres en producción ocurren por ejecutar un comando en el servidor equivocado.</p></div>
+<h2 id="3-anatomia-de-un-comando">3. Anatomía de un comando</h2>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>ls   -l -a   /etc
+│    │       └── argumento: SOBRE QUÉ actúa
+│    └── opciones: CÓMO actúa
+└── comando: QUÉ hace</code></pre></div>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Elemento</th><th>Forma</th><th>Ejemplo</th></tr></thead><tbody><tr><td>Opción corta</td><td>Un guion + una letra</td><td><code>ls -l</code></td></tr><tr><td>Opciones cortas combinadas</td><td>Un guion + varias letras</td><td><code>ls -la</code> = <code>ls -l -a</code></td></tr><tr><td>Opción larga</td><td>Dos guiones + palabra</td><td><code>ls --all</code></td></tr><tr><td>Opción con valor</td><td>Corta con espacio o larga con <code>=</code></td><td><code>head -n 5</code> / <code>head --lines=5</code></td></tr><tr><td>Fin de opciones</td><td><code>--</code></td><td><code>rm -- -fichero-raro</code></td></tr></tbody></table></div>
+<div class="aviso-curso warning"><p class="rotulo">Tres reglas que causan muchos errores</p><ol><li><strong>Mayúsculas y minúsculas importan</strong>: <code>ls -r</code> (orden inverso) ≠ <code>ls -R</code> (recursivo). <code>Documentos</code> ≠ <code>documentos</code>.</li><li><strong>Los espacios separan argumentos</strong>: <code>mkdir mis fotos</code> crea <strong>dos</strong> carpetas (<code>mis</code> y <code>fotos</code>). Para una sola: <code>mkdir &quot;mis fotos&quot;</code>.</li><li><strong>El orden importa</strong> en muchos comandos: <code>cp origen destino</code>, nunca al revés.</li></ol></div>
+<h2 id="4-tipos-de-comandos">4. Tipos de comandos</h2>
+<p>No todos los comandos son programas. Averígualo con <code>type</code>:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>type cd        # cd is a shell builtin          → integrado en la shell
+type ls        # ls is aliased to 'ls --color=auto' → alias (atajo)
+type cp        # cp is /usr/bin/cp              → programa en disco
+type -a echo   # muestra TODAS las versiones: builtin y /usr/bin/echo
+which cp       # ruta del programa: /usr/bin/cp</code></pre></div>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Tipo</th><th>Qué es</th><th>Cómo se pide ayuda</th></tr></thead><tbody><tr><td><strong>Builtin</strong></td><td>Integrado en la propia shell (<code>cd</code>, <code>echo</code>, <code>pwd</code>, <code>history</code>)</td><td><code>help cd</code></td></tr><tr><td><strong>Alias</strong></td><td>Atajo definido por el usuario o la distro</td><td><code>alias</code> (lista todos)</td></tr><tr><td><strong>Función</strong></td><td>Pequeño programa definido en la shell</td><td><code>type nombre</code></td></tr><tr><td><strong>Programa</strong></td><td>Fichero ejecutable en disco (<code>/usr/bin/cp</code>)</td><td><code>man cp</code>, <code>cp --help</code></td></tr></tbody></table></div>
+<h2 id="5-pedir-ayuda-lo-mas-importante-del-modulo">5. Pedir ayuda (lo más importante del módulo)</h2>
+<p>Nadie memoriza todas las opciones. Los profesionales saben <strong>dónde buscarlas</strong>.</p>
+<h3 id="5-1-help-ayuda-rapida">5.1 <code>--help</code>: ayuda rápida</h3>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>ls --help
+cp --help</code></pre></div>
+<h3 id="5-2-man-el-manual-completo">5.2 <code>man</code>: el manual completo</h3>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>man ls</code></pre></div>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Tecla</th><th>Acción</th></tr></thead><tbody><tr><td><code>↑</code> <code>↓</code> / <code>j</code> <code>k</code></td><td>Línea arriba / abajo</td></tr><tr><td><code>Espacio</code> / <code>b</code></td><td>Página abajo / arriba</td></tr><tr><td><code>/texto</code></td><td>Buscar hacia delante</td></tr><tr><td><code>n</code> / <code>N</code></td><td>Siguiente / anterior coincidencia</td></tr><tr><td><code>g</code> / <code>G</code></td><td>Ir al principio / al final</td></tr><tr><td><code>h</code></td><td>Ayuda del paginador</td></tr><tr><td><code>q</code></td><td>Salir</td></tr></tbody></table></div>
+<p><strong>Estructura de una página man:</strong> <code>NAME</code> (qué es), <code>SYNOPSIS</code> (cómo se usa), <code>DESCRIPTION</code> y opciones, <code>EXAMPLES</code> (si los hay), <code>SEE ALSO</code> (comandos relacionados).</p>
+<p><strong>Cómo leer <code>SYNOPSIS</code>:</strong></p>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>ls [OPTION]... [FILE]...</code></pre></div>
+<ul><li><code>[ ]</code> → opcional.</li><li><code>...</code> → puede repetirse.</li><li><code>a|b</code> → una cosa u otra.</li><li>Texto en <strong>negrita</strong> → se escribe tal cual; texto <u>subrayado</u> → se sustituye por tu valor.</li></ul>
+<p><strong>Secciones del manual:</strong> un mismo nombre puede existir en varias secciones.</p>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Sección</th><th>Contenido</th></tr></thead><tbody><tr><td><strong>1</strong></td><td>Comandos de usuario</td></tr><tr><td>2</td><td>Llamadas al sistema</td></tr><tr><td>3</td><td>Funciones de bibliotecas</td></tr><tr><td>4</td><td>Ficheros especiales (<code>/dev</code>)</td></tr><tr><td><strong>5</strong></td><td><strong>Formatos de ficheros de configuración</strong></td></tr><tr><td>7</td><td>Miscelánea (conceptos, convenciones)</td></tr><tr><td><strong>8</strong></td><td><strong>Comandos de administración</strong></td></tr></tbody></table></div>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>man 1 passwd      # el comando passwd (cambiar contraseña)
+man 5 passwd      # el formato del fichero /etc/passwd
+whatis passwd     # en qué secciones existe</code></pre></div>
+<h3 id="5-3-buscar-comandos-por-palabra-clave">5.3 Buscar comandos por palabra clave</h3>
+<p>¿No sabes cómo se llama el comando? Busca en las descripciones del manual:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>man -k password      # equivalente: apropos password</code></pre></div>
+<div class="aviso-curso note"><p class="rotulo">Si <code>man -k</code> responde <em>nothing appropriate</em></p><p>Hay que generar el índice: <code>sudo mandb</code>. Y si <code>man</code> no existe (instalaciones mínimas): Debian: <code>sudo apt install man-db manpages</code> · RHEL: <code>sudo dnf install man-db man-pages</code></p></div>
+<h3 id="5-4-help-ayuda-de-los-builtins">5.4 <code>help</code>: ayuda de los builtins</h3>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>help cd
+help history</code></pre></div>
+<h3 id="5-5-tldr-ejemplos-practicos">5.5 <code>tldr</code>: ejemplos prácticos</h3>
+<p>Resúmenes con los usos más comunes de cada comando. Instala el paquete <code>tldr</code> o <code>tealdeer</code> (según la distribución) y ejecuta <code>tldr tar</code>. Es un complemento, <strong>no sustituye a <code>man</code></strong>.</p>
+<h2 id="6-atajos-de-teclado">6. Atajos de teclado</h2>
+<p>Aprende estos y trabajarás el doble de rápido:</p>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Atajo</th><th>Acción</th></tr></thead><tbody><tr><td><code>Tab</code></td><td><strong>Autocompletar</strong> comandos, rutas y opciones</td></tr><tr><td><code>Tab Tab</code></td><td>Mostrar todas las opciones posibles</td></tr><tr><td><code>↑</code> / <code>↓</code></td><td>Comandos anteriores / siguientes</td></tr><tr><td><code>Ctrl+R</code></td><td><strong>Buscar en el historial</strong> (repite <code>Ctrl+R</code> para ir más atrás)</td></tr><tr><td><code>Ctrl+C</code></td><td><strong>Cancelar</strong> el comando actual</td></tr><tr><td><code>Ctrl+D</code></td><td>Fin de entrada / cerrar la sesión</td></tr><tr><td><code>Ctrl+L</code></td><td>Limpiar la pantalla (como <code>clear</code>)</td></tr><tr><td><code>Ctrl+A</code> / <code>Ctrl+E</code></td><td>Ir al inicio / final de la línea</td></tr><tr><td><code>Alt+B</code> / <code>Alt+F</code></td><td>Palabra atrás / adelante</td></tr><tr><td><code>Ctrl+W</code></td><td>Borrar la palabra anterior</td></tr><tr><td><code>Ctrl+U</code> / <code>Ctrl+K</code></td><td>Cortar hasta el inicio / hasta el final de la línea</td></tr><tr><td><code>Ctrl+Y</code></td><td>Pegar lo último cortado</td></tr><tr><td><code>Alt+.</code></td><td>Insertar el último argumento del comando anterior</td></tr><tr><td><code>Ctrl+Z</code></td><td>Suspender el programa (lo veremos en el módulo 10)</td></tr><tr><td><code>Ctrl+S</code> / <code>Ctrl+Q</code></td><td>Congelar / <strong>descongelar</strong> la terminal</td></tr></tbody></table></div>
+<div class="aviso-curso warning"><p class="rotulo">&quot;Mi terminal se ha quedado colgada&quot;</p><p>Si pulsaste <code>Ctrl+S</code> sin querer, la terminal deja de mostrar lo que escribes. Pulsa <strong><code>Ctrl+Q</code></strong>.</p></div>
+<div class="aviso-curso note"><p class="rotulo">Copiar y pegar en la terminal</p><p><code>Ctrl+C</code> cancela, no copia. En la mayoría de terminales: <strong><code>Ctrl+Shift+C</code></strong> / <strong><code>Ctrl+Shift+V</code></strong>. En Linux, además, seleccionar texto lo copia y el <strong>botón central</strong> del ratón lo pega.</p></div>
+<div class="aviso-curso tip"><p class="rotulo">Autocompletado avanzado</p><p>El autocompletado de opciones y subcomandos (<code>systemctl sta&lt;Tab&gt;</code>) lo da el paquete <code>bash-completion</code>. Si no funciona: Debian: <code>sudo apt install bash-completion</code> · RHEL: <code>sudo dnf install bash-completion</code>, y abre una sesión nueva.</p></div>
+<h2 id="7-el-historial">7. El historial</h2>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>history            # lista numerada de comandos anteriores
+history 10         # los 10 últimos
+!!                 # repite el último comando
+sudo !!            # repite el último comando con sudo (un clásico)
+!42                # ejecuta el comando número 42
+!ssh               # ejecuta el último que empezaba por &quot;ssh&quot;
+!$                 # el último argumento del comando anterior
+!ssh:p             # MUESTRA el comando sin ejecutarlo (para comprobar)</code></pre></div>
+<ul><li>Se guarda en <code>~/.bash_history</code> al cerrar la sesión.</li><li>En Debian, los comandos que empiezan por <strong>un espacio</strong> no se guardan (<code>HISTCONTROL=ignoreboth</code>).</li></ul>
+<div class="aviso-curso warning"><p class="rotulo">Cuidado con <code>!</code> y los secretos</p><p><code>!algo</code> ejecuta <strong>inmediatamente</strong>, sin preguntar. Si dudas, usa <code>:p</code> para verlo antes. Y nunca escribas contraseñas como argumento de un comando: quedan en el historial.</p></div>
+<h2 id="8-primeros-comandos-utiles">8. Primeros comandos útiles</h2>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>whoami        # quién soy
+id            # mi usuario, mi grupo principal y mis grupos
+hostname      # nombre del equipo
+date          # fecha y hora
+uptime        # cuánto lleva encendido y la carga del sistema
+who           # quién está conectado
+w             # quién está conectado y qué está haciendo
+echo &quot;Hola&quot;   # mostrar un texto
+clear         # limpiar la pantalla
+exit          # cerrar la sesión (o Ctrl+D)</code></pre></div>
+<h2 id="9-root-y-sudo">9. root y sudo</h2>
+<ul><li><strong>root</strong> es el administrador (superusuario, UID 0). Puede hacerlo <strong>todo</strong>, incluido destruir el sistema sin preguntar.</li><li><strong><code>sudo</code></strong> ejecuta <strong>un solo comando</strong> como root. Pide <strong>tu</strong> contraseña y <strong>deja registro</strong> de lo que haces.</li></ul>
+<div class="tabla" tabindex="0"><table><thead><tr><th></th><th>Debian</th><th>RHEL / Rocky</th></tr></thead><tbody><tr><td>Grupo con permiso de <code>sudo</code></td><td><code>sudo</code></td><td><code>wheel</code></td></tr></tbody></table></div>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>sudo apt update          # un comando como root
+sudo -i                  # abrir una shell de root (úsalo poco)
+exit                     # salir de la shell de root</code></pre></div>
+<div class="aviso-curso tip"><p class="rotulo">Principio del mínimo privilegio</p><p>Trabaja siempre como usuario normal y usa <code>sudo</code> <strong>solo</strong> para el comando que lo necesite. Si un comando dice <em>Permission denied</em>, <strong>piensa antes</strong> de añadir <code>sudo</code>: quizás te has equivocado de fichero.</p></div>
+<h2 id="10-encadenar-comandos-y-codigos-de-salida">10. Encadenar comandos y códigos de salida</h2>
+<p>Todo comando, al terminar, devuelve un <strong>código de salida</strong>: <code>0</code> = éxito; cualquier otro número = error. Se consulta con <code>$?</code>.</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>ls /etc
+echo $?            # 0  → éxito
+ls /noexiste
+echo $?            # 2  → error</code></pre></div>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Código</th><th>Significado habitual</th></tr></thead><tbody><tr><td><code>0</code></td><td>Éxito</td></tr><tr><td><code>1</code>, <code>2</code>...</td><td>Error (cada programa define los suyos; consulta su <code>man</code>)</td></tr><tr><td><code>126</code></td><td>El fichero existe, pero no se puede ejecutar</td></tr><tr><td><code>127</code></td><td>Comando no encontrado</td></tr><tr><td><code>130</code></td><td>Cancelado con <code>Ctrl+C</code></td></tr></tbody></table></div>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Operador</th><th>Ejecuta el segundo comando...</th><th>Ejemplo</th></tr></thead><tbody><tr><td><code>;</code></td><td>Siempre</td><td><code>date; uptime</code></td></tr><tr><td><code>&amp;&amp;</code></td><td>Solo si el primero <strong>tuvo éxito</strong></td><td><code>mkdir ~/lab &amp;&amp; cd ~/lab</code></td></tr><tr><td><code>||</code></td><td>Solo si el primero <strong>falló</strong></td><td><code>cd /noexiste || echo &quot;No pude entrar&quot;</code></td></tr></tbody></table></div>
+<div class="aviso-curso tip"><p class="rotulo">Base de los scripts seguros</p><p><code>&amp;&amp;</code> evita ejecutar el segundo paso si el primero ha fallado. Es la base de todo lo que veremos en scripting (nivel 3).</p></div>
+<h2 id="11-errores-tipicos">11. Errores típicos</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Mensaje / síntoma</th><th>Causa probable</th><th>Qué hacer</th></tr></thead><tbody><tr><td><code>command not found</code></td><td>Error al escribir, programa no instalado o fuera del <code>PATH</code></td><td>Revisa la escritura; <code>type comando</code></td></tr><tr><td><code>No such file or directory</code></td><td>La ruta no existe o está mal escrita</td><td><code>ls</code> para comprobar; usa <code>Tab</code></td></tr><tr><td><code>Permission denied</code></td><td>No tienes permisos</td><td>Piensa si debes tenerlos; si sí, <code>sudo</code></td></tr><tr><td>El prompt cambia a <code>&gt;</code></td><td>Has abierto comillas sin cerrarlas</td><td><code>Ctrl+C</code> y vuelve a escribirlo</td></tr><tr><td>No ves lo que escribes</td><td><code>Ctrl+S</code> pulsado sin querer</td><td><code>Ctrl+Q</code></td></tr><tr><td>Pide contraseña y no ves nada al escribir</td><td>Es normal: no se muestran ni asteriscos</td><td>Escríbela y pulsa Enter</td></tr></tbody></table></div>
+<h2 id="12-ejercicios">12. Ejercicios</h2>
+<div class="aviso-curso example"><p class="rotulo">Dónde</p><p>En <code>deb-lab</code> y <code>rocky-lab</code>, por SSH. Cuando el ejercicio diga &quot;en las dos&quot;, compara los resultados.</p></div>
+<h3 id="ejercicio-1-conoce-tu-shell-basico">Ejercicio 1 — Conoce tu shell (básico)</h3>
+<p>En las dos VMs: muestra tu shell de inicio de sesión, la shell que estás ejecutando y las shells disponibles. ¿Por qué <code>echo $0</code> muestra <code>-bash</code> con un guion?</p>
+<details class="plegable"><summary>Solución</summary><div><div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>echo $SHELL       # /bin/bash
+echo $0           # -bash
+cat /etc/shells</code></pre></div>
+<p>El guion indica que es una <strong>shell de inicio de sesión</strong> (<em>login shell</em>): la que se abre al entrar por SSH o por consola. Esto importa porque lee ficheros de configuración distintos (módulo 12).</p></div></details>
+<h3 id="ejercicio-2-que-tipo-de-comando-es-basico">Ejercicio 2 — ¿Qué tipo de comando es? (básico)</h3>
+<p>En <strong>las dos</strong> VMs, usa <code>type</code> con: <code>cd</code>, <code>ls</code>, <code>ll</code>, <code>cp</code>, <code>echo</code>, <code>type</code>, <code>history</code>. ¿Qué diferencia encuentras entre Debian y Rocky?</p>
+<details class="plegable"><summary>Solución</summary><div><div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>type cd ls ll cp echo type history</code></pre></div>
+<ul><li><code>cd</code>, <code>echo</code>, <code>type</code>, <code>history</code> → <em>shell builtin</em> en las dos.</li><li><code>cp</code> → programa (<code>/usr/bin/cp</code>) en las dos.</li><li><code>ls</code> → alias de <code>ls --color=auto</code> en las dos.</li><li><strong><code>ll</code></strong> → en Rocky es un alias (<code>ls -l --color=auto</code>); en Debian dice <code>not found</code>, porque el alias viene comentado en <code>~/.bashrc</code>.</li></ul>
+<p>Lección: <strong>las distribuciones traen configuraciones distintas por defecto</strong>. Nunca des por hecho que un alias existe en un servidor.</p></div></details>
+<h3 id="ejercicio-3-buscar-en-el-manual-basico">Ejercicio 3 — Buscar en el manual (básico)</h3>
+<p>Usando solo <code>man ls</code> (busca con <code>/</code>), encuentra:</p>
+<ol><li>La opción para ordenar por tamaño.</li><li>La opción para mostrar tamaños legibles (K, M, G).</li><li>Combínalas con <code>-l</code> en un solo comando sobre <code>/etc</code>.</li></ol>
+<details class="plegable"><summary>Solución</summary><div><ol><li><code>-S</code> (<em>sort by file size, largest first</em>). Búscala con <code>/size</code> y <code>n</code>.</li><li><code>-h</code> (<em>human-readable</em>).</li><li><code>ls -lhS /etc</code></li></ol></div></details>
+<h3 id="ejercicio-4-como-se-llamaba-el-comando-intermedio">Ejercicio 4 — ¿Cómo se llamaba el comando...? (intermedio)</h3>
+<p>Sin buscar en internet:</p>
+<ol><li>Encuentra el comando para <strong>cambiar la contraseña</strong> de un usuario.</li><li>¿En qué secciones del manual aparece <code>passwd</code>? ¿Qué explica cada una?</li><li>Encuentra un comando relacionado con la palabra <em>calendar</em>.</li></ol>
+<details class="plegable"><summary>Solución</summary><div><div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>man -k password          # o: apropos password  → passwd (1)
+whatis passwd            # passwd (1) comando · passwd (5) formato del fichero /etc/passwd
+man -k calendar          # cal / ncal (si está instalado)</code></pre></div>
+<p>Si <code>man -k</code> no encuentra nada, ejecuta antes <code>sudo mandb</code>.</p></div></details>
+<h3 id="ejercicio-5-edicion-de-linea-a-toda-velocidad-intermedio">Ejercicio 5 — Edición de línea a toda velocidad (intermedio)</h3>
+<ol><li>Escribe <strong>sin pulsar Enter</strong>: <code>echo uno dos tres cuatro cinco</code></li><li>Ve al inicio con <code>Ctrl+A</code> y al final con <code>Ctrl+E</code>.</li><li>Borra <code>cinco</code> con <code>Ctrl+W</code>.</li><li>Corta toda la línea con <code>Ctrl+U</code> y pégala con <code>Ctrl+Y</code>.</li><li>Cancela con <code>Ctrl+C</code>.</li><li>Ejecuta <code>ls /etc</code> y luego escribe <code>ls -l </code> y pulsa <code>Alt+.</code>: ¿qué aparece?</li><li>Usa <code>Ctrl+R</code> y escribe <code>etc</code> para recuperar el comando anterior.</li></ol>
+<details class="plegable"><summary>Solución</summary><div><p>En el paso 6, <code>Alt+.</code> inserta <code>/etc</code>, el último argumento del comando anterior. En el 7, <code>Ctrl+R</code> muestra <code>(reverse-i-search)</code> y encuentra el último comando que contiene <code>etc</code>; Enter lo ejecuta, flecha derecha lo deja para editarlo.</p></div></details>
+<h3 id="ejercicio-6-historial-y-sudo-intermedio">Ejercicio 6 — Historial y sudo (intermedio)</h3>
+<ol><li>Intenta leer el fichero de contraseñas cifradas: <code>cat /etc/shadow</code>. ¿Qué pasa?</li><li>Repítelo con privilegios <strong>sin volver a escribirlo</strong>.</li><li>Muestra los 5 últimos comandos del historial.</li><li>Vuelve a ejecutar el comando número N de la lista (el que quieras), pero <strong>compruébalo antes</strong> sin ejecutarlo.</li></ol>
+<details class="plegable"><summary>Solución</summary><div><div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>cat /etc/shadow        # cat: /etc/shadow: Permission denied
+sudo !!                # se convierte en: sudo cat /etc/shadow
+history 5
+!N:p                   # muestra el comando N sin ejecutarlo
+!N                     # ahora sí lo ejecuta</code></pre></div>
+<p><code>/etc/shadow</code> solo lo puede leer root porque contiene los <em>hashes</em> de las contraseñas (módulo 18).</p></div></details>
+<h3 id="ejercicio-7-predice-el-resultado-reto">Ejercicio 7 — Predice el resultado (reto)</h3>
+<p><strong>Antes</strong> de ejecutar cada línea, escribe en tus notas qué crees que mostrará. Después compruébalo.</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>true &amp;&amp; echo A || echo B
+false &amp;&amp; echo A || echo B
+ls /noexiste &amp;&amp; echo &quot;existe&quot; || echo &quot;no existe&quot;
+cd /noexiste; pwd
+cd /noexiste &amp;&amp; pwd
+true || echo A &amp;&amp; echo B
+false; echo $?; echo $?</code></pre></div>
+<details class="plegable"><summary>Solución</summary><div><div class="tabla" tabindex="0"><table><thead><tr><th>Línea</th><th>Resultado</th><th>Por qué</th></tr></thead><tbody><tr><td><code>true &amp;&amp; echo A || echo B</code></td><td><code>A</code></td><td><code>true</code> tiene éxito → se ejecuta <code>echo A</code></td></tr><tr><td><code>false &amp;&amp; echo A || echo B</code></td><td><code>B</code></td><td><code>false</code> falla → se salta <code>echo A</code> → se ejecuta <code>echo B</code></td></tr><tr><td><code>ls /noexiste &amp;&amp; ...</code></td><td>error de <code>ls</code> + <code>no existe</code></td><td><code>ls</code> falla</td></tr><tr><td><code>cd /noexiste; pwd</code></td><td>error + tu directorio actual</td><td><code>;</code> ejecuta <code>pwd</code> aunque <code>cd</code> falle</td></tr><tr><td><code>cd /noexiste &amp;&amp; pwd</code></td><td>solo el error</td><td><code>&amp;&amp;</code> no ejecuta <code>pwd</code></td></tr><tr><td><code>true || echo A &amp;&amp; echo B</code></td><td><code>B</code></td><td>Se evalúa de izquierda a derecha: <code>(true || echo A)</code> tiene éxito → se ejecuta <code>echo B</code></td></tr><tr><td><code>false; echo $?; echo $?</code></td><td><code>1</code> y <code>0</code></td><td>El segundo <code>echo $?</code> muestra el resultado del <strong>primer <code>echo</code></strong>, que tuvo éxito</td></tr></tbody></table></div>
+<p>La última es una trampa clásica: <strong><code>$?</code> cambia con cada comando</strong>. Si lo necesitas, guárdalo enseguida.</p></div></details>
+<h3 id="ejercicio-8-leer-una-synopsis-reto">Ejercicio 8 — Leer una SYNOPSIS (reto)</h3>
+<p>Abre <code>man cp</code> y explica con tus palabras las tres formas de uso que aparecen en <code>SYNOPSIS</code>.</p>
+<details class="plegable"><summary>Solución</summary><div><div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>cp [OPTION]... [-T] SOURCE DEST          → copia UN origen a un destino (nombre nuevo)
+cp [OPTION]... SOURCE... DIRECTORY       → copia UNO O VARIOS orígenes DENTRO de un directorio
+cp [OPTION]... -t DIRECTORY SOURCE...    → igual que la anterior, pero indicando primero el directorio</code></pre></div>
+<p>La tercera forma es muy útil en scripts y con <code>xargs</code> (módulo 07).</p></div></details>
+<h2 id="13-autoevaluacion">13. Autoevaluación</h2>
+<details class="plegable"><summary>1. ¿Qué diferencia hay entre la terminal y la shell?</summary><div><p>La terminal es la ventana donde escribes; la shell es el programa que interpreta lo que escribes y lo ejecuta.</p></div></details>
+<details class="plegable"><summary>2. ¿Qué te indica el símbolo final del prompt?</summary><div><p><code>$</code> usuario normal; <code>#</code> root.</p></div></details>
+<details class="plegable"><summary>3. ¿Cómo sabes si <code>cd</code> es un programa o está integrado en la shell? ¿Cómo pides su ayuda?</summary><div><p><code>type cd</code> → <em>shell builtin</em>. Su ayuda se consulta con <code>help cd</code>.</p></div></details>
+<details class="plegable"><summary>4. ¿Qué diferencia hay entre <code>man 1 passwd</code> y <code>man 5 passwd</code>?</summary><div><p>La sección 1 documenta el <strong>comando</strong> <code>passwd</code>; la 5, el <strong>formato del fichero</strong> <code>/etc/passwd</code>.</p></div></details>
+<details class="plegable"><summary>5. ¿Cómo buscas un comando si no recuerdas su nombre?</summary><div><p><code>man -k palabra</code> o <code>apropos palabra</code>.</p></div></details>
+<details class="plegable"><summary>6. La terminal no muestra lo que escribes. ¿Qué ha pasado y cómo lo arreglas?</summary><div><p>Probablemente pulsaste <code>Ctrl+S</code>. Se arregla con <code>Ctrl+Q</code>.</p></div></details>
+<details class="plegable"><summary>7. ¿Qué hace <code>sudo !!</code>?</summary><div><p>Repite el último comando anteponiéndole <code>sudo</code>.</p></div></details>
+<details class="plegable"><summary>8. ¿Qué diferencia hay entre <code>;</code> y <code>&amp;&amp;</code>?</summary><div><p><code>;</code> ejecuta el siguiente comando siempre; <code>&amp;&amp;</code> solo si el anterior terminó con éxito (código 0).</p></div></details>
+<details class="plegable"><summary>9. ¿Qué código de salida devuelve un comando que no existe?</summary><div><p><code>127</code>.</p></div></details>
+<h2 id="para-profundizar">Para profundizar</h2>
+<ul><li><code>man bash</code> (sección <em>READLINE</em> para todos los atajos; sección <em>HISTORY EXPANSION</em> para <code>!</code>).</li><li><code>help</code>, sin argumentos, lista todos los builtins.</li></ul><nav class="pasar" aria-label="Módulos"><a href="que-es-linux.html">Anterior: Qué es Linux</a><a href="sistema-de-ficheros.html">Siguiente: El sistema de ficheros</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

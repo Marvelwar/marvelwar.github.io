@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trabajar con ficheros y directorios · Curso de Linux</title><meta name="description" content="Crear, copiar, mover y borrar con seguridad. Comodines y enlaces."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/linux/ficheros-y-directorios.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Trabajar con ficheros y directorios · Curso de Linux"><meta property="og:description" content="Crear, copiar, mover y borrar con seguridad. Comodines y enlaces."><meta property="og:url" content="https://marvelwar.com/cursos/linux/ficheros-y-directorios.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de Linux</a> · Módulo 04</p><h1>Trabajar con ficheros y directorios</h1><p>Crear, copiar, mover y borrar con seguridad. Comodines y enlaces.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#1-crear">1. Crear</a><a href="#2-copiar-cp">2. Copiar: cp</a><a href="#3-mover-y-renombrar-mv">3. Mover y renombrar: mv</a><a href="#4-borrar-rm-y-rmdir">4. Borrar: rm y rmdir</a><a href="#5-comodines-globbing">5. Comodines (globbing)</a><a href="#6-expansion-de-llaves">6. Expansión de llaves { }</a><a href="#7-comillas-y-caracteres-especiales">7. Comillas y caracteres especiales</a><a href="#8-inodos-y-enlaces">8. Inodos y enlaces</a><a href="#9-otras-utilidades">9. Otras utilidades</a><a href="#10-errores-tipicos">10. Errores típicos</a><a href="#11-ejercicios">11. Ejercicios</a><a href="#12-autoevaluacion">12. Autoevaluación</a><a href="#para-profundizar">Para profundizar</a></aside><article class="curso"><div class="aviso-curso abstract"><p class="rotulo">Al terminar este módulo sabrás</p><ul><li>Crear, copiar, mover, renombrar y borrar ficheros y directorios.</li><li>Usar <strong>comodines</strong> (<code>*</code>, <code>?</code>, <code>[ ]</code>) y <strong>expansión de llaves</strong> (<code>{a,b}</code>, <code>{1..10}</code>) para trabajar con muchos ficheros a la vez.</li><li>Manejar nombres con espacios y caracteres raros (<strong>comillas</strong> y escapes).</li><li>Entender los <strong>inodos</strong> y la diferencia entre <strong>enlaces duros y simbólicos</strong>.</li><li>Borrar con seguridad: <strong>simular antes de actuar</strong>.</li></ul></div>
+<h2 id="1-crear">1. Crear</h2>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>touch notas.txt                 # crea un fichero vacío (o actualiza su fecha si ya existe)
+touch a.txt b.txt c.txt         # varios a la vez
+mkdir informes                  # crea un directorio
+mkdir -p 2026/12/logs           # -p: crea también los directorios intermedios que falten
+mkdir -v fotos                  # -v (verbose): dice lo que hace</code></pre></div>
+<div class="aviso-curso tip"><p class="rotulo"><code>mkdir -p</code> no da error si el directorio ya existe</p><p>Por eso es el preferido en scripts: se puede ejecutar varias veces sin fallar (es <em>idempotente</em>).</p></div>
+<h2 id="2-copiar-cp">2. Copiar: <code>cp</code></h2>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>cp origen.txt copia.txt         # copiar un fichero con otro nombre
+cp origen.txt /tmp/             # copiar DENTRO de un directorio (mismo nombre)
+cp a.txt b.txt c.txt destino/   # varios ficheros dentro de un directorio
+cp -r informes/ informes2/      # -r: copiar un directorio con todo su contenido</code></pre></div>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Opción</th><th>Qué hace</th></tr></thead><tbody><tr><td><code>-r</code></td><td>Recursivo (necesario para directorios)</td></tr><tr><td><code>-i</code></td><td>Pregunta antes de sobrescribir</td></tr><tr><td><code>-n</code></td><td>Nunca sobrescribe</td></tr><tr><td><code>-u</code></td><td>Solo copia si el origen es más nuevo que el destino</td></tr><tr><td><code>-v</code></td><td>Muestra lo que va copiando</td></tr><tr><td><code>-p</code></td><td>Conserva permisos, propietario y fechas</td></tr><tr><td><code>-a</code></td><td><strong>Modo archivo</strong>: recursivo + conserva <strong>todo</strong> (permisos, fechas, enlaces). El preferido para copias de seguridad</td></tr></tbody></table></div>
+<div class="aviso-curso danger"><p class="rotulo"><code>cp</code> sobrescribe sin preguntar</p><p>Si el destino existe, se reemplaza en silencio. En RHEL, root tiene por defecto los alias <code>cp -i</code>, <code>mv -i</code> y <code>rm -i</code> (pregunta antes); en Debian <strong>no</strong>. Nunca confíes en que un alias te va a proteger.</p></div>
+<h2 id="3-mover-y-renombrar-mv">3. Mover y renombrar: <code>mv</code></h2>
+<p>En Linux <strong>mover y renombrar es la misma operación</strong>.</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>mv viejo.txt nuevo.txt          # renombrar
+mv informe.txt informes/        # mover dentro de un directorio
+mv a.txt b.txt informes/        # mover varios
+mv informes/ archivo_2026/      # renombrar un directorio (no necesita -r)</code></pre></div>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Opción</th><th>Qué hace</th></tr></thead><tbody><tr><td><code>-i</code></td><td>Pregunta antes de sobrescribir</td></tr><tr><td><code>-n</code></td><td>Nunca sobrescribe</td></tr><tr><td><code>-v</code></td><td>Muestra lo que hace</td></tr></tbody></table></div>
+<h2 id="4-borrar-rm-y-rmdir">4. Borrar: <code>rm</code> y <code>rmdir</code></h2>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>rm fichero.txt                  # borrar un fichero
+rm -i *.log                     # pedir confirmación por cada fichero
+rm -I *.log                     # pedir UNA confirmación si son más de 3
+rm -r carpeta/                  # borrar un directorio y TODO su contenido
+rm -v fichero.txt               # decir lo que borra
+rmdir carpeta_vacia/            # solo borra directorios vacíos (más seguro)</code></pre></div>
+<div class="aviso-curso danger"><p class="rotulo">En la terminal no hay papelera</p><p><code>rm</code> borra <strong>definitivamente</strong>. No hay &quot;deshacer&quot;. Las reglas de un profesional:</p>
+<ol><li><strong>Mira antes de borrar</strong>: ejecuta <code>ls</code> con el mismo patrón que vas a usar con <code>rm</code>.</li><li><strong>No uses <code>-f</code> por costumbre</strong>: <code>-f</code> (<em>force</em>) silencia los errores y no pregunta nunca.</li><li><strong>Usa <code>-I</code> o <code>-i</code></strong> cuando borres muchos ficheros.</li><li><strong>Comprueba dónde estás</strong> (<code>pwd</code>) antes de un <code>rm -r</code> con ruta relativa.</li><li><strong>Haz un snapshot o una copia</strong> antes de borrar en un sistema importante.</li></ol></div>
+<h2 id="5-comodines-globbing">5. Comodines (<em>globbing</em>)</h2>
+<p>Los comodines permiten referirse a muchos ficheros con un patrón. <strong>Los expande la shell antes de ejecutar el comando</strong>: <code>rm *.log</code> se convierte en <code>rm a.log b.log c.log</code> antes de que <code>rm</code> se ejecute.</p>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Comodín</th><th>Coincide con</th><th>Ejemplo</th><th>Encuentra</th></tr></thead><tbody><tr><td><code>*</code></td><td>Cualquier cosa (incluso nada)</td><td><code>*.txt</code></td><td><code>a.txt</code>, <code>informe.txt</code></td></tr><tr><td><code>?</code></td><td>Exactamente <strong>un</strong> carácter</td><td><code>foto?.jpg</code></td><td><code>foto1.jpg</code>, <code>fotoA.jpg</code> (no <code>foto10.jpg</code>)</td></tr><tr><td><code>[abc]</code></td><td><strong>Un</strong> carácter de la lista</td><td><code>[abc]*.txt</code></td><td>Empiezan por a, b o c</td></tr><tr><td><code>[a-z]</code> / <code>[0-9]</code></td><td><strong>Un</strong> carácter del rango</td><td><code>log[0-9].txt</code></td><td><code>log0.txt</code> ... <code>log9.txt</code></td></tr><tr><td><code>[!abc]</code></td><td><strong>Un</strong> carácter que <strong>no</strong> esté en la lista</td><td><code>[!a]*</code></td><td>Todo lo que no empiece por <code>a</code></td></tr></tbody></table></div>
+<div class="aviso-curso warning"><p class="rotulo">Detalles importantes</p><ul><li><code>*</code> <strong>no</strong> incluye los ficheros ocultos (los que empiezan por punto).</li><li>Si el patrón no coincide con nada, bash lo deja <strong>tal cual</strong> y el comando recibe literalmente <code>*.xyz</code> → <code>No such file or directory</code>.</li></ul></div>
+<div class="aviso-curso tip"><p class="rotulo">Simula antes de actuar (hábito profesional)</p><p>Antepón <code>echo</code> para ver <strong>exactamente</strong> qué comando se ejecutaría, sin ejecutarlo:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>echo rm informe_0*.txt
+# rm informe_01.txt informe_02.txt informe_03.txt   ← esto es lo que se borraría</code></pre></div>
+<p>Este es el germen del <strong>modo simulación</strong> que tendrán todos tus scripts en el nivel 3.</p></div>
+<h2 id="6-expansion-de-llaves">6. Expansión de llaves <code>{ }</code></h2>
+<p>Genera listas de texto. <strong>No busca ficheros existentes</strong>: los genera, existan o no. Por eso sirve para <strong>crear</strong>.</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>echo {a,b,c}                    # a b c
+echo informe.{txt,pdf}          # informe.txt informe.pdf
+echo {1..5}                     # 1 2 3 4 5
+echo {01..10}                   # 01 02 03 ... 10 (con ceros a la izquierda)
+echo {a..e}                     # a b c d e
+echo {0..20..5}                 # 0 5 10 15 20 (de 5 en 5)
+
+mkdir -p proyecto/{docs,src,tests}          # tres directorios de golpe
+touch log_{2025,2026}_{ene,feb,mar}.txt     # 6 ficheros: todas las combinaciones
+cp config.conf{,.bak}                       # = cp config.conf config.conf.bak (copia de seguridad rápida)</code></pre></div>
+<div class="tabla" tabindex="0"><table><thead><tr><th></th><th>Comodines <code>* ? [ ]</code></th><th>Llaves <code>{ }</code></th></tr></thead><tbody><tr><td>Qué hacen</td><td><strong>Buscan</strong> ficheros que existen</td><td><strong>Generan</strong> texto</td></tr><tr><td>Uso típico</td><td>Seleccionar ficheros existentes</td><td>Crear muchos ficheros o directorios</td></tr></tbody></table></div>
+<h2 id="7-comillas-y-caracteres-especiales">7. Comillas y caracteres especiales</h2>
+<p>La shell da significado especial a muchos caracteres: espacio, <code>*</code>, <code>?</code>, <code>$</code>, <code>!</code>, <code>;</code>, <code>&amp;</code>, <code>|</code>, <code>&gt;</code>, <code>&lt;</code>, comillas... Para usarlos de forma literal:</p>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Forma</th><th>Efecto</th><th>Ejemplo</th></tr></thead><tbody><tr><td><code>'comillas simples'</code></td><td><strong>Todo literal</strong>. Nada se interpreta</td><td><code>echo 'Hola $USER'</code> → <code>Hola $USER</code></td></tr><tr><td><code>&quot;comillas dobles&quot;</code></td><td>Literal <strong>salvo</strong> <code>$</code>, <code>`</code> y <code>\</code> (las variables sí se expanden)</td><td><code>echo &quot;Hola $USER&quot;</code> → <code>Hola alumno</code></td></tr><tr><td><code>\</code> (barra invertida)</td><td>Escapa <strong>un</strong> carácter</td><td><code>touch mi\ fichero.txt</code></td></tr></tbody></table></div>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>touch &quot;informe final.txt&quot;       # un fichero con espacio en el nombre
+ls -l &quot;informe final.txt&quot;
+rm &quot;informe final.txt&quot;
+
+touch -- -raro.txt              # un fichero que empieza por guion
+rm -- -raro.txt                 # -- = &quot;fin de opciones&quot;
+rm ./-raro.txt                  # alternativa: ruta con ./</code></pre></div>
+<div class="aviso-curso tip"><p class="rotulo">Regla práctica</p><p>Usa <strong>comillas dobles</strong> alrededor de cualquier nombre de fichero o variable que pueda contener espacios. Te ahorrará muchos errores en los scripts.</p></div>
+<h2 id="8-inodos-y-enlaces">8. Inodos y enlaces</h2>
+<h3 id="8-1-que-es-un-inodo">8.1 ¿Qué es un inodo?</h3>
+<p>Un fichero en Linux tiene dos partes:</p>
+<ul><li><strong>El inodo</strong>: una ficha numerada con los metadatos (tamaño, permisos, propietario, fechas) y la ubicación de los datos en el disco. <strong>No contiene el nombre</strong>.</li><li><strong>La entrada de directorio</strong>: asocia un <strong>nombre</strong> con un <strong>número de inodo</strong>.</li></ul>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code> Directorio /home/alumno/lab           Inodo 524301
+┌──────────────┬────────┐           ┌──────────────────────┐
+│ datos.txt    │ 524301 │──────────►│ tamaño, permisos,    │──► bloques de datos
+│ duro.txt     │ 524301 │──────────►│ fechas, enlaces: 2   │    en el disco
+│ simbolico.txt│ 524355 │──┐        └──────────────────────┘
+└──────────────┴────────┘  │        Inodo 524355
+                           └───────►│ contenido: &quot;datos.txt&quot; │  (solo guarda una ruta)</code></pre></div>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>ls -i               # muestra el número de inodo de cada fichero</code></pre></div>
+<h3 id="8-2-enlace-duro-otro-nombre-para-el-mismo-inodo">8.2 Enlace duro: otro nombre para el mismo inodo</h3>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>echo &quot;importante&quot; &gt; datos.txt    # crea un fichero con contenido (&quot;&gt;&quot; lo verás en el módulo 07)
+ln datos.txt duro.txt            # enlace duro
+ls -li datos.txt duro.txt</code></pre></div>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>524301 -rw-r--r-- 2 alumno alumno 11 Dec  5 10:00 datos.txt
+524301 -rw-r--r-- 2 alumno alumno 11 Dec  5 10:00 duro.txt</code></pre></div>
+<ul><li><strong>Mismo número de inodo</strong>: son el <strong>mismo fichero</strong> con dos nombres.</li><li>El contador de enlaces pasa a <strong>2</strong>.</li><li>Si borras <code>datos.txt</code>, los datos <strong>siguen existiendo</strong> a través de <code>duro.txt</code>. Los datos solo se liberan cuando el contador llega a 0.</li><li><strong>Limitaciones</strong>: no se pueden hacer a directorios ni entre sistemas de ficheros distintos.</li></ul>
+<h3 id="8-3-enlace-simbolico-un-acceso-directo">8.3 Enlace simbólico: un &quot;acceso directo&quot;</h3>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>ln -s datos.txt simbolico.txt    # enlace simbólico (-s)
+ls -li datos.txt simbolico.txt</code></pre></div>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>524301 -rw-r--r-- 2 alumno alumno 11 Dec  5 10:00 datos.txt
+524355 lrwxrwxrwx 1 alumno alumno  9 Dec  5 10:01 simbolico.txt -&gt; datos.txt</code></pre></div>
+<ul><li>Es un fichero <strong>distinto</strong> (otro inodo) que solo contiene una <strong>ruta</strong>.</li><li>Puede apuntar a <strong>directorios</strong> y a <strong>otros sistemas de ficheros</strong>.</li><li>Si borras el original, el enlace queda <strong>roto</strong> (<em>dangling</em>): <code>ls</code> lo muestra en rojo y al abrirlo da <code>No such file or directory</code>.</li></ul>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>readlink simbolico.txt           # a dónde apunta (tal cual)
+readlink -f simbolico.txt        # ruta absoluta final, resolviendo todos los enlaces</code></pre></div>
+<div class="aviso-curso warning"><p class="rotulo">Las rutas relativas de un enlace simbólico se resuelven desde <strong>el enlace</strong>, no desde donde estás</p><div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>ln -s datos.txt ../otro/enlace       # MAL: ../otro/enlace apuntará a ../otro/datos.txt (no existe)
+ln -s ../lab/datos.txt ../otro/enlace  # BIEN: ruta correcta desde ../otro
+ln -sr datos.txt ../otro/enlace      # BIEN: -r calcula la ruta relativa automáticamente</code></pre></div></div>
+<div class="tabla" tabindex="0"><table><thead><tr><th></th><th>Enlace duro</th><th>Enlace simbólico</th></tr></thead><tbody><tr><td>Comando</td><td><code>ln origen enlace</code></td><td><code>ln -s origen enlace</code></td></tr><tr><td>Inodo</td><td>El mismo</td><td>Uno nuevo</td></tr><tr><td>¿A directorios?</td><td>No</td><td>Sí</td></tr><tr><td>¿Entre discos?</td><td>No</td><td>Sí</td></tr><tr><td>Si se borra el original</td><td>Los datos siguen ahí</td><td>El enlace se rompe</td></tr><tr><td>Uso típico</td><td>Copias de seguridad incrementales</td><td>Versiones, configuraciones, accesos directos</td></tr></tbody></table></div>
+<div class="aviso-curso example"><p class="rotulo">Enlaces simbólicos en el mundo real</p><ul><li><code>/bin -&gt; usr/bin</code> (lo viste en el módulo 03).</li><li><code>/etc/os-release -&gt; ../usr/lib/os-release</code>.</li><li>nginx en Debian: <code>sites-enabled/miweb -&gt; ../sites-available/miweb</code> (activar un sitio = crear el enlace).</li><li>Despliegues: <code>/opt/app/actual -&gt; /opt/app/v2.3</code> (cambiar de versión = cambiar el enlace).</li></ul></div>
+<h2 id="9-otras-utilidades">9. Otras utilidades</h2>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>file informe.pdf                    # qué tipo de contenido tiene
+stat informe.pdf                    # todos sus metadatos
+basename /var/log/syslog            # syslog  (solo el nombre)
+dirname /var/log/syslog             # /var/log (solo el directorio)
+realpath ../lab                     # ruta absoluta real
+touch -d &quot;2026-01-01 10:00&quot; f.txt   # cambiar la fecha de modificación</code></pre></div>
+<h2 id="10-errores-tipicos">10. Errores típicos</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Error</th><th>Causa</th><th>Solución</th></tr></thead><tbody><tr><td><code>cp: -r not specified; omitting directory</code></td><td>Copiar un directorio sin <code>-r</code></td><td><code>cp -r</code> o <code>cp -a</code></td></tr><tr><td><code>rmdir: failed to remove: Directory not empty</code></td><td><code>rmdir</code> solo borra vacíos</td><td>Revisa el contenido y usa <code>rm -r</code></td></tr><tr><td><code>mkdir: cannot create directory: No such file or directory</code></td><td>Faltan directorios intermedios</td><td><code>mkdir -p</code></td></tr><tr><td>Se crean dos ficheros en vez de uno</td><td>Nombre con espacio sin comillas</td><td>Usa comillas</td></tr><tr><td><code>rm: invalid option -- 'a'</code> al borrar <code>-raro.txt</code></td><td>El nombre empieza por guion</td><td><code>rm -- -raro.txt</code></td></tr><tr><td>Enlace simbólico roto</td><td>Ruta relativa calculada desde el sitio equivocado</td><td><code>ln -sr</code> o ruta absoluta</td></tr></tbody></table></div>
+<h2 id="11-ejercicios">11. Ejercicios</h2>
+<div class="aviso-curso example"><p class="rotulo">Dónde</p><p>En <code>deb-lab</code>, dentro de <code>~/lab/m04</code>. Créalo así: <code>mkdir -p ~/lab/m04 &amp;&amp; cd ~/lab/m04</code></p></div>
+<h3 id="ejercicio-1-estructura-de-proyecto-en-un-comando-basico">Ejercicio 1 — Estructura de proyecto en un comando (básico)</h3>
+<p>Crea esta estructura con <strong>un solo comando</strong> y compruébala con <code>tree</code> (o <code>ls -R</code>):</p>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>proyecto/
+├── docs/
+├── src/
+│   ├── css/
+│   └── js/
+└── tests/</code></pre></div>
+<details class="plegable"><summary>Solución</summary><div><div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>mkdir -p proyecto/{docs,src/{css,js},tests}
+tree proyecto        # o: ls -R proyecto</code></pre></div>
+<p>Las llaves se pueden <strong>anidar</strong>.</p></div></details>
+<h3 id="ejercicio-2-fabrica-de-ficheros-basico">Ejercicio 2 — Fábrica de ficheros (básico)</h3>
+<p>En <code>~/lab/m04</code> crea, con el menor número de comandos posible:</p>
+<ul><li><code>informe_01.txt</code> ... <code>informe_12.txt</code></li><li><code>foto1.jpg</code> ... <code>foto5.jpg</code></li><li><code>notas.md</code></li><li>Un fichero oculto llamado <code>.secreto</code></li></ul>
+<details class="plegable"><summary>Solución</summary><div><div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>touch informe_{01..12}.txt foto{1..5}.jpg notas.md .secreto
+ls -A</code></pre></div></div></details>
+<h3 id="ejercicio-3-domina-los-comodines-intermedio">Ejercicio 3 — Domina los comodines (intermedio)</h3>
+<p>Con los ficheros del ejercicio 2, lista <strong>solo</strong>:</p>
+<ol><li>Los informes del 01 al 09.</li><li>Los informes del 10 al 12.</li><li>Todas las fotos.</li><li>Las fotos 1, 3 y 5.</li><li>Todo lo que <strong>no</strong> empiece por <code>i</code>.</li><li>¿Aparece <code>.secreto</code> con <code>ls *</code>? ¿Cómo lo listarías con un comodín?</li></ol>
+<details class="plegable"><summary>Solución</summary><div><div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>ls informe_0?.txt          # 1
+ls informe_1[0-2].txt      # 2
+ls *.jpg                   # 3
+ls foto[135].jpg           # 4
+ls -d [!i]*                # 5 (-d para no entrar en &quot;proyecto/&quot;)
+ls *                       # 6: .secreto NO aparece
+ls .s*                     #    así sí</code></pre></div></div></details>
+<h3 id="ejercicio-4-organizar-intermedio">Ejercicio 4 — Organizar (intermedio)</h3>
+<ol><li>Crea los directorios <code>fotos/</code> e <code>informes/</code> y mueve cada tipo de fichero a su sitio.</li><li>Renombra <code>notas.md</code> a <code>LEEME.md</code>.</li><li>Haz una copia de seguridad de <code>informes/</code> llamada <code>informes.bak</code> que conserve todos los atributos.</li><li>Comprueba que las fechas de los ficheros de la copia son las mismas que las del original.</li></ol>
+<details class="plegable"><summary>Solución</summary><div><div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>mkdir fotos informes
+mv *.jpg fotos/
+mv informe_*.txt informes/
+mv notas.md LEEME.md
+cp -a informes informes.bak
+ls -l informes/ informes.bak/</code></pre></div>
+<p>Prueba a repetir el paso 3 con <code>cp -r</code> en lugar de <code>cp -a</code> hacia <code>informes.r</code> y compara las fechas: con <code>-r</code> se ponen la fecha y hora actuales.</p></div></details>
+<h3 id="ejercicio-5-laboratorio-de-enlaces-intermedio">Ejercicio 5 — Laboratorio de enlaces (intermedio)</h3>
+<ol><li>Crea <code>datos.txt</code> con el contenido <code>version 1</code>: <code>echo &quot;version 1&quot; &gt; datos.txt</code></li><li>Crea un enlace duro <code>duro.txt</code> y uno simbólico <code>simbolico.txt</code>.</li><li>Muestra los inodos y el contador de enlaces de los tres.</li><li>Modifica el contenido a través de <code>duro.txt</code>: <code>echo &quot;version 2&quot; &gt; duro.txt</code>. ¿Qué muestra <code>cat datos.txt</code>? ¿Y <code>cat simbolico.txt</code>?</li><li>Borra <code>datos.txt</code>. ¿Qué pasa con <code>duro.txt</code>? ¿Y con <code>simbolico.txt</code>?</li></ol>
+<details class="plegable"><summary>Solución</summary><div><div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>echo &quot;version 1&quot; &gt; datos.txt
+ln datos.txt duro.txt
+ln -s datos.txt simbolico.txt
+ls -li datos.txt duro.txt simbolico.txt
+# datos.txt y duro.txt: MISMO inodo, contador de enlaces = 2
+# simbolico.txt: inodo distinto, tipo &quot;l&quot;, -&gt; datos.txt
+
+echo &quot;version 2&quot; &gt; duro.txt
+cat datos.txt          # version 2 → es el mismo fichero
+cat simbolico.txt      # version 2 → apunta a datos.txt
+
+rm datos.txt
+cat duro.txt           # version 2 → los datos siguen vivos (contador = 1)
+cat simbolico.txt      # No such file or directory → enlace roto
+ls -l simbolico.txt    # aparece en rojo</code></pre></div></div></details>
+<h3 id="ejercicio-6-nombres-dificiles-reto">Ejercicio 6 — Nombres difíciles (reto)</h3>
+<p>Crea, lista uno a uno y después borra estos ficheros:</p>
+<ol><li><code>mi fichero con espacios.txt</code></li><li><code>-raro.txt</code></li><li><code>precio$.txt</code></li><li><code>¿qué?.txt</code></li></ol>
+<details class="plegable"><summary>Solución</summary><div><div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>touch &quot;mi fichero con espacios.txt&quot;
+touch -- -raro.txt
+touch 'precio$.txt'            # con comillas dobles, $ intentaría expandir una variable
+touch '¿qué?.txt'              # ? es un comodín: mejor entre comillas
+
+ls -l &quot;mi fichero con espacios.txt&quot; ./-raro.txt 'precio$.txt' '¿qué?.txt'
+
+rm &quot;mi fichero con espacios.txt&quot; ./-raro.txt 'precio$.txt' '¿qué?.txt'</code></pre></div>
+<p>Truco: escribe las primeras letras y pulsa <code>Tab</code>: bash escapa los caracteres raros por ti.</p></div></details>
+<h3 id="ejercicio-7-borrado-seguro-con-simulacion-reto">Ejercicio 7 — Borrado seguro con simulación (reto)</h3>
+<p>Dentro de <code>informes/</code> quieres borrar los informes del primer trimestre (01, 02 y 03).</p>
+<ol><li><strong>Simula</strong> el borrado y comprueba que solo afecta a esos tres.</li><li>Bórralos mostrando lo que se borra.</li><li>Verifica que han desaparecido y que el resto sigue ahí.</li></ol>
+<details class="plegable"><summary>Solución</summary><div><div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>cd ~/lab/m04/informes
+echo rm informe_0[1-3].txt     # simulación: rm informe_01.txt informe_02.txt informe_03.txt
+rm -v informe_0[1-3].txt       # ejecución
+ls                             # verificación: quedan del 04 al 12</code></pre></div>
+<p><strong>Simular → ejecutar → verificar</strong>: el ciclo que seguirás en toda tu carrera, también en los scripts.</p></div></details>
+<h3 id="ejercicio-8-enlaces-en-el-mundo-real-reto">Ejercicio 8 — Enlaces en el mundo real (reto)</h3>
+<p>Simula un despliegue con versiones:</p>
+<ol><li>Crea <code>~/lab/m04/app/v1/</code> y <code>~/lab/m04/app/v2/</code>, cada uno con un fichero <code>version.txt</code> que diga su versión.</li><li>Crea un enlace simbólico <code>~/lab/m04/app/actual</code> que apunte a <code>v1</code>.</li><li>Muestra el contenido de <code>app/actual/version.txt</code>.</li><li>&quot;Despliega&quot; la v2 cambiando el enlace, sin borrarlo antes.</li><li>¿Por qué un directorio vacío tiene 2 enlaces en <code>ls -ld</code>?</li></ol>
+<details class="plegable"><summary>Solución</summary><div><div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>cd ~/lab/m04
+mkdir -p app/{v1,v2}
+echo &quot;v1&quot; &gt; app/v1/version.txt
+echo &quot;v2&quot; &gt; app/v2/version.txt
+ln -s v1 app/actual             # relativa a app/: apunta a app/v1
+cat app/actual/version.txt      # v1
+
+ln -sfn v2 app/actual           # -f: reemplaza, -n: trata el enlace como fichero, no entra en él
+cat app/actual/version.txt      # v2
+ls -l app/</code></pre></div>
+<p>Sin <code>-n</code>, <code>ln</code> entraría en el directorio al que apunta <code>actual</code> y crearía el enlace <strong>dentro</strong> de <code>v1</code>.</p>
+<p><strong>Pregunta 5:</strong> porque tiene dos nombres que apuntan a su inodo: su entrada en el directorio padre y la entrada <code>.</code> dentro de sí mismo. Cada subdirectorio suma uno más (por su <code>..</code>).</p></div></details>
+<h3 id="limpieza">Limpieza</h3>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>cd ~/lab
+ls m04                 # mira antes
+rm -rI m04             # pide una sola confirmación</code></pre></div>
+<h2 id="12-autoevaluacion">12. Autoevaluación</h2>
+<details class="plegable"><summary>1. ¿Qué diferencia hay entre <code>cp -r</code> y <code>cp -a</code>?</summary><div><p>Los dos copian directorios. <code>-a</code> además conserva permisos, propietario, fechas y enlaces: es el adecuado para copias de seguridad.</p></div></details>
+<details class="plegable"><summary>2. ¿Cómo renombras un fichero?</summary><div><p>Con <code>mv nombre_viejo nombre_nuevo</code>.</p></div></details>
+<details class="plegable"><summary>3. ¿Quién expande <code>*.txt</code>: la shell o el comando?</summary><div><p>La shell, antes de ejecutar el comando. El comando recibe la lista de nombres ya expandida.</p></div></details>
+<details class="plegable"><summary>4. ¿Qué diferencia hay entre <code>foto?.jpg</code> y <code>foto*.jpg</code>?</summary><div><p><code>?</code> coincide con exactamente un carácter (<code>foto1.jpg</code>); <code>*</code> con cualquier número (<code>foto1.jpg</code>, <code>foto10.jpg</code>, <code>foto.jpg</code>).</p></div></details>
+<details class="plegable"><summary>5. ¿Por qué sirven las llaves <code>{}</code> para crear ficheros y los comodines no?</summary><div><p>Las llaves generan texto aunque los ficheros no existan; los comodines solo coinciden con ficheros existentes.</p></div></details>
+<details class="plegable"><summary>6. ¿Qué diferencia hay entre <code>'$USER'</code> y <code>&quot;$USER&quot;</code>?</summary><div><p>Las comillas simples lo dejan literal (<code>$USER</code>); las dobles expanden la variable (<code>alumno</code>).</p></div></details>
+<details class="plegable"><summary>7. Borras el fichero original de un enlace duro. ¿Qué pasa con los datos? ¿Y si fuera simbólico?</summary><div><p>Duro: los datos siguen accesibles por el otro nombre. Simbólico: el enlace queda roto.</p></div></details>
+<details class="plegable"><summary>8. ¿Cómo borrarías un fichero llamado <code>-f</code>?</summary><div><p><code>rm -- -f</code> o <code>rm ./-f</code>.</p></div></details>
+<details class="plegable"><summary>9. ¿Cómo compruebas qué va a borrar <code>rm *.log</code> antes de ejecutarlo?</summary><div><p>Con <code>ls *.log</code> o <code>echo rm *.log</code>.</p></div></details>
+<h2 id="para-profundizar">Para profundizar</h2>
+<ul><li><code>man cp</code>, <code>man mv</code>, <code>man rm</code>, <code>man ln</code></li><li><code>man 7 glob</code> → todas las reglas de los comodines.</li><li><code>man bash</code> → sección <em>Brace Expansion</em>.</li></ul><nav class="pasar" aria-label="Módulos"><a href="sistema-de-ficheros.html">Anterior: El sistema de ficheros</a><a href="leer-y-editar-texto.html">Siguiente: Leer y editar ficheros de texto</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

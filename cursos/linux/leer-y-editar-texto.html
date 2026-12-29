@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leer y editar ficheros de texto · Curso de Linux</title><meta name="description" content="less, tail, nano, vim, diff y edición segura en /etc."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/linux/leer-y-editar-texto.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Leer y editar ficheros de texto · Curso de Linux"><meta property="og:description" content="less, tail, nano, vim, diff y edición segura en /etc."><meta property="og:url" content="https://marvelwar.com/cursos/linux/leer-y-editar-texto.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de Linux</a> · Módulo 05</p><h1>Leer y editar ficheros de texto</h1><p>less, tail, nano, vim, diff y edición segura en /etc.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#1-ver-un-fichero-completo-cat">1. Ver un fichero completo: cat</a><a href="#2-ficheros-largos-less">2. Ficheros largos: less</a><a href="#3-principio-y-final-head-y-tail">3. Principio y final: head y tail</a><a href="#4-seguir-un-log-en-tiempo-real">4. Seguir un log en tiempo real</a><a href="#5-contar-wc">5. Contar: wc</a><a href="#6-editar-con-nano">6. Editar con nano</a><a href="#7-editar-con-vim">7. Editar con vim</a><a href="#8-el-editor-por-defecto">8. El editor por defecto</a><a href="#9-editar-ficheros-del-sistema-de-forma-segura">9. Editar ficheros del sistema de forma segura</a><a href="#10-comparar-ficheros-diff">10. Comparar ficheros: diff</a><a href="#11-problemas-tipicos-con-ficheros-de-texto">11. Problemas típicos con ficheros de texto</a><a href="#12-errores-tipicos">12. Errores típicos</a><a href="#13-ejercicios">13. Ejercicios</a><a href="#14-autoevaluacion">14. Autoevaluación</a><a href="#para-profundizar">Para profundizar</a></aside><article class="curso"><div class="aviso-curso abstract"><p class="rotulo">Al terminar este módulo sabrás</p><ul><li>Leer ficheros de cualquier tamaño: <code>cat</code>, <code>less</code>, <code>head</code>, <code>tail</code>, <code>wc</code>.</li><li><strong>Seguir un log en tiempo real</strong> con <code>tail -f</code> y <code>journalctl -f</code>.</li><li>Editar con <strong>nano</strong> (fácil) y sobrevivir —y después volar— con <strong>vim</strong>.</li><li>Editar ficheros del sistema <strong>de forma segura</strong>: copia de seguridad, <code>sudoedit</code> y <code>diff</code>.</li><li>Detectar y corregir problemas típicos: saltos de línea de Windows y codificación.</li></ul></div>
+<div class="aviso-curso tip"><p class="rotulo">Por qué este módulo es tan importante</p><p>En Linux <strong>toda la configuración es texto</strong>. Administrar un servidor es, en buena parte, leer logs y editar ficheros de configuración sin equivocarse.</p></div>
+<h2 id="1-ver-un-fichero-completo-cat">1. Ver un fichero completo: <code>cat</code></h2>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>cat /etc/hostname           # muestra el contenido
+cat -n /etc/passwd          # con números de línea
+cat -A fichero.txt          # muestra caracteres invisibles: tabuladores (^I), finales de línea ($), \r de Windows (^M)
+cat a.txt b.txt             # concatena (de ahí su nombre) varios ficheros
+tac /etc/hostname           # al revés: de la última línea a la primera</code></pre></div>
+<div class="aviso-curso warning"><p class="rotulo">No hagas <code>cat</code> de un fichero binario</p><p>Puede llenar la pantalla de basura y dejar la terminal &quot;rota&quot; (caracteres extraños). Si pasa, escribe <code>reset</code> y pulsa Enter, aunque no veas lo que escribes. Antes de abrir algo desconocido: <code>file fichero</code>.</p></div>
+<h2 id="2-ficheros-largos-less">2. Ficheros largos: <code>less</code></h2>
+<p><code>cat</code> vuelca todo de golpe. Para ficheros largos usa un <strong>paginador</strong>: <code>less</code> (es el mismo que usa <code>man</code>).</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>less /etc/services
+less -N /etc/services        # con números de línea
+less -S fichero.log          # sin partir las líneas largas (flechas ← → para desplazarte)</code></pre></div>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Tecla</th><th>Acción</th></tr></thead><tbody><tr><td><code>Espacio</code> / <code>b</code></td><td>Página abajo / arriba</td></tr><tr><td><code>↑</code> <code>↓</code></td><td>Línea a línea</td></tr><tr><td><code>g</code> / <code>G</code></td><td>Principio / final del fichero</td></tr><tr><td><code>/texto</code></td><td>Buscar hacia delante</td></tr><tr><td><code>?texto</code></td><td>Buscar hacia atrás</td></tr><tr><td><code>n</code> / <code>N</code></td><td>Siguiente / anterior coincidencia</td></tr><tr><td><code>&amp;texto</code></td><td><strong>Mostrar solo las líneas</strong> que contienen <code>texto</code> (<code>&amp;</code> + Enter para quitar el filtro)</td></tr><tr><td><code>F</code></td><td>Modo &quot;seguir&quot; (como <code>tail -f</code>). <code>Ctrl+C</code> para salir de él</td></tr><tr><td><code>-N</code></td><td>Activar o desactivar números de línea sin salir</td></tr><tr><td><code>q</code></td><td>Salir</td></tr></tbody></table></div>
+<h2 id="3-principio-y-final-head-y-tail">3. Principio y final: <code>head</code> y <code>tail</code></h2>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>head /etc/passwd             # las 10 primeras líneas
+head -n 3 /etc/passwd        # las 3 primeras
+tail /etc/passwd             # las 10 últimas
+tail -n 3 /etc/passwd        # las 3 últimas
+tail -n +20 /etc/passwd      # desde la línea 20 hasta el final</code></pre></div>
+<p>Combinados con una tubería <code>|</code> (la verás a fondo en el módulo 07) puedes extraer un trozo del medio:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>head -n 20 /etc/passwd | tail -n 5     # líneas 16 a 20</code></pre></div>
+<h2 id="4-seguir-un-log-en-tiempo-real">4. Seguir un log en tiempo real</h2>
+<p>Es lo que más harás cuando algo falla: <strong>dejar un log abierto mientras reproduces el problema</strong>.</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>tail -f /var/log/fichero.log     # muestra las nuevas líneas según se escriben
+tail -F /var/log/fichero.log     # igual, pero sobrevive a la rotación del log (recomendado)
+# Ctrl+C para salir</code></pre></div>
+<div class="tabla" tabindex="0"><table><thead><tr><th></th><th>Debian 13</th><th>Rocky 10</th></tr></thead><tbody><tr><td>Log general del sistema</td><td>Solo en el <em>journal</em> de systemd (no hay <code>/var/log/syslog</code> por defecto)</td><td><code>/var/log/messages</code> y el <em>journal</em></td></tr><tr><td>Seguir el log general</td><td><code>sudo journalctl -f</code></td><td><code>sudo tail -F /var/log/messages</code> o <code>sudo journalctl -f</code></td></tr></tbody></table></div>
+<p>Para generar entradas de prueba en el log del sistema:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>logger &quot;Mensaje de prueba del curso&quot;</code></pre></div>
+<p><code>journalctl</code> y los logs se tratan a fondo en el módulo 20.</p>
+<h2 id="5-contar-wc">5. Contar: <code>wc</code></h2>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>wc /etc/passwd               # líneas, palabras y bytes
+wc -l /etc/passwd            # solo líneas (el más usado)
+wc -w fichero.txt            # solo palabras
+wc -c fichero.txt            # solo bytes</code></pre></div>
+<h2 id="6-editar-con-nano">6. Editar con nano</h2>
+<p><strong>nano</strong> es el editor más sencillo: lo que escribes aparece en pantalla y los atajos están siempre visibles abajo. <code>^</code> significa <code>Ctrl</code> y <code>M-</code> significa <code>Alt</code>.</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>nano fichero.txt             # abrir (o crear si no existe)
+nano -l fichero.txt          # con números de línea</code></pre></div>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Atajo</th><th>Acción</th></tr></thead><tbody><tr><td><code>Ctrl+O</code></td><td>Guardar (<em>Write Out</em>). Confirma el nombre con Enter</td></tr><tr><td><code>Ctrl+X</code></td><td>Salir (pregunta si quieres guardar)</td></tr><tr><td><code>Ctrl+W</code></td><td>Buscar</td></tr><tr><td><code>Ctrl+\</code></td><td>Buscar y reemplazar</td></tr><tr><td><code>Ctrl+K</code></td><td>Cortar la línea actual</td></tr><tr><td><code>Ctrl+U</code></td><td>Pegar</td></tr><tr><td><code>Alt+U</code> / <code>Alt+E</code></td><td>Deshacer / rehacer</td></tr><tr><td><code>Ctrl+_</code></td><td>Ir a un número de línea</td></tr><tr><td><code>Ctrl+G</code></td><td>Ayuda</td></tr></tbody></table></div>
+<div class="aviso-curso note"><p class="rotulo">Si nano no está instalado</p><p>Debian: <code>sudo apt install nano</code> · RHEL: <code>sudo dnf install nano</code></p></div>
+<h2 id="7-editar-con-vim">7. Editar con vim</h2>
+<h3 id="7-1-por-que-aprender-vim">7.1 ¿Por qué aprender vim?</h3>
+<ul><li><strong><code>vi</code> está en todos los sistemas Unix</strong>, incluso en el modo de rescate más mínimo, donde nano no existe.</li><li>Es <strong>muy rápido</strong> cuando lo dominas: editas sin tocar el ratón ni las flechas.</li><li>En exámenes como el RHCSA y en servidores ajenos, a menudo es lo único disponible.</li></ul>
+<p>Instala la versión completa (la mínima se comporta de forma rara con las flechas y no trae el tutorial):</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>sudo apt install vim             # Debian (por defecto trae vim-tiny)
+sudo dnf install vim-enhanced    # Rocky (por defecto trae vi / vim-minimal)</code></pre></div>
+<h3 id="7-2-los-modos-la-clave-de-todo">7.2 Los modos: la clave de todo</h3>
+<p>Vim tiene <strong>modos</strong>. Lo que hace cada tecla depende del modo en que estés. Esto es lo que confunde al principio.</p>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>                 i  a  o  (insertar)
+   ┌──────────┐ ─────────────────────► ┌───────────┐
+   │  NORMAL  │                        │ INSERCIÓN │  ← aquí escribes texto
+   │ (moverse,│ ◄───────────────────── └───────────┘
+   │  editar) │          Esc
+   └──────────┘
+     │      ▲  │      ▲
+   : │  Esc │  │ v V  │ Esc
+     ▼      │  ▼      │
+   ┌──────────┐ ┌──────────┐
+   │ COMANDO  │ │  VISUAL  │  ← seleccionar texto
+   │ :w :q    │ └──────────┘
+   └──────────┘</code></pre></div>
+<ul><li><strong>Normal</strong>: es el modo en que arranca vim. Las teclas son <strong>órdenes</strong> (moverse, borrar, copiar).</li><li><strong>Inserción</strong>: escribes texto, como en cualquier editor. Abajo pone <code>-- INSERT --</code>.</li><li><strong>Comando</strong>: escribes órdenes que empiezan por <code>:</code> (guardar, salir, reemplazar).</li><li><strong>Visual</strong>: seleccionas texto.</li></ul>
+<div class="aviso-curso tip"><p class="rotulo">Si te pierdes: pulsa <code>Esc</code> dos veces</p><p>Siempre vuelves al modo normal. Desde ahí, <code>:q!</code> + Enter sale sin guardar.</p></div>
+<h3 id="7-3-kit-de-supervivencia-memorizalo-hoy">7.3 Kit de supervivencia (memorízalo hoy)</h3>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>vim fichero.txt    → abrir
+i                  → empezar a escribir (modo inserción)
+Esc                → dejar de escribir (modo normal)
+:w                 → guardar
+:q                 → salir
+:wq   (o :x, ZZ)   → guardar y salir
+:q!                → salir SIN guardar (descartar cambios)</code></pre></div>
+<h3 id="7-4-comandos-esenciales-modo-normal">7.4 Comandos esenciales (modo normal)</h3>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Categoría</th><th>Tecla</th><th>Acción</th></tr></thead><tbody><tr><td><strong>Moverse</strong></td><td><code>h</code> <code>j</code> <code>k</code> <code>l</code></td><td>Izquierda, abajo, arriba, derecha</td></tr><tr><td></td><td><code>w</code> / <code>b</code></td><td>Palabra siguiente / anterior</td></tr><tr><td></td><td><code>0</code> / <code>^</code> / <code>$</code></td><td>Inicio de línea / primer carácter / final de línea</td></tr><tr><td></td><td><code>gg</code> / <code>G</code></td><td>Principio / final del fichero</td></tr><tr><td></td><td><code>:25</code> o <code>25G</code></td><td>Ir a la línea 25</td></tr><tr><td><strong>Insertar</strong></td><td><code>i</code> / <code>a</code></td><td>Insertar antes / después del cursor</td></tr><tr><td></td><td><code>I</code> / <code>A</code></td><td>Insertar al inicio / al final de la línea</td></tr><tr><td></td><td><code>o</code> / <code>O</code></td><td>Nueva línea debajo / encima</td></tr><tr><td><strong>Borrar</strong></td><td><code>x</code></td><td>Borrar un carácter</td></tr><tr><td></td><td><code>dd</code> / <code>3dd</code></td><td>Borrar (cortar) una línea / tres líneas</td></tr><tr><td></td><td><code>dw</code> / <code>D</code></td><td>Borrar una palabra / hasta el final de la línea</td></tr><tr><td><strong>Copiar y pegar</strong></td><td><code>yy</code> / <code>3yy</code></td><td>Copiar una línea / tres líneas</td></tr><tr><td></td><td><code>p</code> / <code>P</code></td><td>Pegar debajo / encima</td></tr><tr><td><strong>Cambiar</strong></td><td><code>r</code> + letra</td><td>Reemplazar un carácter</td></tr><tr><td></td><td><code>cw</code></td><td>Cambiar una palabra (la borra y entra en inserción)</td></tr><tr><td><strong>Deshacer</strong></td><td><code>u</code> / <code>Ctrl+R</code></td><td>Deshacer / rehacer</td></tr><tr><td></td><td><code>.</code></td><td><strong>Repetir</strong> la última acción</td></tr><tr><td><strong>Buscar</strong></td><td><code>/texto</code> + Enter</td><td>Buscar hacia delante (<code>n</code> siguiente, <code>N</code> anterior)</td></tr><tr><td></td><td><code>?texto</code></td><td>Buscar hacia atrás</td></tr></tbody></table></div>
+<div class="aviso-curso tip"><p class="rotulo">La gramática de vim: <strong>verbo + número + movimiento</strong></p><p><code>d</code> (borrar) + <code>3</code> + <code>w</code> (palabras) = <code>d3w</code> → borra tres palabras. <code>y$</code> → copia hasta el final de la línea. <code>dG</code> → borra hasta el final del fichero. Cuando entiendes esto, vim deja de ser una lista de atajos y se convierte en un lenguaje.</p></div>
+<h3 id="7-5-comandos-modo-comando">7.5 Comandos <code>:</code> (modo comando)</h3>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Comando</th><th>Acción</th></tr></thead><tbody><tr><td><code>:w nuevo.txt</code></td><td>Guardar con otro nombre</td></tr><tr><td><code>:s/viejo/nuevo/</code></td><td>Reemplazar la primera coincidencia de la línea actual</td></tr><tr><td><code>:%s/viejo/nuevo/g</code></td><td>Reemplazar <strong>todas</strong> en todo el fichero</td></tr><tr><td><code>:%s/viejo/nuevo/gc</code></td><td>Igual, pero <strong>preguntando</strong> una por una</td></tr><tr><td><code>:set number</code> / <code>:set nonumber</code></td><td>Mostrar / ocultar números de línea</td></tr><tr><td><code>:syntax on</code></td><td>Colorear la sintaxis</td></tr><tr><td><code>:set paste</code></td><td>Pegar texto desde fuera sin que se desordene la sangría</td></tr><tr><td><code>:e!</code></td><td>Recargar el fichero descartando los cambios</td></tr></tbody></table></div>
+<h3 id="7-6-el-tutorial-oficial">7.6 El tutorial oficial</h3>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>vimtutor</code></pre></div>
+<p><strong>30 minutos</strong> que cambian tu relación con vim. Hazlo <strong>al menos dos veces</strong> esta semana.</p>
+<h2 id="8-el-editor-por-defecto">8. El editor por defecto</h2>
+<p>Muchas herramientas (<code>sudoedit</code>, <code>crontab -e</code>, <code>git commit</code>, <code>visudo</code>) abren &quot;el editor por defecto&quot;. Se define con la variable <code>EDITOR</code>:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>export EDITOR=vim            # o nano. Para que sea permanente, módulo 12</code></pre></div>
+<p>En Debian también puedes elegirlo para todo el sistema con <code>sudo update-alternatives --config editor</code>.</p>
+<h2 id="9-editar-ficheros-del-sistema-de-forma-segura">9. Editar ficheros del sistema de forma segura</h2>
+<p>Los ficheros de <code>/etc</code> pertenecen a root. El procedimiento profesional:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code># 1. Copia de seguridad con la fecha en el nombre
+sudo cp -a /etc/motd /etc/motd.bak.$(date +%F)
+
+# 2. Editar con sudoedit: editas una copia temporal como TU usuario y se guarda al salir
+sudoedit /etc/motd
+
+# 3. Verificar qué has cambiado
+diff -u /etc/motd.bak.$(date +%F) /etc/motd</code></pre></div>
+<ul><li><code>$(date +%F)</code> se sustituye por la fecha de hoy (<code>2026-12-05</code>). Lo verás en el nivel 3.</li><li><code>sudoedit</code> es más seguro que <code>sudo vim</code>: el editor no se ejecuta como root.</li></ul>
+<div class="aviso-curso tip"><p class="rotulo">La regla de oro antes de tocar <code>/etc</code></p><p><strong>Copia de seguridad → cambio mínimo → <code>diff</code> para verificar → probar el servicio</strong>. Si algo falla, restauras la copia en segundos.</p></div>
+<h2 id="10-comparar-ficheros-diff">10. Comparar ficheros: <code>diff</code></h2>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>diff original.conf nuevo.conf        # formato clásico
+diff -u original.conf nuevo.conf     # formato unificado (el estándar: el que verás en git y en parches)
+diff -r dir1/ dir2/                  # comparar directorios completos
+cmp a.bin b.bin                      # comparar ficheros binarios (¿son idénticos?)</code></pre></div>
+<p>Cómo se lee <code>diff -u</code>:</p>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>--- original.conf     2026-12-05 10:00:00
++++ nuevo.conf        2026-12-05 10:05:00
+@@ -1,3 +1,3 @@
+ Port 22
+-PermitRootLogin yes
++PermitRootLogin no
+ PasswordAuthentication yes</code></pre></div>
+<ul><li>Líneas con <code>-</code> → solo están en el original (se quitaron).</li><li>Líneas con <code>+</code> → solo están en el nuevo (se añadieron).</li><li>Líneas con espacio → contexto (sin cambios).</li><li><code>@@ -1,3 +1,3 @@</code> → el bloque empieza en la línea 1 y tiene 3 líneas en cada fichero.</li></ul>
+<h2 id="11-problemas-tipicos-con-ficheros-de-texto">11. Problemas típicos con ficheros de texto</h2>
+<h3 id="11-1-saltos-de-linea-de-windows-crlf">11.1 Saltos de línea de Windows (CRLF)</h3>
+<p>Windows termina cada línea con dos caracteres (<code>\r\n</code>); Linux con uno (<code>\n</code>). Un script editado en Windows falla en Linux con errores extraños como:</p>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>./script.sh: cannot execute: required file not found      ← bash moderno (Debian 13, RHEL 10)
+/bin/bash^M: bad interpreter: No such file or directory   ← versiones antiguas</code></pre></div>
+<p>El mensaje moderno despista: el fichero existe. Lo que &quot;no se encuentra&quot; es el intérprete, porque el sistema busca un programa llamado literalmente <code>/bin/bash\r</code>.</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>file script.sh          # &quot;... with CRLF line terminators&quot; → tiene saltos de Windows
+cat -A script.sh        # las líneas terminan en ^M$
+sed -i 's/\r$//' script.sh    # corregir (o: dos2unix script.sh)</code></pre></div>
+<h3 id="11-2-codificacion-de-caracteres">11.2 Codificación de caracteres</h3>
+<p>Si ves <code>Ã±</code> en lugar de <code>ñ</code>, el fichero está en otra codificación (normalmente ISO-8859-1, típica de sistemas Windows antiguos):</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>file informe.txt                                  # ISO-8859 text
+iconv -f ISO-8859-1 -t UTF-8 informe.txt &gt; informe-utf8.txt</code></pre></div>
+<h2 id="12-errores-tipicos">12. Errores típicos</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Error</th><th>Solución</th></tr></thead><tbody><tr><td>&quot;No puedo salir de vim&quot;</td><td><code>Esc</code> <code>Esc</code> y <code>:q!</code></td></tr><tr><td>Escribo en vim y pasan cosas raras</td><td>Estás en modo normal: pulsa <code>i</code> para escribir</td></tr><tr><td><code>E45: 'readonly' option is set</code> al guardar</td><td>Abriste un fichero de root sin permisos: <code>:q!</code> y usa <code>sudoedit</code></td></tr><tr><td><code>E37: No write since last change</code></td><td>Has hecho cambios: <code>:wq</code> para guardar o <code>:q!</code> para descartar</td></tr><tr><td><code>tail -f</code> no muestra nada nuevo</td><td>El servicio escribe en otro fichero o en el <em>journal</em></td></tr><tr><td>Terminal con caracteres raros tras un <code>cat</code></td><td><code>reset</code></td></tr><tr><td>Script existente da <code>required file not found</code> o <code>^M: bad interpreter</code></td><td>Saltos de línea de Windows: <code>sed -i 's/\r$//'</code></td></tr></tbody></table></div>
+<h2 id="13-ejercicios">13. Ejercicios</h2>
+<div class="aviso-curso example"><p class="rotulo">Dónde</p><p>En <code>deb-lab</code> (y <code>rocky-lab</code> donde se indique), dentro de <code>~/lab/m05</code>: <code>mkdir -p ~/lab/m05 &amp;&amp; cd ~/lab/m05</code></p></div>
+<h3 id="ejercicio-1-lectura-basica-basico">Ejercicio 1 — Lectura básica (básico)</h3>
+<ol><li>¿Cuántas líneas tiene <code>/etc/passwd</code>? Cada línea es un usuario.</li><li>Muestra los 3 primeros y los 3 últimos usuarios.</li><li>Muestra el fichero completo con números de línea.</li></ol>
+<details class="plegable"><summary>Solución</summary><div><div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>wc -l /etc/passwd
+head -n 3 /etc/passwd
+tail -n 3 /etc/passwd
+cat -n /etc/passwd</code></pre></div>
+<p>Los primeros son usuarios del sistema (<code>root</code>, <code>daemon</code>, <code>bin</code>...); el tuyo suele estar al final.</p></div></details>
+<h3 id="ejercicio-2-extraer-trozos-basico">Ejercicio 2 — Extraer trozos (básico)</h3>
+<ol><li>Genera un fichero con los números del 1 al 1000: <code>seq 1 1000 &gt; numeros.txt</code></li><li>Muestra solo las líneas 100 a 110.</li><li>Muestra desde la línea 995 hasta el final.</li><li>Comprueba que tiene 1000 líneas.</li></ol>
+<details class="plegable"><summary>Solución</summary><div><div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>seq 1 1000 &gt; numeros.txt
+head -n 110 numeros.txt | tail -n 11     # 100 ... 110
+tail -n +995 numeros.txt                 # 995 ... 1000
+wc -l numeros.txt                        # 1000 numeros.txt</code></pre></div></div></details>
+<h3 id="ejercicio-3-navegar-con-less-basico">Ejercicio 3 — Navegar con less (básico)</h3>
+<p>Abre <code>/etc/services</code> con <code>less</code> y, sin salir:</p>
+<ol><li>Activa los números de línea.</li><li>Busca <code>ssh</code>. ¿Qué puerto usa?</li><li>Busca <code>https</code>. ¿Qué puerto usa?</li><li>Muestra solo las líneas que contengan <code>tcp</code>, y luego quita el filtro.</li><li>Ve al final y vuelve al principio.</li></ol>
+<details class="plegable"><summary>Solución</summary><div><p><code>less /etc/services</code> → <code>-N</code> → <code>/ssh</code> (puerto <strong>22</strong>) → <code>/https</code> (puerto <strong>443</strong>) → <code>&amp;tcp</code> + Enter → <code>&amp;</code> + Enter → <code>G</code> → <code>g</code> → <code>q</code>.</p></div></details>
+<h3 id="ejercicio-4-logs-en-directo-intermedio">Ejercicio 4 — Logs en directo (intermedio)</h3>
+<p>Abre <strong>dos sesiones SSH</strong> a la misma VM.</p>
+<ol><li>En la primera, sigue el log general del sistema.</li><li>En la segunda, genera tres mensajes con <code>logger</code>.</li><li>Obsérvalos aparecer en la primera.</li><li>Repítelo en <code>rocky-lab</code> con <code>/var/log/messages</code>.</li></ol>
+<details class="plegable"><summary>Solución</summary><div><div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code># Sesión 1 – deb-lab
+sudo journalctl -f
+
+# Sesión 1 – rocky-lab
+sudo tail -F /var/log/messages
+
+# Sesión 2 (en ambas)
+logger &quot;Prueba 1 del curso&quot;
+logger &quot;Prueba 2 del curso&quot;
+logger &quot;Prueba 3 del curso&quot;</code></pre></div>
+<p><code>Ctrl+C</code> para dejar de seguir el log. Esta técnica —<strong>log abierto en una ventana, acción en la otra</strong>— es la base de casi todo diagnóstico.</p></div></details>
+<h3 id="ejercicio-5-edicion-con-nano-intermedio">Ejercicio 5 — Edición con nano (intermedio)</h3>
+<ol><li>Copia <code>/etc/hosts</code> a <code>~/lab/m05/hosts</code>.</li><li>Ábrelo con nano y añade al final: <code>192.168.122.10   deb-lab</code></li><li>Busca la palabra <code>localhost</code> con el buscador de nano.</li><li>Guarda y sal.</li><li>Compara tu copia con el original usando <code>diff -u</code>.</li></ol>
+<details class="plegable"><summary>Solución</summary><div><div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>cp /etc/hosts ~/lab/m05/hosts
+nano ~/lab/m05/hosts
+# Ctrl+W → localhost → Enter · escribe la línea · Ctrl+O → Enter · Ctrl+X
+diff -u /etc/hosts ~/lab/m05/hosts</code></pre></div>
+<p>Verás tu línea nueva marcada con <code>+</code>.</p></div></details>
+<h3 id="ejercicio-6-vim-de-verdad-intermedio-obligatorio">Ejercicio 6 — Vim de verdad (intermedio, obligatorio)</h3>
+<ol><li>Haz <code>vimtutor</code> completo (lecciones 1 a 7).</li><li>Después, copia <code>/etc/services</code> a <code>~/lab/m05/servicios.txt</code> y ábrelo con vim.</li><li>Activa los números de línea.</li><li>Ve a la línea 50 y borra 5 líneas. Deshaz el borrado.</li><li>Busca <code>http</code> y salta a las tres siguientes coincidencias.</li><li>Reemplaza en todo el fichero <code>tcp</code> por <code>TCP</code>.</li><li>Guarda el resultado como <code>servicios-mod.txt</code> y sal <strong>sin</strong> guardar <code>servicios.txt</code>.</li><li>Comprueba con <code>diff</code> que <code>servicios.txt</code> está intacto y <code>servicios-mod.txt</code> cambiado.</li></ol>
+<details class="plegable"><summary>Solución</summary><div><div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>vimtutor
+cp /etc/services ~/lab/m05/servicios.txt
+vim ~/lab/m05/servicios.txt
+  :set number
+  :50          (o 50G)
+  5dd
+  u
+  /http   n   n   n
+  :%s/tcp/TCP/g
+  :w servicios-mod.txt
+  :q!
+diff servicios.txt servicios-mod.txt | head</code></pre></div>
+<p>El <code>diff</code> solo muestra diferencias de <code>tcp</code> → <code>TCP</code>, porque el borrado de líneas se deshizo.</p></div></details>
+<h3 id="ejercicio-7-el-fichero-que-vino-de-windows-reto">Ejercicio 7 — El fichero que vino de Windows (reto)</h3>
+<ol><li>Crea un script &quot;estilo Windows&quot;:
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>printf '#!/bin/bash\r\necho &quot;Hola desde Windows&quot;\r\n' &gt; windows.sh
+chmod +x windows.sh</code></pre></div></li><li>Ejecútalo con <code>./windows.sh</code>. ¿Qué error da?</li><li>Diagnostica el problema con dos comandos distintos.</li><li>Corrígelo, verifica la corrección y vuelve a ejecutarlo.</li></ol>
+<details class="plegable"><summary>Solución</summary><div><div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>./windows.sh
+# bash: ./windows.sh: cannot execute: required file not found
+# (en sistemas antiguos: /bin/bash^M: bad interpreter: No such file or directory)
+
+file windows.sh        # ... with CRLF line terminators
+cat -A windows.sh      # las líneas terminan en ^M$
+
+sed -i 's/\r$//' windows.sh
+file windows.sh        # ya no menciona CRLF
+./windows.sh           # Hola desde Windows</code></pre></div>
+<p>El kernel buscaba un programa llamado literalmente <code>/bin/bash\r</code>. Este problema aparece constantemente cuando se pasan scripts desde Windows.</p></div></details>
+<h3 id="ejercicio-8-cambio-profesional-en-etc-reto">Ejercicio 8 — Cambio profesional en <code>/etc</code> (reto)</h3>
+<p>En <strong>deb-lab</strong>, cambia el mensaje de bienvenida (<code>/etc/motd</code>) siguiendo el procedimiento profesional:</p>
+<ol><li>Copia de seguridad con la fecha en el nombre.</li><li>Edita con <code>sudoedit</code>, sustituyendo todo el contenido por: <code>Servidor de laboratorio - Acceso solo autorizado</code>.</li><li>Verifica el cambio con <code>diff -u</code>.</li><li>Comprueba el resultado abriendo una nueva sesión SSH.</li><li><strong>Restaura</strong> el original desde la copia y verifica que vuelve a ser idéntico.</li></ol>
+<details class="plegable"><summary>Solución</summary><div><div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code># 1. Copia de seguridad
+sudo cp -a /etc/motd /etc/motd.bak.$(date +%F)
+ls -l /etc/motd*
+
+# 2. Editar (con vim: ggdG borra todo; i para escribir)
+export EDITOR=vim
+sudoedit /etc/motd
+
+# 3. Verificar
+diff -u /etc/motd.bak.$(date +%F) /etc/motd
+
+# 4. Desde tu equipo: ssh deb-lab → verás el nuevo mensaje
+
+# 5. Restaurar y verificar
+sudo cp -a /etc/motd.bak.$(date +%F) /etc/motd
+diff /etc/motd.bak.$(date +%F) /etc/motd &amp;&amp; echo &quot;Idénticos: restauración correcta&quot;</code></pre></div>
+<p>Fíjate en el último paso: <code>diff</code> no muestra nada y devuelve <code>0</code> si los ficheros son iguales, así que <code>&amp;&amp;</code> ejecuta el <code>echo</code>. Es una <strong>verificación automática</strong>.</p></div></details>
+<h2 id="14-autoevaluacion">14. Autoevaluación</h2>
+<details class="plegable"><summary>1. ¿Cuándo usarías <code>less</code> en lugar de <code>cat</code>?</summary><div><p>Con ficheros largos: <code>less</code> permite paginar, buscar y filtrar sin volcar todo en pantalla.</p></div></details>
+<details class="plegable"><summary>2. ¿Qué diferencia hay entre <code>tail -f</code> y <code>tail -F</code>?</summary><div><p><code>-F</code> sigue al fichero por su nombre y se recupera si el log se rota (se renombra y se crea uno nuevo). Es el recomendado para logs.</p></div></details>
+<details class="plegable"><summary>3. ¿Cómo muestras las líneas 50 a 60 de un fichero?</summary><div><p><code>head -n 60 fichero | tail -n 11</code></p></div></details>
+<details class="plegable"><summary>4. En vim, ¿cómo sales sin guardar? ¿Y guardando?</summary><div><p><code>:q!</code> sin guardar; <code>:wq</code>, <code>:x</code> o <code>ZZ</code> guardando.</p></div></details>
+<details class="plegable"><summary>5. En vim, ¿qué hace <code>d3w</code>? ¿Y <code>yy</code> seguido de <code>p</code>?</summary><div><p><code>d3w</code> borra tres palabras. <code>yy</code> copia la línea y <code>p</code> la pega debajo.</p></div></details>
+<details class="plegable"><summary>6. ¿Cómo reemplazas todas las apariciones de una palabra en vim, preguntando una por una?</summary><div><p><code>:%s/vieja/nueva/gc</code></p></div></details>
+<details class="plegable"><summary>7. ¿Por qué es mejor <code>sudoedit</code> que <code>sudo vim</code>?</summary><div><p>Porque el editor se ejecuta con tu usuario sobre una copia temporal; solo el guardado final se hace como root.</p></div></details>
+<details class="plegable"><summary>8. ¿Qué pasos sigues antes de modificar un fichero de <code>/etc</code>?</summary><div><p>Copia de seguridad con fecha → cambio mínimo → <code>diff</code> para verificar → probar el servicio.</p></div></details>
+<details class="plegable"><summary>9. Un script que existe da <code>cannot execute: required file not found</code>. ¿Qué puede pasar y cómo lo arreglas?</summary><div><p>Tiene saltos de línea de Windows (CRLF). Se corrige con <code>sed -i 's/\r$//' script</code> o <code>dos2unix</code>.</p></div></details>
+<h2 id="para-profundizar">Para profundizar</h2>
+<ul><li><code>vimtutor</code> (repítelo hasta que te salga solo).</li><li><code>man less</code>, <code>man tail</code>, <code>man diff</code></li><li>Dentro de vim: <code>:help</code> (sal con <code>:q</code>).</li></ul><nav class="pasar" aria-label="Módulos"><a href="ficheros-y-directorios.html">Anterior: Trabajar con ficheros y directorios</a><a href="chuleta.html">Siguiente: Chuleta de comandos</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

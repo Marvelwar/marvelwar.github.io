@@ -48,6 +48,17 @@ blockquote{margin:28px 0;padding:20px 24px;background:var(--suave);border-radius
 
 pre,code,.escena text{font-variant-ligatures:none!important}
 @media(max-width:480px){nav{gap:0 13px}nav a{font-size:14px}}
+/* cursos */
+.lista.clara a{border-bottom-color:var(--linea)}.lista.clara h3{color:var(--acento)}.pendiente{margin-top:20px}
+.nivel{margin-top:clamp(40px,5vw,72px);padding-top:clamp(24px,3vw,36px);border-top:1px solid var(--linea)}.nivel h2{font-size:clamp(23px,2.3vw,30px)}main .banda>.grande{max-width:68ch;margin-inline:0}
+.cabecera .ruta-curso{margin-top:clamp(28px,5vw,60px);font-size:16px}.cabecera .ruta-curso+h1{margin-top:10px}
+.curso li{margin:6px 0}.curso>ul,.curso>ol,.curso>.aviso-curso,.curso>details{max-width:76ch}.curso ul,.curso ol{padding-left:26px;margin:0 0 18px}.curso h3{margin:34px 0 12px}.curso .tabla{margin-top:4px}.curso td,.curso th{vertical-align:top;padding-right:20px}
+.aviso-curso{margin:26px 0;padding:18px 22px;background:var(--suave);border:1px solid var(--linea);border-radius:var(--radio)}.aviso-curso .rotulo{font-weight:600;margin-bottom:8px}.aviso-curso>:last-child,.plegable>div>:last-child{margin-bottom:0}
+.aviso-curso.warning,.aviso-curso.danger{border:2px solid var(--boton)}
+.plegable{margin:14px 0;border:1px solid var(--linea);border-radius:var(--radio)}.plegable summary{cursor:pointer;padding:13px 18px;font-weight:600}.plegable summary:hover{background:var(--suave)}.plegable>div{padding:6px 18px 18px}
+.aviso-curso code{background:var(--fondo)}.aviso-curso .codigo code,.plegable .codigo code{background:none}
+.pasar{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:56px}.pasar a{border:1px solid var(--linea);padding:16px 18px;font-size:16px}.pasar a:last-child{text-align:right;justify-content:flex-end}
+@media(max-width:560px){.pasar{grid-template-columns:1fr}}
 
 /*ilustracion:plano*/
 @font-face{font-family:Titular;src:url(fuentes/RedHatMono.woff) format("woff");font-weight:800;font-display:swap}

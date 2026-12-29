@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Método de estudio y laboratorio · Curso de Linux</title><meta name="description" content="Cómo estudiar el curso y montar dos máquinas virtuales para practicar sin riesgo."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/linux/metodo-y-laboratorio.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Método de estudio y laboratorio · Curso de Linux"><meta property="og:description" content="Cómo estudiar el curso y montar dos máquinas virtuales para practicar sin riesgo."><meta property="og:url" content="https://marvelwar.com/cursos/linux/metodo-y-laboratorio.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de Linux</a> · Módulo 00</p><h1>Método de estudio y laboratorio</h1><p>Cómo estudiar el curso y montar dos máquinas virtuales para practicar sin riesgo.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#1-como-estudiar-linux-y-que-se-quede">1. Cómo estudiar Linux (y que se quede)</a><a href="#2-por-que-un-laboratorio">2. Por qué un laboratorio</a><a href="#3-montar-el-laboratorio-kvm-virt-manager">3. Montar el laboratorio (KVM + virt-manager)</a><a href="#4-convenciones-de-este-curso">4. Convenciones de este curso</a><a href="#5-ejercicios">5. Ejercicios</a><a href="#6-autoevaluacion">6. Autoevaluación</a></aside><article class="curso"><div class="aviso-curso abstract"><p class="rotulo">Al terminar este módulo sabrás</p><ul><li>Cómo estudiar este curso para que se te quede de verdad.</li><li>Montar un laboratorio seguro con dos máquinas virtuales: <strong>Debian 13</strong> y <strong>Rocky Linux 10</strong>.</li><li>Hacer <em>snapshots</em> para volver atrás cuando rompas algo (lo romperás, y está bien).</li><li>Conectarte a tus máquinas por SSH desde tu equipo.</li></ul></div>
+<h2 id="1-como-estudiar-linux-y-que-se-quede">1. Cómo estudiar Linux (y que se quede)</h2>
+<p>Linux se aprende <strong>con los dedos</strong>, no leyendo. Cada módulo sigue este ciclo:</p>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Paso</th><th>Qué haces</th><th>Por qué</th></tr></thead><tbody><tr><td>1. Leer</td><td>La teoría del módulo</td><td>Entender el <em>porqué</em> de las cosas</td></tr><tr><td>2. Teclear</td><td>Cada comando <strong>a mano</strong>, nunca copiar y pegar</td><td>Memoria muscular</td></tr><tr><td>3. Romper</td><td>Cambia opciones, provoca errores, lee los mensajes</td><td>Los errores enseñan más que los aciertos</td></tr><tr><td>4. Ejercicios</td><td>Básico → intermedio → reto</td><td>Consolidar</td></tr><tr><td>5. Autoevaluación</td><td>Responde sin mirar</td><td>Detectar huecos</td></tr><tr><td>6. Repaso</td><td>Repasa la <a href="chuleta.html">Chuleta de comandos</a> a los 1, 7 y 30 días</td><td>Repetición espaciada</td></tr></tbody></table></div>
+<div class="aviso-curso tip"><p class="rotulo">Hábitos de profesional desde el primer día</p><ul><li><strong>Lee los mensajes de error</strong>: casi siempre dicen exactamente qué pasa.</li><li><strong>Comprueba antes de actuar</strong> (<code>ls</code> antes de <code>rm</code>) y <strong>verifica después</strong> (¿ha hecho lo que esperaba?).</li><li><strong>Toma notas propias</strong> en cada módulo.</li><li>Ante la duda: <code>man comando</code> (lo verás en el módulo 02).</li></ul></div>
+<h2 id="2-por-que-un-laboratorio">2. Por qué un laboratorio</h2>
+<div class="aviso-curso danger"><p class="rotulo">Nunca practiques en tu equipo principal</p><p>Muchos comandos de administración <strong>no tienen deshacer</strong> ni papelera. Un error en tu equipo de trabajo puede costarte datos. En una máquina virtual, el peor caso es restaurar un <em>snapshot</em> en 10 segundos.</p></div>
+<p>Usaremos <strong>dos distribuciones</strong> porque el mundo profesional se divide sobre todo en dos familias:</p>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Familia</th><th>Distribuciones</th><th>Dónde la encontrarás</th></tr></thead><tbody><tr><td><strong>Debian</strong></td><td>Debian, Ubuntu</td><td>Cloud, servidores web, contenedores, escritorio</td></tr><tr><td><strong>Red Hat</strong></td><td>RHEL, Rocky Linux, AlmaLinux, Oracle Linux</td><td>Gran empresa, banca, administración pública</td></tr></tbody></table></div>
+<p><strong>Rocky Linux</strong> es una reconstrucción gratuita de RHEL (Red Hat Enterprise Linux): lo que aprendas allí vale para RHEL. El 90 % de lo que aprenderás es común a las dos familias; cuando haya diferencias, se indican en cada caso.</p>
+<h2 id="3-montar-el-laboratorio-kvm-virt-manager">3. Montar el laboratorio (KVM + virt-manager)</h2>
+<p>El laboratorio se monta sobre un equipo con Debian 13 y <strong>KVM</strong>, el hipervisor integrado en el kernel Linux (es el mismo que usa Proxmox por debajo), con <strong>virt-manager</strong> como interfaz gráfica. En otro sistema sirve cualquier hipervisor equivalente.</p>
+<h3 id="3-1-comprobar-que-tu-cpu-soporta-virtualizacion">3.1 Comprobar que tu CPU soporta virtualización</h3>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>grep -Ec '(vmx|svm)' /proc/cpuinfo</code></pre></div>
+<ul><li>Un número <strong>mayor que 0</strong> → perfecto.</li><li><strong>0</strong> → activa <em>Intel VT-x</em> o <em>AMD-V</em> en la BIOS/UEFI de tu equipo.</li></ul>
+<h3 id="3-2-instalar-kvm-y-virt-manager">3.2 Instalar KVM y virt-manager</h3>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>sudo apt update
+sudo apt install qemu-system-x86 libvirt-daemon-system virt-manager
+sudo usermod -aG libvirt &quot;$USER&quot;</code></pre></div>
+<p><strong>Cierra sesión y vuelve a entrar</strong> para que se aplique el nuevo grupo. Después:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code># Que virsh use el mismo hipervisor que virt-manager, de forma permanente
+echo 'export LIBVIRT_DEFAULT_URI=qemu:///system' &gt;&gt; ~/.bashrc
+source ~/.bashrc
+virsh uri            # debe responder: qemu:///system
+
+# Comprobar que funciona (lista de VMs, de momento vacía)
+virsh list --all
+
+# Activar la red NAT por defecto y que arranque sola
+virsh net-start default
+virsh net-autostart default</code></pre></div>
+<div class="aviso-curso warning"><p class="rotulo"><code>virsh</code> dice <em>failed to get domain</em> pero la VM existe</p><p><code>virsh</code>, ejecutado sin root, se conecta por defecto a <code>qemu:///session</code> (las VMs de tu usuario), mientras que virt-manager usa <code>qemu:///system</code>. Son dos &quot;almacenes&quot; de VMs distintos. Revisa <code>virsh uri</code> y añade <code>LIBVIRT_DEFAULT_URI</code> a tu <code>~/.bashrc</code> como arriba. Y recuerda: <code>virsh</code> usa el <strong>nombre</strong> de la VM, no su IP.</p></div>
+<div class="aviso-curso note"><p class="rotulo">Si <code>net-start</code> dice <em>network is already active</em></p><p>Está bien: la red ya estaba activa.</p></div>
+<h3 id="3-3-descargar-las-imagenes-iso">3.3 Descargar las imágenes ISO</h3>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Sistema</th><th>Dónde</th><th>Qué ISO</th></tr></thead><tbody><tr><td>Debian 13</td><td><a href="https://www.debian.org/distrib/netinst">www.debian.org/distrib/netinst</a></td><td><code>netinst</code> amd64</td></tr><tr><td>Rocky Linux 10</td><td><a href="https://rockylinux.org/download">rockylinux.org/download</a></td><td><code>minimal</code> x86_64</td></tr></tbody></table></div>
+<p>Verifica siempre la integridad de lo que descargas (hábito profesional):</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>sha256sum debian-13*.iso
+# Compara el resultado con el fichero SHA256SUMS de la web de descarga</code></pre></div>
+<h3 id="3-4-crear-las-maquinas-virtuales">3.4 Crear las máquinas virtuales</h3>
+<p>En virt-manager: <strong>Archivo → Nueva máquina virtual → Medio de instalación local (ISO)</strong>.</p>
+<div class="tabla" tabindex="0"><table><thead><tr><th>VM</th><th>Sistema</th><th>vCPU</th><th>RAM</th><th>Disco</th></tr></thead><tbody><tr><td><code>deb-lab</code></td><td>Debian 13</td><td>2</td><td>2 GB</td><td>20 GB</td></tr><tr><td><code>rocky-lab</code></td><td>Rocky Linux 10</td><td>2</td><td>2 GB</td><td>20 GB</td></tr></tbody></table></div>
+<div class="aviso-curso warning"><p class="rotulo">Antes de pulsar <em>Finalizar</em>: firmware BIOS</p><p>Marca <strong>«Personalizar configuración antes de instalar»</strong> y en <em>Vista general → Firmware</em> elige <strong>BIOS</strong>. Con UEFI, los <em>snapshots</em> internos pueden fallar. Más adelante, en el módulo de arranque, crearemos una VM UEFI aparte.</p>
+<p>Si Rocky 10 no arranca (error de CPU no soportada), en <em>CPU</em> marca <strong>«Copiar configuración de CPU del host (host-passthrough)»</strong>. Rocky 10 exige una CPU moderna (x86-64-v3).</p></div>
+<p><strong>Durante la instalación:</strong></p>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Opción</th><th>Debian 13</th><th>Rocky 10</th></tr></thead><tbody><tr><td>Idioma</td><td><strong>English</strong> (ver nota)</td><td><strong>English</strong></td></tr><tr><td>Teclado</td><td>Spanish</td><td>Spanish (es)</td></tr><tr><td>Usuario</td><td>Crea <code>alumno</code></td><td>Crea <code>alumno</code> y marca <em>Make this user administrator</em></td></tr><tr><td>Root</td><td>Deja la contraseña de root <strong>vacía</strong> → tu usuario tendrá <code>sudo</code></td><td>Deja root bloqueado</td></tr><tr><td>Software</td><td>En <em>Software selection</em> marca <strong>solo</strong> <em>SSH server</em> y <em>standard system utilities</em> (sin escritorio)</td><td><em>Minimal Install</em></td></tr><tr><td>Nombre de equipo</td><td><code>deb-lab</code></td><td><code>rocky-lab</code></td></tr></tbody></table></div>
+<div class="aviso-curso tip"><p class="rotulo">¿Por qué instalar en inglés?</p><p>Los mensajes de error en inglés son los que encontrarás en producción, en la documentación y en internet. Buscar <code>Permission denied</code> da mil veces más resultados que su traducción. El teclado sí, en español.</p></div>
+<details class="plegable"><summary>Debian: <code>sudo: command not found</code> o <em>alumno is not in the sudoers file</em></summary><div><p>Pasa si durante la instalación pusiste <strong>contraseña a root</strong>: el instalador entonces no instala <code>sudo</code> ni da permisos a tu usuario. Se arregla en un minuto:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>su -                         # entrar como root (pide la contraseña de ROOT)
+apt update
+apt install sudo             # solo si da &quot;command not found&quot;
+usermod -aG sudo alumno      # añadir tu usuario al grupo sudo
+exit                         # volver a tu usuario</code></pre></div>
+<p><strong>Cierra la sesión y vuelve a entrar</strong> (los grupos se cargan al iniciar sesión). Verifica:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>id               # debe aparecer 27(sudo)
+sudo whoami      # debe responder: root</code></pre></div>
+<p>Usa <code>su -</code> <strong>con guion</strong>: sin él no se carga el entorno de root y <code>usermod</code> da <em>command not found</em>.</p>
+<p><strong>¿No hay <code>sudo</code> y root no tiene contraseña (o no la recuerdas)?</strong> Ponle una desde el arranque:</p>
+<ol><li>Haz un snapshot de la VM y reiníciala.</li><li>En el menú de GRUB, con <em>Debian GNU/Linux</em> marcado, pulsa <code>e</code>.</li><li>Ve al final de la línea que empieza por <code>linux</code> y añade <code> init=/bin/bash</code>. Arranca con <code>Ctrl+X</code> o <code>F10</code>.</li><li>Obtienes una shell de root sin contraseña:
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>mount -o remount,rw /     # el disco arranca en solo lectura
+passwd root               # nueva contraseña de root
+sync                      # asegurar que se escribe en disco
+exec /sbin/init           # continuar el arranque normal</code></pre></div></li><li>Repite los pasos de arriba (<code>su -</code>, instalar <code>sudo</code>, <code>usermod</code>).</li></ol>
+<p>GRUB usa teclado <strong>estadounidense</strong>: <code>=</code> está en la tecla <code>¡</code> y <code>/</code> en la tecla <code>-</code>.</p>
+<p>Cuando <code>sudo</code> funcione, puedes volver a bloquear root con <code>sudo passwd -l root</code>. Esta técnica de recuperación es un clásico del examen RHCSA; la verás a fondo en el módulo de arranque.</p></div></details>
+<h3 id="3-5-primer-arranque-actualizar-y-averiguar-la-ip">3.5 Primer arranque: actualizar y averiguar la IP</h3>
+<p>Entra en cada VM con tu usuario y ejecuta:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code># Debian
+sudo apt update &amp;&amp; sudo apt full-upgrade -y
+
+# Rocky
+sudo dnf upgrade -y
+
+# En las dos: ver la dirección IP (busca la que empieza por 192.168.122.)
+ip -br address</code></pre></div>
+<p>También puedes verla desde tu equipo:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>virsh domifaddr deb-lab
+virsh domifaddr rocky-lab</code></pre></div>
+<h3 id="3-6-conectarte-por-ssh-desde-tu-equipo">3.6 Conectarte por SSH desde tu equipo</h3>
+<p>Trabajarás mucho más cómodo desde tu propia terminal que desde la ventana de la VM:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>ssh alumno@192.168.122.X      # sustituye X por la IP real</code></pre></div>
+<p>La primera vez te preguntará si confías en la huella (<em>fingerprint</em>) del servidor: escribe <code>yes</code>. Para no tener que recordar IPs, añade esto a <code>~/.ssh/config</code> en tu equipo:</p>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>Host deb-lab
+    HostName 192.168.122.X
+    User alumno
+
+Host rocky-lab
+    HostName 192.168.122.Y
+    User alumno</code></pre></div>
+<p>Ahora basta con <code>ssh deb-lab</code> o <code>ssh rocky-lab</code>.</p>
+<h3 id="3-7-snapshots-tu-boton-de-deshacer">3.7 Snapshots: tu botón de deshacer</h3>
+<p>Un <em>snapshot</em> (instantánea) guarda el estado completo de la VM en un momento dado. Haz uno <strong>ahora</strong>, con la VM recién instalada y actualizada:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>virsh snapshot-create-as deb-lab base &quot;Recién instalada y actualizada&quot;
+virsh snapshot-create-as rocky-lab base &quot;Recién instalada y actualizada&quot;
+
+virsh snapshot-list deb-lab              # ver snapshots
+virsh snapshot-revert deb-lab base       # volver al snapshot &quot;base&quot;</code></pre></div>
+<p>También puedes hacerlo con el ratón en virt-manager: abre la VM → <strong>Ver → Instantáneas</strong>.</p>
+<div class="aviso-curso tip"><p class="rotulo">Regla práctica</p><p>Antes de cada ejercicio que toque el sistema (discos, arranque, red, firewall...), haz un snapshot con un nombre descriptivo: <code>antes-modulo-16</code>.</p></div>
+<h3 id="3-8-alternativas">3.8 Alternativas</h3>
+<ul><li><strong>Proxmox</strong>: si ya tienes uno, crea allí las dos VMs con las mismas características.</li><li><strong>Contenedores</strong> (solo para practicar comandos en los niveles 0 y 1; no tienen systemd ni kernel propio):</li></ul>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>sudo apt install podman
+podman run -it --rm --hostname cont-lab docker.io/library/debian:trixie bash
+podman run -it --rm --hostname cont-lab quay.io/rockylinux/rockylinux:10 bash</code></pre></div>
+<p><code>--rm</code> borra el contenedor al salir: perfecto para experimentar sin miedo.</p>
+<h2 id="4-convenciones-de-este-curso">4. Convenciones de este curso</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Símbolo</th><th>Significado</th></tr></thead><tbody><tr><td>Bloque <code>bash</code></td><td>Comandos para teclear. Las líneas que empiezan por <code>#</code> son comentarios</td></tr><tr><td>Bloque <code>text</code></td><td>Salida de ejemplo (en tu equipo puede variar un poco)</td></tr><tr><td><code>sudo</code> delante</td><td>El comando necesita privilegios de administrador</td></tr><tr><td><code>&lt;algo&gt;</code></td><td>Sustitúyelo por tu valor, sin los <code>&lt;&gt;</code></td></tr><tr><td><code>~/lab</code></td><td>Carpeta de prácticas dentro de cada VM</td></tr></tbody></table></div>
+<p>Crea ya tu carpeta de prácticas en las dos VMs:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>mkdir -p ~/lab</code></pre></div>
+<h2 id="5-ejercicios">5. Ejercicios</h2>
+<h3 id="ejercicio-1-laboratorio-listo-obligatorio">Ejercicio 1 — Laboratorio listo (obligatorio)</h3>
+<ul><li>Virtualización comprobada en tu equipo</li><li><code>deb-lab</code> instalada, actualizada y con snapshot <code>base</code></li><li><code>rocky-lab</code> instalada, actualizada y con snapshot <code>base</code></li><li>Conexión con <code>ssh deb-lab</code> y <code>ssh rocky-lab</code> desde tu equipo</li><li>Carpeta <code>~/lab</code> creada en las dos</li></ul>
+<h3 id="ejercicio-2-romper-y-restaurar-basico">Ejercicio 2 — Romper y restaurar (básico)</h3>
+<p>En <strong><code>deb-lab</code></strong> (¡no en tu equipo!):</p>
+<ol><li>Crea un snapshot llamado <code>prueba</code>.</li><li>Muestra el mensaje de bienvenida: <code>cat /etc/motd</code></li><li>Bórralo: <code>sudo rm /etc/motd</code></li><li>Crea un fichero: <code>touch ~/esto-desaparecera</code></li><li>Restaura el snapshot <code>prueba</code> y comprueba qué ha pasado con los dos ficheros.</li></ol>
+<details class="plegable"><summary>Solución</summary><div><div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code># En tu equipo
+virsh snapshot-create-as deb-lab prueba &quot;Antes de romper&quot;
+
+# En deb-lab
+cat /etc/motd                 # muestra el texto de bienvenida
+sudo rm /etc/motd
+cat /etc/motd                 # error: No such file or directory
+touch ~/esto-desaparecera
+
+# En tu equipo
+virsh snapshot-revert deb-lab prueba
+
+# En deb-lab (reconecta por SSH)
+cat /etc/motd                 # vuelve a existir
+ls ~/esto-desaparecera        # ya no existe</code></pre></div>
+<p>El snapshot devuelve la VM <strong>exactamente</strong> al estado en que estaba: lo que se borró después vuelve, y lo que se creó después desaparece.</p></div></details>
+<h3 id="ejercicio-3-gestion-de-snapshots-por-terminal-reto">Ejercicio 3 — Gestión de snapshots por terminal (reto)</h3>
+<p>Sin usar la interfaz gráfica: lista los snapshots de <code>deb-lab</code>, averigua cuál es el actual y borra el snapshot <code>prueba</code> (conserva <code>base</code>).</p>
+<details class="plegable"><summary>Solución</summary><div><div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>virsh snapshot-list deb-lab
+virsh snapshot-current deb-lab --name
+virsh snapshot-delete deb-lab prueba
+virsh snapshot-list deb-lab        # solo debe quedar &quot;base&quot;</code></pre></div>
+<p>Pista para el futuro: <code>virsh help snapshot</code> lista todos los subcomandos de snapshots.</p></div></details>
+<h2 id="6-autoevaluacion">6. Autoevaluación</h2>
+<details class="plegable"><summary>1. ¿Por qué no debes practicar en tu equipo principal?</summary><div><p>Porque muchos comandos no tienen deshacer ni papelera. En una VM, un error se arregla restaurando un snapshot.</p></div></details>
+<details class="plegable"><summary>2. ¿Qué es un snapshot y cuándo lo harías?</summary><div><p>Una foto del estado completo de la VM. Antes de cualquier cambio arriesgado (discos, arranque, red, firewall) o al terminar una configuración que quieras conservar.</p></div></details>
+<details class="plegable"><summary>3. ¿Qué relación hay entre Rocky Linux y RHEL?</summary><div><p>Rocky es una reconstrucción gratuita y compatible de RHEL. Lo aprendido en Rocky vale para RHEL.</p></div></details>
+<details class="plegable"><summary>4. ¿Por qué conviene instalar los servidores en inglés?</summary><div><p>Porque los mensajes de error en inglés son los que verás en producción y los que encontrarás documentados en internet.</p></div></details><nav class="pasar" aria-label="Módulos"><a href="index.html">Índice del curso</a><a href="que-es-linux.html">Siguiente: Qué es Linux</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>
