@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Modelos de IA en local con Ollama · Marvelwar</title><meta name="description" content="Instalación en Debian 13 para trabajar sin enviar datos a terceros."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/guias/ia-local-ollama.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Modelos de IA en local con Ollama · Marvelwar"><meta property="og:description" content="Instalación en Debian 13 para trabajar sin enviar datos a terceros."><meta property="og:url" content="https://marvelwar.com/guias/ia-local-ollama.html">
+<link rel="icon" type="image/svg+xml" href="../icono.svg"><link rel="stylesheet" href="../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../index.html#areas">Áreas</a><a href="../index.html#guias">Guías</a><a href="../index.html#metodo">Método</a><a href="../index.html#formacion">Formación</a><a href="../index.html#acerca">Acerca de</a></nav><h1>Modelos de IA en local con Ollama</h1><p>Instalación en Debian 13 para trabajar sin enviar datos a terceros.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido de la guía"><strong>Contenido</strong><a href="#1-driver-de-nvidia">1. Driver de NVIDIA</a><a href="#2-ollama">2. Ollama</a><a href="#3-elegir-el-modelo">3. Elegir el modelo</a><a href="#4-ajustar-el-contexto">4. Ajustar el contexto</a><a href="#5-limitar-el-acceso">5. Limitar el acceso</a></aside><article><p>Con una gráfica NVIDIA de 8 GB se puede ejecutar un asistente local para scripts, resúmenes y borradores.</p>
+<h2 id="1-driver-de-nvidia">1. Driver de NVIDIA</h2>
+<p>Los repositorios deben incluir <code>contrib non-free non-free-firmware</code>. Después:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>sudo apt update
+sudo apt install nvidia-driver firmware-misc-nonfree
+sudo reboot</code></pre></div>
+<p>Tras reiniciar, se comprueba que la tarjeta responde:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>nvidia-smi</code></pre></div>
+<blockquote><p>Con Secure Boot activado, el módulo sin firmar no carga. Lo correcto es firmarlo con una clave MOK propia.</p></blockquote>
+<h2 id="2-ollama">2. Ollama</h2>
+<p>Se descarga el instalador, se revisa y se ejecuta:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>curl -fsSL https://ollama.com/install.sh -o ollama-install.sh
+less ollama-install.sh
+sh ollama-install.sh</code></pre></div>
+<h2 id="3-elegir-el-modelo">3. Elegir el modelo</h2>
+<p>En 8 GB entran bien los modelos de 7 a 9 mil millones de parámetros cuantizados a 4 bits.</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>ollama pull qwen2.5-coder:7b
+ollama run qwen2.5-coder:7b &quot;Escribe un script bash que avise si un disco supera el 85 %&quot;</code></pre></div>
+<h2 id="4-ajustar-el-contexto">4. Ajustar el contexto</h2>
+<p>Más contexto permite textos más largos, pero también ocupa VRAM. Para fijarlo en el servicio:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>sudo systemctl edit ollama</code></pre></div>
+<div class="codigo"><span>ini</span><button type="button">Copiar</button><pre tabindex="0"><code>[Service]
+Environment=&quot;OLLAMA_CONTEXT_LENGTH=16384&quot;</code></pre></div>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>sudo systemctl restart ollama
+ollama ps</code></pre></div>
+<p>Si <code>ollama ps</code> no indica 100 % GPU, parte del modelo está en la RAM y responderá más lento. La solución es reducir el contexto o elegir un modelo menor.</p>
+<h2 id="5-limitar-el-acceso">5. Limitar el acceso</h2>
+<p>Por defecto, Ollama solo escucha en el propio equipo y conviene mantenerlo así. Para acceder desde otro ordenador, lo adecuado es un túnel SSH o una VPN, nunca un puerto abierto.</p><a class="siguiente" href="../guias/senales-godot.html">Siguiente: Señales en Godot: componentes independientes</a></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

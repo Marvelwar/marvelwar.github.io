@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Señales en Godot: componentes independientes · Marvelwar</title><meta name="description" content="Cómo comunicar elementos de una escena sin crear dependencias entre ellos."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/guias/senales-godot.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Señales en Godot: componentes independientes · Marvelwar"><meta property="og:description" content="Cómo comunicar elementos de una escena sin crear dependencias entre ellos."><meta property="og:url" content="https://marvelwar.com/guias/senales-godot.html">
+<link rel="icon" type="image/svg+xml" href="../icono.svg"><link rel="stylesheet" href="../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../index.html#areas">Áreas</a><a href="../index.html#guias">Guías</a><a href="../index.html#metodo">Método</a><a href="../index.html#formacion">Formación</a><a href="../index.html#acerca">Acerca de</a></nav><h1>Señales en Godot: componentes independientes</h1><p>Cómo comunicar elementos de una escena sin crear dependencias entre ellos.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido de la guía"><strong>Contenido</strong><a href="#emitir-la-senal">Emitir la señal</a><a href="#recibir-la-senal">Recibir la señal</a><a href="#conectar-ambos-elementos">Conectar ambos elementos</a><a href="#cuando-utilizarla">Cuándo utilizarla</a></aside><article><p>Si el jugador modifica directamente la barra de vida, ambos quedan unidos: al mover la barra o probar al jugador en una escena vacía, el código falla.</p>
+<p>Con una señal, el jugador solo comunica lo que ha ocurrido y los demás elementos deciden si reaccionan.</p>
+<h2 id="emitir-la-senal">Emitir la señal</h2>
+<div class="codigo"><span>gdscript</span><button type="button">Copiar</button><pre tabindex="0"><code>extends CharacterBody3D
+
+signal vida_cambiada(actual: int, maxima: int)
+signal derrotado
+
+@export var vida_maxima := 100
+var vida := vida_maxima
+
+func _ready() -&gt; void:
+    vida = vida_maxima
+
+func recibir_golpe(cantidad: int) -&gt; void:
+    vida = maxi(vida - cantidad, 0)
+    vida_cambiada.emit(vida, vida_maxima)
+    if vida == 0:
+        derrotado.emit()</code></pre></div>
+<h2 id="recibir-la-senal">Recibir la señal</h2>
+<div class="codigo"><span>gdscript</span><button type="button">Copiar</button><pre tabindex="0"><code>extends ProgressBar
+
+func _on_vida_cambiada(actual: int, maxima: int) -&gt; void:
+    max_value = maxima
+    value = actual</code></pre></div>
+<h2 id="conectar-ambos-elementos">Conectar ambos elementos</h2>
+<p>La escena que contiene a los dos es la única que los conoce:</p>
+<div class="codigo"><span>gdscript</span><button type="button">Copiar</button><pre tabindex="0"><code>extends Node3D
+
+@onready var jugador := $Jugador
+@onready var barra := $Interfaz/BarraVida
+
+func _ready() -&gt; void:
+    jugador.vida_cambiada.connect(barra._on_vida_cambiada)</code></pre></div>
+<h2 id="cuando-utilizarla">Cuándo utilizarla</h2>
+<ul><li><strong>Señal:</strong> algo ha ocurrido y otros pueden reaccionar.</li><li><strong>Llamada directa:</strong> un nodo padre da una orden a un hijo suyo.</li></ul>
+<blockquote><p>Por convención, el nombre va en pasado: <code>vida_cambiada</code>, <code>derrotado</code>.</p></blockquote>
+<p>Más detalle en la <a href="https://docs.godotengine.org/es/4.x/getting_started/step_by_step/signals.html">documentación oficial de Godot</a>.</p><a class="siguiente" href="../guias/borrado-seguro-linux.html">Siguiente: Borrado seguro de ficheros en Linux</a></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

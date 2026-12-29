@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Borrado seguro de ficheros en Linux · Marvelwar</title><meta name="description" content="Cómo comprobar qué se va a eliminar antes de ejecutar el borrado."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/guias/borrado-seguro-linux.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Borrado seguro de ficheros en Linux · Marvelwar"><meta property="og:description" content="Cómo comprobar qué se va a eliminar antes de ejecutar el borrado."><meta property="og:url" content="https://marvelwar.com/guias/borrado-seguro-linux.html">
+<link rel="icon" type="image/svg+xml" href="../icono.svg"><link rel="stylesheet" href="../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../index.html#areas">Áreas</a><a href="../index.html#guias">Guías</a><a href="../index.html#metodo">Método</a><a href="../index.html#formacion">Formación</a><a href="../index.html#acerca">Acerca de</a></nav><h1>Borrado seguro de ficheros en Linux</h1><p>Cómo comprobar qué se va a eliminar antes de ejecutar el borrado.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido de la guía"><strong>Contenido</strong><a href="#1-comprobar-que-coincide">1. Comprobar qué coincide</a><a href="#2-confirmar-la-carpeta-actual">2. Confirmar la carpeta actual</a><a href="#3-pedir-confirmacion">3. Pedir confirmación</a><a href="#4-simular-por-defecto-en-los-scripts">4. Simular por defecto en los scripts</a></aside><article><p><code>rm</code> elimina los ficheros de forma definitiva: no hay papelera ni opción de deshacer. Por eso conviene simular antes de borrar.</p>
+<h2 id="1-comprobar-que-coincide">1. Comprobar qué coincide</h2>
+<p>La shell sustituye el patrón por los nombres reales antes de ejecutar nada. Con <code>echo</code> delante se ve el comando completo, sin ejecutarlo:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>echo rm informe_0*.txt
+# rm informe_01.txt informe_02.txt informe_03.txt</code></pre></div>
+<p>Si la lista contiene algo inesperado, hay que corregir el patrón antes de continuar.</p>
+<h2 id="2-confirmar-la-carpeta-actual">2. Confirmar la carpeta actual</h2>
+<p>Una ruta relativa depende de la carpeta actual. Antes de un <code>rm -r</code>:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>pwd
+ls -la carpeta/</code></pre></div>
+<h2 id="3-pedir-confirmacion">3. Pedir confirmación</h2>
+<div class="tabla"><table><thead><tr><th>Opción</th><th>Qué hace</th></tr></thead><tbody><tr><td><code>-i</code></td><td>Pregunta por cada fichero</td></tr><tr><td><code>-I</code></td><td>Pregunta una sola vez si son más de tres o si es recursivo</td></tr><tr><td><code>-v</code></td><td>Muestra lo que va borrando</td></tr><tr><td><code>-f</code></td><td>No pregunta nunca: usar solo si es imprescindible</td></tr></tbody></table></div>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>rm -Iv informe_0*.txt</code></pre></div>
+<blockquote><p>No conviene depender de los alias. En RHEL, root suele tener <code>rm -i</code> por defecto; en Debian no.</p></blockquote>
+<h2 id="4-simular-por-defecto-en-los-scripts">4. Simular por defecto en los scripts</h2>
+<p>El script muestra lo que haría y solo actúa si se le indica:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>#!/usr/bin/env bash
+set -euo pipefail
+
+destino=&quot;${1:?Indica una carpeta}&quot;
+modo=&quot;${2:-simular}&quot;
+
+if [[ &quot;$modo&quot; == &quot;--aplicar&quot; ]]; then
+  find &quot;$destino&quot; -type f -name '*.log' -mtime +30 -print -delete
+else
+  echo &quot;SIMULACIÓN: se borrarían estos ficheros&quot;
+  find &quot;$destino&quot; -type f -name '*.log' -mtime +30 -print
+fi</code></pre></div>
+<p>Primero se ejecuta sin opciones, se revisa la lista y se repite con <code>--aplicar</code>.</p><a class="siguiente" href="../guias/ia-local-ollama.html">Siguiente: Modelos de IA en local con Ollama</a></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>
