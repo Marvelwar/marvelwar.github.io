@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Copilot Studio · Curso de Copilot</title><meta name="description" content="Herramientas, entornos y elección de la base."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/copilot/copilot-studio.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Copilot Studio · Curso de Copilot"><meta property="og:description" content="Herramientas, entornos y elección de la base."><meta property="og:url" content="https://marvelwar.com/cursos/copilot/copilot-studio.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de Copilot</a> · Módulo 20</p><h1>Copilot Studio</h1><p>Herramientas, entornos y elección de la base.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#cuando-dar-el-salto">Cuándo dar el salto</a><a href="#la-base-del-agente">La base del agente</a><a href="#componentes">Componentes</a><a href="#describir-una-herramienta">Describir una herramienta</a><a href="#entornos">Entornos</a><a href="#practica-agente-de-soporte">Práctica: agente de soporte</a><a href="#verificacion">Verificación</a></aside><article class="curso"><div class="aviso-curso abstract"><p class="rotulo">Objetivo</p><p>Construir agentes con herramientas propias, y elegir la base adecuada para no pagar de más.</p></div>
+<h2 id="cuando-dar-el-salto">Cuándo dar el salto</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Necesitas</th><th>Herramienta</th></tr></thead><tbody><tr><td>Responder con documentos</td><td>Agente declarativo (<a href="agente-declarativo.html">módulo 19</a>)</td></tr><tr><td>Consultar sistemas, ejecutar acciones, publicar en más canales</td><td>Copilot Studio</td></tr><tr><td>Control total del código</td><td>Microsoft Foundry o desarrollo propio</td></tr></tbody></table></div>
+<h2 id="la-base-del-agente">La base del agente</h2>
+<p>Copilot Studio llama <em>harness</em> al motor que ejecuta el agente. Decide las capacidades y el coste:</p>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Base</th><th>Para qué</th><th>Cuándo se paga</th></tr></thead><tbody><tr><td>Standard</td><td>Reglas, conversaciones guiadas y flujos</td><td>Desde que se publica</td></tr><tr><td>Microsoft Copilot</td><td>Razonamiento, documentos, skills y memoria</td><td><strong>Desde que empiezas a construir</strong></td></tr><tr><td>Customer Conversation</td><td>Atención a clientes por voz y chat</td><td>Según complejidad y canal</td></tr></tbody></table></div>
+<div class="aviso-curso important"><p class="rotulo">Las pruebas también cuestan</p><p>Con la base Microsoft Copilot, crear, probar y evaluar consume créditos. Fija un límite en el entorno de desarrollo.</p></div>
+<p>El uso se mide en <strong>Copilot Credits</strong>. En la base Standard, buena parte de las respuestas no se cobran a los usuarios con licencia Microsoft 365 Copilot que usan el agente identificados dentro de Microsoft 365. La licencia de prueba permite construir, pero no publicar.</p>
+<p>Para una lista de preguntas frecuentes, Standard es suficiente.</p>
+<h2 id="componentes">Componentes</h2>
+<ul><li><strong>Instrucciones</strong>: las mismas reglas que en el módulo anterior.</li><li><strong>Conocimiento</strong>: documentos, sitios y sistemas conectados.</li><li><strong>Herramientas</strong>: conectores, flujos, servidores MCP u otros agentes.</li><li><strong>Temas</strong> (<em>topics</em>): conversaciones guiadas, cuando el orden importa.</li></ul>
+<h2 id="describir-una-herramienta">Describir una herramienta</h2>
+<p>El agente decide qué herramienta usar <strong>leyendo su descripción</strong>:</p>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>Nombre: consultar_estado_servicio
+Descripción: Devuelve el estado actual de un servicio.
+Úsala siempre que pregunten si un servicio está disponible, caído o en mantenimiento.
+No la uses para incidencias de una persona ni para consultar el histórico.
+Parámetro: nombre_servicio. Texto obligatorio, igual que en el catálogo.</code></pre></div>
+<p>Di cuándo usarla, cuándo <strong>no</strong> y qué forma tienen los datos.</p>
+<h2 id="entornos">Entornos</h2>
+<p>Construye en desarrollo, prueba en un entorno de pruebas y publica en producción. Mueve los cambios con soluciones, no a mano. Cada entorno, con sus propias conexiones y credenciales.</p>
+<h2 id="practica-agente-de-soporte">Práctica: agente de soporte</h2>
+<p>En un entorno de <strong>desarrollo</strong>:</p>
+<ol><li>Crea el agente con base Standard y las instrucciones del módulo 19.</li><li>Añade una fuente y repite las seis pruebas.</li><li>Conecta una lista con el estado de cinco servicios, en <strong>solo lectura</strong>, y descríbela.</li><li>Prueba cinco preguntas que deban usar la herramienta y tres que no.</li><li>Provoca un error: pregunta por un servicio que no existe.</li><li>Añade una herramienta de escritura, «crear solicitud», con confirmación obligatoria. Responde que no y comprueba que no ha ocurrido nada.</li></ol>
+<h2 id="verificacion">Verificación</h2>
+<ul><li>Usa la herramienta cuando toca y solo entonces.</li><li>Ante un error, lo dice y ofrece una alternativa.</li><li>Sin confirmación no se escribe nada.</li></ul>
+<div class="aviso-curso warning"><p class="rotulo">Errores habituales</p><ul><li>Elegir la base más capaz para una tarea sencilla.</li><li>Conectar herramientas con tu cuenta personal.</li><li>Construir directamente en el entorno predeterminado.</li></ul></div><nav class="pasar" aria-label="Módulos"><a href="agente-declarativo.html">Anterior: Agente declarativo</a><a href="flujos.html">Siguiente: Flujos</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

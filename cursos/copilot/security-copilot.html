@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Security Copilot · Curso de Copilot</title><meta name="description" content="Investigar separando hechos de hipótesis."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/copilot/security-copilot.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Security Copilot · Curso de Copilot"><meta property="og:description" content="Investigar separando hechos de hipótesis."><meta property="og:url" content="https://marvelwar.com/cursos/copilot/security-copilot.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de Copilot</a> · Módulo 26</p><h1>Security Copilot</h1><p>Investigar separando hechos de hipótesis.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#que-es">Qué es</a><a href="#coste">Coste</a><a href="#usos-con-mas-valor">Usos con más valor</a><a href="#la-peticion">La petición</a><a href="#lo-que-no-debe-hacer">Lo que no debe hacer</a><a href="#practica">Práctica</a><a href="#verificacion">Verificación</a></aside><article class="curso"><div class="aviso-curso abstract"><p class="rotulo">Objetivo</p><p>Acelerar una investigación de seguridad sin confundir hechos con hipótesis.</p></div>
+<h2 id="que-es">Qué es</h2>
+<p><strong>Microsoft Security Copilot</strong> ayuda a los equipos de seguridad y sistemas. Se usa desde su propio portal o integrado en Defender, Entra, Intune y Purview, y respeta los permisos de quien pregunta.</p>
+<p>Incluye <strong>agentes</strong> para trabajo repetitivo, como clasificar alertas o revisar el acceso condicional. Se obtienen en los propios productos o en el Security Store, y cada uno necesita una identidad, unos permisos y un desencadenante que debes revisar.</p>
+<h2 id="coste">Coste</h2>
+<p>Se mide en <strong>SCU</strong> (<em>Security Compute Units</em>).</p>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Modelo</th><th>Cómo funciona</th></tr></thead><tbody><tr><td>Incluido en Microsoft 365 E5 y E7</td><td>400 SCU al mes por cada 1.000 licencias, con un máximo de 10.000. No se acumulan</td></tr><tr><td>Aprovisionado</td><td>Contratas SCU por hora y se facturan aunque no las uses</td></tr></tbody></table></div>
+<p>La inclusión se activa por fases. Si tienes E5 o E7, comprueba si ya la tienes antes de contratar capacidad. Los agentes consumen de la misma bolsa.</p>
+<h2 id="usos-con-mas-valor">Usos con más valor</h2>
+<ul><li>Resumir un incidente que cruza varios productos.</li><li>Pasar una pregunta a KQL, o explicar una consulta ajena.</li><li>Analizar un script sospechoso.</li><li>Encontrar huecos en las políticas de acceso condicional.</li><li>Convertir un informe técnico en uno para dirección.</li></ul>
+<h2 id="la-peticion">La petición</h2>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>CONTEXTO  Incidente &lt;identificador&gt;. El servidor afectado es crítico.
+TAREA     Resume cronología, activos, cuentas y técnicas de MITRE ATT&amp;CK.
+LÍMITES   Separa lo OBSERVADO en los registros de lo INFERIDO.
+          Si un dato no consta, dilo.
+SIGUIENTE Propón tres medidas de contención e indica cuáles son reversibles.</code></pre></div>
+<div class="aviso-curso danger"><p class="rotulo">Observado o inferido</p><p>Es la línea que no puede faltar. Confundir una hipótesis con un hecho puede llevar a aislar el equipo equivocado o a cerrar un incidente que sigue activo.</p></div>
+<h2 id="lo-que-no-debe-hacer">Lo que no debe hacer</h2>
+<ul><li><strong>Decidir la contención.</strong> Propone; decide el analista.</li><li><strong>Ser la única fuente.</strong> Se contrasta con los registros originales.</li><li><strong>Servir como prueba forense.</strong> Un resumen generado no lo es.</li><li><strong>Conocer tu entorno.</strong> No sabe que ese servidor siempre se comporta así.</li></ul>
+<h2 id="practica">Práctica</h2>
+<p>Los pasos 1 y 4 se pueden hacer sin acceso al producto.</p>
+<ol><li>Escribe cinco peticiones completas: incidente, script, acceso condicional, dirección y búsqueda de amenazas.</li><li>Pide el resumen de un incidente <strong>ya cerrado</strong> y compáralo con la investigación real: aciertos, omisiones e inferencias de más.</li><li>Pide una consulta KQL, léela y ejecútala con un intervalo corto. Este es un buen punto de partida:</li></ol>
+<div class="codigo"><span>kql</span><button type="button">Copiar</button><pre tabindex="0"><code>SigninLogs
+| where TimeGenerated &gt; ago(1d)
+| where ResultType != &quot;0&quot;
+| summarize Fallos = count() by UserPrincipalName, IPAddress
+| where Fallos &gt; 20
+| order by Fallos desc</code></pre></div>
+<ol start="4"><li>Convierte un incidente en una página para dirección: qué pasó, impacto, qué se hizo y qué cambia.</li><li>Anota las SCU consumidas en una semana y compáralas con tu capacidad.</li></ol>
+<h2 id="verificacion">Verificación</h2>
+<ul><li>Cada afirmación del resumen lleva a un registro.</li><li>Sabes qué modelo de capacidad tienes.</li><li>Ninguna acción de contención se ejecuta sin una persona.</li></ul>
+<div class="aviso-curso warning"><p class="rotulo">Errores habituales</p><ul><li>Aceptar una narración convincente sin contrastarla.</li><li>Activar todos los complementos: más consumo y más ruido.</li><li>Pegar muestras o datos de un incidente en un chat que no es el corporativo.</li></ul></div><nav class="pasar" aria-label="Módulos"><a href="gobierno-de-agentes.html">Anterior: Gobierno de agentes</a><a href="coste-y-adopcion.html">Siguiente: Coste y adopción</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

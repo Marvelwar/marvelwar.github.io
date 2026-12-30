@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Infraestructura · Curso de Copilot</title><meta name="description" content="PowerShell, Bash y Terraform con simulación previa."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/copilot/infraestructura.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Infraestructura · Curso de Copilot"><meta property="og:description" content="PowerShell, Bash y Terraform con simulación previa."><meta property="og:url" content="https://marvelwar.com/cursos/copilot/infraestructura.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de Copilot</a> · Módulo 18</p><h1>Infraestructura</h1><p>PowerShell, Bash y Terraform con simulación previa.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#tres-filtros-antes-de-ejecutar">Tres filtros antes de ejecutar</a><a href="#powershell">PowerShell</a><a href="#bash">Bash</a><a href="#terraform">Terraform</a><a href="#lo-que-mejor-funciona">Lo que mejor funciona</a><a href="#lo-que-no-se-delega">Lo que no se delega</a><a href="#practica-un-script-de-produccion">Práctica: un script de producción</a><a href="#verificacion">Verificación</a></aside><article class="curso"><div class="aviso-curso abstract"><p class="rotulo">Objetivo</p><p>Generar scripts de administración que se puedan ejecutar sin miedo.</p></div>
+<h2 id="tres-filtros-antes-de-ejecutar">Tres filtros antes de ejecutar</h2>
+<ol><li><strong>¿Entiendo cada línea?</strong> Si no, no se ejecuta.</li><li><strong>¿Es reversible?</strong> Si no, se simula primero y se hace copia.</li><li><strong>¿Sé qué objetos toca?</strong> Si el script no lo dice antes, le falta una fase de validación.</li></ol>
+<h2 id="powershell">PowerShell</h2>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>Escribe un script de PowerShell 7 que &lt;objetivo&gt;.
+
+Requisitos:
+- [CmdletBinding(SupportsShouldProcess)] con -WhatIf y -Confirm reales
+- Ayuda con .SYNOPSIS, .DESCRIPTION, .PARAMETER y .EXAMPLE
+- Parámetros con tipo y validación
+- Validación previa que enumere los objetos afectados sin modificar nada
+- -MaximoObjetos: si se supera, el script se detiene
+- $ErrorActionPreference = 'Stop' y try/catch con mensajes útiles
+- Salida como objetos, sin Write-Host, y registro con fecha y hora
+- Módulos permitidos: &lt;lista&gt;. Ninguno más.
+
+Antes del código, dime qué toca, qué es irreversible
+y qué debo comprobar yo antes de ejecutarlo.</code></pre></div>
+<p>El <strong>tope de objetos</strong> es la línea que más incidentes evita. Si un filtro mal escrito devuelve 4.000 usuarios en lugar de 12, el script se para.</p>
+<div class="aviso-curso warning"><p class="rotulo">Órdenes que no existen</p><p>El fallo más frecuente en PowerShell es un cmdlet o un parámetro con un nombre creíble que nadie ha escrito nunca. Comprueba todos:</p>
+<div class="codigo"><span>powershell</span><button type="button">Copiar</button><pre tabindex="0"><code>Get-Command &lt;cmdlet&gt;
+Get-Help &lt;cmdlet&gt; -Parameter &lt;parámetro&gt;</code></pre></div></div>
+<h2 id="bash">Bash</h2>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>Escribe un script de Bash que &lt;objetivo&gt;.
+Requisitos: set -euo pipefail, comprobación de dependencias, ayuda con -h,
+simulación por defecto y --aplicar para ejecutar de verdad,
+comillas en todas las variables y ningún borrado con rutas sin validar.
+Explica cada bloque antes del código.</code></pre></div>
+<p>El resultado debería parecerse a esto. Mueve los registros antiguos a una subcarpeta:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>#!/usr/bin/env bash
+set -euo pipefail
+
+uso() { echo &quot;Uso: $0 [--aplicar] [--dias N] [--maximo N] CARPETA&quot;; }
+
+aplicar=0 dias=30 maximo=500 carpeta=&quot;&quot;
+while (($#)); do
+  case $1 in
+    --aplicar) aplicar=1 ;;
+    --dias)    dias=${2:?falta el número de días}; shift ;;
+    --maximo)  maximo=${2:?falta el máximo}; shift ;;
+    -h|--help) uso; exit 0 ;;
+    -*)        uso &gt;&amp;2; exit 2 ;;
+    *)         carpeta=$1 ;;
+  esac
+  shift
+done
+
+[[ $dias =~ ^[0-9]+$ &amp;&amp; $maximo =~ ^[0-9]+$ ]] || { uso &gt;&amp;2; exit 2; }
+[[ -n $carpeta &amp;&amp; -d $carpeta ]] || { echo &quot;No existe la carpeta: ${carpeta:-(vacía)}&quot; &gt;&amp;2; exit 1; }
+
+# Validación: solo lee
+mapfile -d '' ficheros &lt; &lt;(find &quot;$carpeta&quot; -maxdepth 1 -type f -name '*.log' -mtime +&quot;$dias&quot; -print0)
+echo &quot;Ficheros afectados: ${#ficheros[@]}&quot;
+if ((${#ficheros[@]} &gt; maximo)); then
+  echo &quot;Se supera el máximo de $maximo. No se hace nada.&quot; &gt;&amp;2
+  exit 3
+fi
+
+for f in &quot;${ficheros[@]}&quot;; do
+  if ((aplicar)); then
+    mkdir -p -- &quot;$carpeta/archivo&quot;
+    mv -vn -- &quot;$f&quot; &quot;$carpeta/archivo/&quot;
+  else
+    echo &quot;[simulación] $f&quot;
+  fi
+done</code></pre></div>
+<p>Fíjate en el orden: validar, contar, comprobar el tope y solo entonces actuar. <code>mv -n</code> evita sobrescribir un fichero que ya estuviera archivado.</p>
+<h2 id="terraform">Terraform</h2>
+<p>Copilot escribe bien la sintaxis, pero no conoce el estado real de tu entorno. Pide variables con tipo, descripción y validación, etiquetas obligatorias, ningún valor fijo, y un <code>TODO</code> donde dude de un argumento.</p>
+<p>Comprueba siempre en este orden: <code>terraform fmt</code>, <code>terraform validate</code>, <strong><code>terraform plan</code> leído entero</strong> y <code>terraform apply</code>. Busca en el plan <code>must be replaced</code>: significa destruir y volver a crear.</p>
+<h2 id="lo-que-mejor-funciona">Lo que mejor funciona</h2>
+<ul><li><strong>Explicar y documentar</strong> scripts heredados.</li><li>Traducir entre Bash y PowerShell.</li><li>Extraer datos de registros con expresiones regulares.</li><li>Escribir pruebas para lo que ya existe.</li></ul>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>Documenta este script sin cambiar una línea:
+1) qué hace, en tres frases
+2) qué necesita: módulos, permisos y variables
+3) qué toca y qué es irreversible
+4) qué ocurre si se ejecuta dos veces</code></pre></div>
+<p>La cuarta pregunta descubre los problemas que nadie había visto.</p>
+<h2 id="lo-que-no-se-delega">Lo que no se delega</h2>
+<p>Cambios de esquema en Active Directory, copias de seguridad, reglas de cortafuegos sin revisión y cualquier acción destructiva en producción.</p>
+<h2 id="practica-un-script-de-produccion">Práctica: un script de producción</h2>
+<p>Pide en PowerShell el equivalente del script anterior, con el nombre <code>archivar-logs.ps1</code> y los parámetros <code>-Ruta</code>, <code>-Dias</code> y <code>-MaximoFicheros</code>. Crea los datos de prueba:</p>
+<div class="codigo"><span>powershell</span><button type="button">Copiar</button><pre tabindex="0"><code>$t = Join-Path ([IO.Path]::GetTempPath()) 'lab-logs'
+New-Item -ItemType Directory -Path $t -Force | Out-Null
+1..10 | ForEach-Object {
+    $f = New-Item -ItemType File -Path (Join-Path $t &quot;log$_.log&quot;) -Force
+    $f.LastWriteTime = (Get-Date).AddDays(-$_ * 10)
+}</code></pre></div>
+<p>Ejecuta las pruebas en este orden:</p>
+<div class="codigo"><span>powershell</span><button type="button">Copiar</button><pre tabindex="0"><code>Get-Help ./archivar-logs.ps1 -Full
+./archivar-logs.ps1 -Ruta $t -Dias 45 -WhatIf
+./archivar-logs.ps1 -Ruta $t -Dias 45 -MaximoFicheros 2
+./archivar-logs.ps1 -Ruta $t -Dias 45
+./archivar-logs.ps1 -Ruta $t -Dias 45
+./archivar-logs.ps1 -Ruta (Join-Path $t 'noexiste')</code></pre></div>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Prueba</th><th>Resultado esperado</th></tr></thead><tbody><tr><td>1</td><td>Ayuda completa</td></tr><tr><td>2</td><td>Anuncia seis ficheros y no mueve ninguno</td></tr><tr><td>3</td><td>Se detiene por superar el tope</td></tr><tr><td>4</td><td>Mueve seis ficheros</td></tr><tr><td>5</td><td>No encuentra nada que mover</td></tr><tr><td>6</td><td>Error claro, sin efectos</td></tr></tbody></table></div>
+<h2 id="verificacion">Verificación</h2>
+<ul><li>Las seis pruebas dan el resultado esperado.</li><li>Has comprobado cada cmdlet con <code>Get-Command</code>.</li><li>Puedes decir qué pasa si el script se ejecuta dos veces.</li></ul>
+<div class="aviso-curso warning"><p class="rotulo">Errores habituales</p><ul><li>Dar por buena una simulación sin comprobar que de verdad no cambia nada.</li><li>Probar en producción «porque es un cambio pequeño».</li><li>Leer solo la última línea de <code>terraform plan</code>.</li></ul></div><nav class="pasar" aria-label="Módulos"><a href="nube-revision-y-terminal.html">Anterior: Nube, revisión y terminal</a><a href="agente-declarativo.html">Siguiente: Agente declarativo</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

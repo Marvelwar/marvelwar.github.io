@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Instalación y completado · Curso de Copilot</title><meta name="description" content="Sugerencias útiles mientras escribes."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/copilot/instalacion-y-completado.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Instalación y completado · Curso de Copilot"><meta property="og:description" content="Sugerencias útiles mientras escribes."><meta property="og:url" content="https://marvelwar.com/cursos/copilot/instalacion-y-completado.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de Copilot</a> · Módulo 13</p><h1>Instalación y completado</h1><p>Sugerencias útiles mientras escribes.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#instalacion">Instalación</a><a href="#dos-clases-de-sugerencia">Dos clases de sugerencia</a><a href="#el-contexto-decide-la-calidad">El contexto decide la calidad</a><a href="#antes-de-aceptar">Antes de aceptar</a><a href="#practica">Práctica</a><a href="#verificacion">Verificación</a></aside><article class="curso"><div class="aviso-curso abstract"><p class="rotulo">Objetivo</p><p>Tener GitHub Copilot en el editor y conseguir sugerencias útiles mientras escribes.</p></div>
+<h2 id="instalacion">Instalación</h2>
+<ol><li>Instala Visual Studio Code e inicia sesión con tu cuenta de GitHub desde el icono de Copilot.</li><li>Sin plan de pago se activa el gratuito, suficiente para este nivel.</li><li>Abre un fichero de código y empieza a escribir.</li></ol>
+<p>Copilot también funciona en Visual Studio, JetBrains, Eclipse, Xcode y la terminal. Las funciones varían; este curso usa Visual Studio Code.</p>
+<h2 id="dos-clases-de-sugerencia">Dos clases de sugerencia</h2>
+<ul><li><strong>Texto atenuado</strong>: completa lo que estás escribiendo, desde el final de una línea hasta un bloque entero.</li><li><strong>Siguiente edición</strong>: tras un cambio, propone el que se deduce de él. Si añades un parámetro, sugiere corregir las llamadas.</li></ul>
+<p>Ninguna de las dos consume créditos.</p>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Acción</th><th>Tecla en Linux y Windows</th></tr></thead><tbody><tr><td>Aceptar, o saltar a la siguiente edición</td><td><code>Tab</code></td></tr><tr><td>Descartar</td><td><code>Esc</code></td></tr><tr><td>Aceptar solo la palabra siguiente</td><td><code>Ctrl+→</code></td></tr><tr><td>Chat en línea sobre el código</td><td><code>Ctrl+I</code></td></tr><tr><td>Abrir el chat</td><td><code>Ctrl+Alt+I</code></td></tr></tbody></table></div>
+<p>Si una sugerencia no aparece, ejecuta <strong>Trigger Inline Suggestion</strong> en la paleta de comandos.</p>
+<h2 id="el-contexto-decide-la-calidad">El contexto decide la calidad</h2>
+<p>La sugerencia se basa en lo que hay cerca del cursor. Dale algo a lo que agarrarse:</p>
+<p><strong>Un comentario que especifica</strong></p>
+<div class="codigo"><span>python</span><button type="button">Copiar</button><pre tabindex="0"><code># Devuelve las líneas de un registro cuyo nivel sea ERROR o CRITICAL.
+# Ignora las líneas vacías. Si el fichero no existe, lanza FileNotFoundError.</code></pre></div>
+<p><strong>Una firma con tipos</strong></p>
+<div class="codigo"><span>python</span><button type="button">Copiar</button><pre tabindex="0"><code>def lineas_con_error(ruta: Path, niveles: set[str]) -&gt; list[str]:</code></pre></div>
+<p><strong>Un ejemplo previo.</strong> Escribe a mano el primer caso y deja que complete los siguientes. Es la mejor técnica para datos de prueba y configuraciones repetitivas.</p>
+<h2 id="antes-de-aceptar">Antes de aceptar</h2>
+<p>Tres comprobaciones rápidas:</p>
+<ol><li>¿Lo entiendo?</li><li>¿Existe esa función en mi versión?</li><li>¿Hace justo lo que pedí, ni más ni menos?</li></ol>
+<div class="aviso-curso danger"><p class="rotulo">Credenciales</p><p>No escribas claves en el código ni las tengas en un fichero abierto. En Business y Enterprise, un administrador puede <strong>excluir contenido</strong> para que Copilot no lo use. Es un ajuste del repositorio o de la organización, no un fichero como <code>.gitignore</code>. En los planes personales no existe: saca los secretos del proyecto.</p></div>
+<h2 id="practica">Práctica</h2>
+<ol><li>Escribe <code># función para procesar ficheros</code> y acepta lo que salga.</li><li>En otro fichero, escribe un comentario con objetivo, entradas, salida, errores y casos límite. Acepta y compara.</li><li>Cambia el nombre de un parámetro y sigue las sugerencias de siguiente edición.</li></ol>
+<h2 id="verificacion">Verificación</h2>
+<ul><li>La segunda versión es claramente mejor que la primera.</li><li>Has rechazado al menos una sugerencia y sabes por qué.</li></ul>
+<div class="aviso-curso warning"><p class="rotulo">Errores habituales</p><ul><li>Aceptar bloques largos sin leerlos.</li><li>Creer que el código es correcto porque no da error de sintaxis.</li><li>Escribir comentarios vagos y culpar a la herramienta.</li></ul></div><nav class="pasar" aria-label="Módulos"><a href="administracion.html">Anterior: Administración</a><a href="chat-y-agentes.html">Siguiente: Chat y agentes</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

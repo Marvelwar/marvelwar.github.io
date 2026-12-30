@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Copilot en Excel · Curso de Copilot</title><meta name="description" content="Fórmulas comprobables en lugar de cifras generadas."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/copilot/excel.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Copilot en Excel · Curso de Copilot"><meta property="og:description" content="Fórmulas comprobables en lugar de cifras generadas."><meta property="og:url" content="https://marvelwar.com/cursos/copilot/excel.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de Copilot</a> · Módulo 07</p><h1>Copilot en Excel</h1><p>Fórmulas comprobables en lugar de cifras generadas.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#la-regla">La regla</a><a href="#antes-de-empezar">Antes de empezar</a><a href="#cinco-pasos">Cinco pasos</a><a href="#comprobar-una-formula">Comprobar una fórmula</a><a href="#practica-datos-sucios">Práctica: datos sucios</a><a href="#verificacion">Verificación</a></aside><article class="curso"><div class="aviso-curso abstract"><p class="rotulo">Objetivo</p><p>Analizar datos sin fiarte de una cifra que no puedas rehacer.</p></div>
+<h2 id="la-regla">La regla</h2>
+<div class="aviso-curso important"><p class="rotulo">Pide fórmulas, no números</p><p>Un número escrito por el modelo puede ser inventado. Una fórmula la calcula Excel, se puede revisar y se actualiza con los datos.</p></div>
+<h2 id="antes-de-empezar">Antes de empezar</h2>
+<p>Copilot trabaja mejor con una tabla de verdad:</p>
+<ul><li>Conviértela desde <strong>Insertar &gt; Tabla</strong>.</li><li>Una fila de encabezados, con nombres claros.</li><li>Una columna, un tipo de dato. Sin celdas combinadas ni subtotales intercalados.</li><li>Guarda una copia del original.</li></ul>
+<h2 id="cinco-pasos">Cinco pasos</h2>
+<p><strong>1. Perfilar</strong></p>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>Describe esta tabla: filas, tipo de cada columna, vacíos, duplicados y valores atípicos.
+Indica las celdas concretas. No modifiques nada.</code></pre></div>
+<p><strong>2. Limpiar</strong></p>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>Propón un plan de limpieza en pasos numerados: qué columna toca cada uno y qué riesgo tiene.
+Espera mi confirmación antes de aplicarlo.</code></pre></div>
+<p><strong>3. Preguntar</strong></p>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>Necesito el coste medio por centro, sin contar los registros anulados.
+Dame la fórmula, qué hace cada parte y qué ocurre con las celdas vacías o con texto.</code></pre></div>
+<p><strong>4. Visualizar</strong></p>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>Propón el gráfico que mejor muestra la evolución mensual por centro y explica por qué ese.</code></pre></div>
+<p><strong>5. Cuestionar</strong></p>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>¿Qué conclusión podría ser falsa con estos datos? ¿Qué falta para confirmarla?</code></pre></div>
+<h2 id="comprobar-una-formula">Comprobar una fórmula</h2>
+<ol><li>Calcula a mano tres filas.</li><li>Prueba con un vacío, un cero y un texto.</li><li>Filtra la tabla y contrasta el total con otra vía, como una tabla dinámica.</li></ol>
+<h2 id="practica-datos-sucios">Práctica: datos sucios</h2>
+<p>Copia esta tabla en Excel. Tiene errores a propósito:</p>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Fecha</th><th>Centro</th><th>Concepto</th><th>Importe</th></tr></thead><tbody><tr><td>03/02/2026</td><td>Norte</td><td>Licencias</td><td>1200</td></tr><tr><td>03/02/2026</td><td>norte</td><td>Licencias</td><td>1200</td></tr><tr><td>15/02/2026</td><td>Sur</td><td>Soporte</td><td>850,5</td></tr><tr><td>30/02/2026</td><td>Sur</td><td>Soporte</td><td>400</td></tr><tr><td>01/03/2026</td><td>Norte</td><td>Hardware</td><td>-3200</td></tr><tr><td>08/03/2026</td><td></td><td>Hardware</td><td>990</td></tr><tr><td>12/03/2026</td><td>Sur</td><td>Licencias</td><td>mil</td></tr></tbody></table></div>
+<p>Aplica los cinco pasos y comprueba si Copilot encuentra los problemas.</p>
+<details class="plegable"><summary>Lo que hay que encontrar</summary><div><ul><li>Las dos primeras filas son un posible duplicado: solo cambia la mayúscula.</li><li>El 30 de febrero no existe.</li><li>El importe negativo puede ser un abono o un error. <strong>Hay que preguntarlo</strong>, no corregirlo.</li><li>Falta un centro.</li><li>«mil» es texto, y una suma lo ignora sin avisar.</li></ul></div></details>
+<h2 id="verificacion">Verificación</h2>
+<ul><li>Todos los resultados proceden de una fórmula visible.</li><li>Has contrastado al menos un total por otra vía.</li><li>El original sigue intacto.</li></ul>
+<div class="aviso-curso warning"><p class="rotulo">Errores habituales</p><ul><li>Copiar al informe una cifra que solo aparece en el chat.</li><li>Limpiar sin anotar qué se ha cambiado.</li><li>Aceptar un gráfico que no responde a ninguna pregunta.</li></ul></div><nav class="pasar" aria-label="Módulos"><a href="word.html">Anterior: Copilot en Word</a><a href="outlook.html">Siguiente: Copilot en Outlook</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

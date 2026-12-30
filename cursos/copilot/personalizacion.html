@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Personalización · Curso de Copilot</title><meta name="description" content="Instrucciones, skills y agentes propios."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/copilot/personalizacion.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Personalización · Curso de Copilot"><meta property="og:description" content="Instrucciones, skills y agentes propios."><meta property="og:url" content="https://marvelwar.com/cursos/copilot/personalizacion.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de Copilot</a> · Módulo 15</p><h1>Personalización</h1><p>Instrucciones, skills y agentes propios.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#que-usar-para-cada-cosa">Qué usar para cada cosa</a><a href="#instrucciones-del-repositorio">Instrucciones del repositorio</a><a href="#instrucciones-por-patron">Instrucciones por patrón</a><a href="#una-skill">Una skill</a><a href="#un-agente-propio">Un agente propio</a><a href="#practica">Práctica</a><a href="#verificacion">Verificación</a></aside><article class="curso"><div class="aviso-curso abstract"><p class="rotulo">Objetivo</p><p>Que Copilot siga las normas de tu equipo sin repetírselas cada vez.</p></div>
+<h2 id="que-usar-para-cada-cosa">Qué usar para cada cosa</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Necesidad</th><th>Pieza</th><th>Dónde</th></tr></thead><tbody><tr><td>Normas de todo el repositorio</td><td>Instrucciones</td><td><code>.github/copilot-instructions.md</code> o <code>AGENTS.md</code></td></tr><tr><td>Normas para algunos ficheros</td><td>Instrucciones por patrón</td><td><code>.github/instructions/NOMBRE.instructions.md</code></td></tr><tr><td>Un procedimiento repetido</td><td>Skill</td><td><code>.github/skills/NOMBRE/SKILL.md</code></td></tr><tr><td>Un especialista con herramientas limitadas</td><td>Agente propio</td><td><code>.github/agents/NOMBRE.md</code></td></tr><tr><td>Una acción que debe ocurrir siempre</td><td>Hook</td><td><code>.github/hooks/NOMBRE.json</code></td></tr></tbody></table></div>
+<p>En Visual Studio Code, <strong>Chat: Open Customizations</strong> las reúne en un editor.</p>
+<div class="aviso-curso note"><p class="rotulo">Los ficheros de prompt quedan atrás</p><p>Los <code>.prompt.md</code> solo funcionan en el entorno Local, que está en retirada. Convierte los que tengas en skills.</p></div>
+<h2 id="instrucciones-del-repositorio">Instrucciones del repositorio</h2>
+<p>Se envían con las peticiones, así que cada línea ocupa contexto. Que quepan en una pantalla:</p>
+<div class="codigo"><span>markdown</span><button type="button">Copiar</button><pre tabindex="0"><code># Instrucciones del proyecto
+
+## Contexto
+API interna de inventario. La consumen tres aplicaciones.
+La estabilidad importa más que la velocidad de desarrollo.
+
+## Entorno
+- Python 3.12, FastAPI y PostgreSQL.
+- Pruebas: `python -m pytest`
+
+## Convenciones
+- Registro con `logging`. No uses `print`.
+- Todo cambio incluye la prueba del caso de error.
+- Los importes se guardan como `Decimal`.
+
+## Prohibido
+- Añadir dependencias sin preguntar.
+- Modificar migraciones ya aplicadas.
+
+## Al proponer cambios
+Si estas normas te impiden resolver la tarea, dilo en lugar de saltártelas.</code></pre></div>
+<div class="aviso-curso tip"><p class="rotulo">De dónde salen las buenas normas</p><p>De los comentarios que se repiten en vuestras revisiones de código. Si alguien ha escrito cuatro veces «usa el registro, no <code>print</code>», ya tienes la primera.</p></div>
+<p>Describe lo que hacéis de verdad, no lo que os gustaría hacer.</p>
+<h2 id="instrucciones-por-patron">Instrucciones por patrón</h2>
+<p><code>.github/instructions/pruebas.instructions.md</code>:</p>
+<div class="codigo"><span>markdown</span><button type="button">Copiar</button><pre tabindex="0"><code>---
+applyTo: &quot;tests/**&quot;
+---
+- Cada prueba comprueba una sola cosa.
+- Nombres: `test_&lt;sujeto&gt;_&lt;condición&gt;_&lt;resultado&gt;`.
+- Usa las fixtures de `conftest.py`. No crees clientes nuevos.
+- No uses `sleep`: espera a una condición.</code></pre></div>
+<h2 id="una-skill">Una skill</h2>
+<p>A diferencia de las instrucciones, se carga solo cuando hace falta. <code>.github/skills/revision-seguridad/SKILL.md</code>:</p>
+<div class="codigo"><span>markdown</span><button type="button">Copiar</button><pre tabindex="0"><code>---
+name: revision-seguridad
+description: Revisa la seguridad de un cambio. Úsala antes de abrir un pull request o cuando se pida una revisión de seguridad.
+---
+
+Revisa el cambio y busca solo esto:
+
+1. Inyección: SQL, órdenes de sistema y plantillas.
+2. Credenciales escritas en el código.
+3. Entradas sin validar.
+4. Control de acceso en las rutas modificadas.
+5. Mensajes de error que revelan información interna.
+
+Para cada hallazgo indica gravedad, fichero y línea, por qué se puede explotar
+y la corrección mínima. Si no encuentras nada, dilo. No inventes hallazgos.</code></pre></div>
+<p>El nombre de la carpeta coincide con <code>name</code>. La <strong>descripción</strong> decide si Copilot la usa: di qué hace y cuándo. También se invoca con <code>/revision-seguridad</code>.</p>
+<h2 id="un-agente-propio">Un agente propio</h2>
+<p><code>.github/agents/documentador.md</code>:</p>
+<div class="codigo"><span>markdown</span><button type="button">Copiar</button><pre tabindex="0"><code>---
+name: documentador
+description: Escribe y corrige la documentación del repositorio.
+tools: [&quot;read&quot;, &quot;search&quot;, &quot;edit&quot;]
+---
+
+Mantienes la documentación de `docs/`. No modificas código.
+Comprueba en el código cada afirmación antes de escribirla.
+Si algo no está claro, pregunta en lugar de suponerlo.</code></pre></div>
+<p>La lista de herramientas limita lo que puede hacer: este no ejecuta órdenes. Que solo edite <code>docs/</code>, en cambio, es una instrucción y no una barrera; se comprueba en la revisión.</p>
+<h2 id="practica">Práctica</h2>
+<ol><li>Sin personalizar nada, pide una función nueva en un repositorio tuyo y guarda el resultado.</li><li>Revisa tus diez últimos pull requests y anota los comentarios repetidos.</li><li>Convierte los cinco más frecuentes en instrucciones.</li><li>Pide <strong>la misma</strong> función en una conversación nueva y compara: registro, errores, nombres y pruebas.</li><li>Crea la skill de seguridad y pásala por un cambio real. Cuenta los hallazgos útiles y el ruido.</li></ol>
+<h2 id="verificacion">Verificación</h2>
+<ul><li>La segunda versión respeta normas que la primera no cumplía.</li><li>El fichero de instrucciones cabe en una pantalla.</li><li>La skill da más señal que ruido.</li></ul>
+<div class="aviso-curso warning"><p class="rotulo">Errores habituales</p><ul><li>Instrucciones genéricas: «escribe código limpio».</li><li>Duplicar normas en varios ficheros hasta que se contradicen.</li><li>Confiar un control de seguridad a una instrucción. Para lo que no puede fallar, usa permisos, hooks o integración continua.</li></ul></div><nav class="pasar" aria-label="Módulos"><a href="chat-y-agentes.html">Anterior: Chat y agentes</a><a href="servidores-mcp.html">Siguiente: Servidores MCP</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

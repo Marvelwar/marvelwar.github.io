@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nube, revisión y terminal · Curso de Copilot</title><meta name="description" content="Delegar incidencias y filtrar cambios."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/copilot/nube-revision-y-terminal.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Nube, revisión y terminal · Curso de Copilot"><meta property="og:description" content="Delegar incidencias y filtrar cambios."><meta property="og:url" content="https://marvelwar.com/cursos/copilot/nube-revision-y-terminal.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de Copilot</a> · Módulo 17</p><h1>Nube, revisión y terminal</h1><p>Delegar incidencias y filtrar cambios.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#copilot-en-la-nube">Copilot en la nube</a><a href="#revision-de-codigo">Revisión de código</a><a href="#la-terminal">La terminal</a><a href="#que-usar-y-que-cuesta">Qué usar y qué cuesta</a><a href="#practica">Práctica</a><a href="#verificacion">Verificación</a></aside><article class="curso"><div class="aviso-curso abstract"><p class="rotulo">Objetivo</p><p>Delegar tareas completas en GitHub, filtrar cambios y trabajar desde la terminal.</p></div>
+<h2 id="copilot-en-la-nube">Copilot en la nube</h2>
+<p>Le asignas una incidencia de GitHub y trabaja en un entorno propio: analiza, escribe, prueba y abre un pull request. Tú revisas y decides si se integra.</p>
+<div class="aviso-curso note"><p class="rotulo">Otro nombre</p><p>Muchos artículos lo llaman <em>coding agent</em>. Es el mismo servicio.</p></div>
+<p>La sesión se puede seguir y continuar desde la web, el editor, el móvil o la terminal.</p>
+<h3 id="la-incidencia-es-la-especificacion">La incidencia es la especificación</h3>
+<div class="codigo"><span>markdown</span><button type="button">Copiar</button><pre tabindex="0"><code>## Objetivo
+Añadir paginación a `GET /api/activos`.
+
+## Contexto
+Devuelve 12.000 filas y bloquea el panel. `GET /api/clientes` ya la tiene
+(`src/api/clientes.py`): sigue ese mismo patrón.
+
+## Criterios de aceptación
+- [ ] Parámetros `page` (1 por defecto) y `page_size` (50 por defecto, 200 como máximo)
+- [ ] La respuesta incluye `items`, `total`, `page` y `page_size`
+- [ ] `page_size` mayor que 200 devuelve 422 con un mensaje claro
+- [ ] Pruebas: valores por defecto, segunda página, límite superado y página vacía
+
+## Fuera de alcance
+El modelo de datos y los demás puntos de acceso.
+
+## Cómo verificar
+`python -m pytest tests/test_activos.py`</code></pre></div>
+<p>Pásasela antes a un compañero. Si tiene dudas, el agente también las tendrá, y no siempre las preguntará.</p>
+<p><strong>Sirve</strong> para trabajo bien definido: pruebas que faltan, actualizaciones, errores reproducibles. <strong>No sirve</strong> para explorar («mejora el rendimiento») ni para decisiones de diseño.</p>
+<h2 id="revision-de-codigo">Revisión de código</h2>
+<p>Se pide en un pull request, se puede automatizar en cada uno o se lanza antes de subir nada con <code>/review</code>. Hay tres niveles de profundidad.</p>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Detecta bien</th><th>No puede valorar</th></tr></thead><tbody><tr><td>Errores evidentes y nulos sin controlar</td><td>Si el diseño es el adecuado</td></tr><tr><td>Casos límite sin prueba</td><td>El impacto en el negocio</td></tr><tr><td>Problemas de seguridad frecuentes</td><td>Que ese módulo se va a retirar</td></tr></tbody></table></div>
+<p>Es un primer filtro: quita trabajo mecánico a quien revisa, pero no lo sustituye.</p>
+<h2 id="la-terminal">La terminal</h2>
+<p>Requiere Node.js 22 o posterior:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>npm install -g @github/copilot</code></pre></div>
+<p>En un proyecto, ejecuta <code>copilot</code> y conversa. Con <code>Shift+Tab</code> cambias de modo, incluido el de planificación. Para una sola petición:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>copilot -p &quot;Resume los commits de esta semana&quot; --allow-tool='shell(git log)'</code></pre></div>
+<p>Los permisos se conceden y se niegan por orden. <strong>La prohibición siempre gana</strong>:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>copilot --allow-tool='write' --deny-tool='shell(git push)' --deny-tool='shell(rm)'</code></pre></div>
+<div class="aviso-curso danger"><p class="rotulo">Permitirlo todo</p><p>Con <code>--allow-all-tools</code>, Copilot puede ejecutar cualquier orden que puedas ejecutar tú, sin preguntar. Resérvalo para un contenedor o una máquina desechable, nunca para un servidor.</p></div>
+<h2 id="que-usar-y-que-cuesta">Qué usar y qué cuesta</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Situación</th><th>Herramienta</th><th>Créditos</th></tr></thead><tbody><tr><td>Escribo yo, con ayuda</td><td>Completado</td><td>No</td></tr><tr><td>Tarea de varios pasos, estoy delante</td><td>Agente en el editor</td><td>Sí</td></tr><tr><td>Tarea bien definida, la reviso después</td><td>Copilot en la nube</td><td>Sí</td></tr><tr><td>Primer filtro de un cambio</td><td>Revisión de código</td><td>Sí</td></tr><tr><td>Trabajo por SSH o encadenado con otras órdenes</td><td>Terminal</td><td>Sí</td></tr></tbody></table></div>
+<p>La nube y la revisión pueden consumir además minutos de GitHub Actions. Antes de activar la revisión automática en todos los repositorios, mide dos semanas en uno.</p>
+<h2 id="practica">Práctica</h2>
+<ol><li>Escribe una incidencia con las cinco secciones para un repositorio de pruebas y asígnasela a Copilot.</li><li>Revisa el pull request entero, comenta dos cosas y deja que lo corrija.</li><li>Asigna otra de una línea: <em>«Mejora el rendimiento»</em>. Compara.</li><li>Pide una revisión de un pull request que ya revisó una persona. Clasifica los comentarios: coincide, nuevo y útil, o ruido.</li></ol>
+<h2 id="verificacion">Verificación</h2>
+<ul><li>Nada se ha integrado sin tu revisión.</li><li>Sabes qué proporción de la revisión automática fue útil.</li><li>Has usado la terminal con al menos una prohibición.</li></ul>
+<div class="aviso-curso warning"><p class="rotulo">Errores habituales</p><ul><li>Aprobar un pull request porque las pruebas pasan, sin leer las diferencias.</li><li>Asignar incidencias de una línea.</li><li>Usar la terminal con permisos totales en un servidor.</li></ul></div><nav class="pasar" aria-label="Módulos"><a href="servidores-mcp.html">Anterior: Servidores MCP</a><a href="infraestructura.html">Siguiente: Infraestructura</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

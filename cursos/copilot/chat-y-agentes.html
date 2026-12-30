@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chat y agentes · Curso de Copilot</title><meta name="description" content="Un agente corrige tres errores sin salirse del alcance."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/copilot/chat-y-agentes.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Chat y agentes · Curso de Copilot"><meta property="og:description" content="Un agente corrige tres errores sin salirse del alcance."><meta property="og:url" content="https://marvelwar.com/cursos/copilot/chat-y-agentes.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de Copilot</a> · Módulo 14</p><h1>Chat y agentes</h1><p>Un agente corrige tres errores sin salirse del alcance.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#tres-formas-de-trabajar">Tres formas de trabajar</a><a href="#aportar-contexto">Aportar contexto</a><a href="#permisos">Permisos</a><a href="#cuatro-reglas">Cuatro reglas</a><a href="#practica-un-agente-corrige-tres-errores">Práctica: un agente corrige tres errores</a><a href="#verificacion">Verificación</a></aside><article class="curso"><div class="aviso-curso abstract"><p class="rotulo">Objetivo</p><p>Dejar que un agente trabaje en tu código sin perder el control del resultado.</p></div>
+<h2 id="tres-formas-de-trabajar">Tres formas de trabajar</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Opción</th><th>Qué hace</th><th>Cuándo</th></tr></thead><tbody><tr><td>Ask</td><td>Responde sin modificar nada</td><td>Entender código, comparar opciones</td></tr><tr><td>Plan</td><td>Investiga y propone los pasos</td><td>Antes de un cambio de cierto tamaño</td></tr><tr><td>Agent</td><td>Edita, ejecuta órdenes y corrige</td><td>Tarea definida, con una comprobación clara</td></tr></tbody></table></div>
+<p>Para un retoque en unas líneas, selecciónalas y usa el chat en línea con <code>Ctrl+I</code>.</p>
+<div class="aviso-curso note"><p class="rotulo">Si vienes de una versión anterior</p><p>El modo <strong>Edit</strong> ya no existe. Y el entorno <strong>Local</strong> está obsoleto: Microsoft prevé retirarlo en febrero de 2027. Trabaja con el entorno <strong>Copilot</strong>.</p></div>
+<h2 id="aportar-contexto">Aportar contexto</h2>
+<p>Escribe <code>#</code> en el chat para adjuntar ficheros, símbolos u otras referencias. El agente también busca por su cuenta en el proyecto, así que adjunta lo que sabes que es importante y deja que encuentre lo demás.</p>
+<p>Órdenes útiles: <code>/plan</code> para planificar, <code>/compact</code> para resumir una conversación larga y <code>/clear</code> para empezar de cero.</p>
+<h2 id="permisos">Permisos</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Nivel</th><th>Comportamiento</th></tr></thead><tbody><tr><td>Manual permissions</td><td>Pregunta por las acciones que no están ya aprobadas</td></tr><tr><td>Assisted permissions</td><td>Un modelo decide qué acciones necesitan tu revisión</td></tr><tr><td>Allow all</td><td>No pregunta, tampoco en acciones destructivas</td></tr></tbody></table></div>
+<p>Empieza y quédate en <strong>Manual</strong>. Ten en cuenta que ni siquiera ese nivel pregunta por cada edición de un fichero: los cambios se guardan directamente en el proyecto. Tu red de seguridad es Git.</p>
+<h2 id="cuatro-reglas">Cuatro reglas</h2>
+<ol><li><strong>Rama propia</strong>, nunca la principal.</li><li><strong>Commit previo</strong>, para poder volver atrás.</li><li><strong>Alcance escrito</strong>: qué carpetas puede tocar.</li><li><strong>Criterio ejecutable</strong>: una orden que diga si ha terminado.</li></ol>
+<div class="aviso-curso important"><p class="rotulo">Los puntos de control no lo deshacen todo</p><p><strong>Restore Checkpoint</strong> recupera los ficheros, pero no revierte lo que hizo una orden de terminal ni un cambio en un sistema externo.</p></div>
+<h2 id="practica-un-agente-corrige-tres-errores">Práctica: un agente corrige tres errores</h2>
+<h3 id="preparar">Preparar</h3>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>mkdir -p lab-agente/src lab-agente/tests
+cd lab-agente
+git init
+python3 -m venv .venv
+source .venv/bin/activate
+pip install pytest
+printf '.venv/\n__pycache__/\n.pytest_cache/\n' &gt; .gitignore</code></pre></div>
+<p><code>src/facturas.py</code>, con tres errores a propósito:</p>
+<div class="codigo"><span>python</span><button type="button">Copiar</button><pre tabindex="0"><code>from datetime import date
+
+IVA = 0.21
+
+
+def calcular_total(lineas):
+    &quot;&quot;&quot;Suma importe por cantidad de cada línea y aplica el IVA.&quot;&quot;&quot;
+    total = 0
+    for linea in lineas:
+        total += linea[&quot;importe&quot;] * linea[&quot;cantidad&quot;]
+    return total * IVA
+
+
+def aplicar_descuento(total, porcentaje):
+    &quot;&quot;&quot;Aplica un descuento de 0 a 100 por ciento.&quot;&quot;&quot;
+    return total - (total * porcentaje)
+
+
+def dias_hasta_vencimiento(fecha_emision, dias_plazo):
+    &quot;&quot;&quot;Días que faltan para el vencimiento.&quot;&quot;&quot;
+    vencimiento = fecha_emision.replace(day=fecha_emision.day + dias_plazo)
+    return (vencimiento - date.today()).days</code></pre></div>
+<p><code>tests/test_facturas.py</code>:</p>
+<div class="codigo"><span>python</span><button type="button">Copiar</button><pre tabindex="0"><code>from datetime import date
+
+import pytest
+
+from src.facturas import aplicar_descuento, calcular_total, dias_hasta_vencimiento
+
+
+def test_total_con_iva():
+    lineas = [{&quot;importe&quot;: 100, &quot;cantidad&quot;: 2}, {&quot;importe&quot;: 50, &quot;cantidad&quot;: 1}]
+    assert calcular_total(lineas) == pytest.approx(302.5)
+
+
+def test_total_lista_vacia():
+    assert calcular_total([]) == 0
+
+
+def test_descuento_normal():
+    assert aplicar_descuento(100, 10) == pytest.approx(90)
+
+
+def test_descuento_invalido():
+    with pytest.raises(ValueError):
+        aplicar_descuento(100, 150)
+
+
+def test_vencimiento_cruza_mes():
+    assert dias_hasta_vencimiento(date.today(), 45) == 45</code></pre></div>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>git add -A
+git commit -m &quot;Estado inicial con errores&quot;
+python -m pytest tests/ -v</code></pre></div>
+<p>Deben fallar cuatro pruebas y pasar una.</p>
+<h3 id="pedirlo-bien">Pedirlo bien</h3>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>git switch -c arreglo-agente</code></pre></div>
+<p>Con <strong>Agent</strong> seleccionado:</p>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>Corrige los errores de #file:src/facturas.py.
+
+Criterio de éxito: `python -m pytest tests/ -v` pasa las cinco pruebas.
+
+Restricciones:
+- No modifiques las pruebas: son la especificación.
+- No toques nada fuera de src/.
+- No añadas dependencias ni cambies las firmas de las funciones.
+
+Antes de editar, dime qué falla en cada función y cómo lo vas a corregir.
+Al terminar, ejecuta las pruebas y muéstrame las diferencias.</code></pre></div>
+<h3 id="revisar">Revisar</h3>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>git diff
+python -m pytest tests/ -v</code></pre></div>
+<ul><li>¿El IVA se suma al total o solo cuadra por casualidad?</li><li>¿El descuento rechaza también los valores negativos? Ninguna prueba lo comprueba.</li><li>¿Ha tocado algo que no debía?</li></ul>
+<details class="plegable"><summary>Solución de referencia</summary><div><div class="codigo"><span>python</span><button type="button">Copiar</button><pre tabindex="0"><code>from datetime import date, timedelta
+
+IVA = 0.21
+
+
+def calcular_total(lineas):
+    &quot;&quot;&quot;Suma importe por cantidad de cada línea y aplica el IVA.&quot;&quot;&quot;
+    total = sum(linea[&quot;importe&quot;] * linea[&quot;cantidad&quot;] for linea in lineas)
+    return total * (1 + IVA)
+
+
+def aplicar_descuento(total, porcentaje):
+    &quot;&quot;&quot;Aplica un descuento de 0 a 100 por ciento.&quot;&quot;&quot;
+    if not 0 &lt;= porcentaje &lt;= 100:
+        raise ValueError(&quot;El porcentaje debe estar entre 0 y 100&quot;)
+    return total * (1 - porcentaje / 100)
+
+
+def dias_hasta_vencimiento(fecha_emision, dias_plazo):
+    &quot;&quot;&quot;Días que faltan para el vencimiento.&quot;&quot;&quot;
+    vencimiento = fecha_emision + timedelta(days=dias_plazo)
+    return (vencimiento - date.today()).days</code></pre></div></div></details>
+<h3 id="pedirlo-mal-a-proposito">Pedirlo mal, a propósito</h3>
+<p>Guarda el trabajo y vuelve a empezar en otra rama:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>git commit -am &quot;Corrige los tres errores&quot;
+git switch -c arreglo-vago HEAD~1</code></pre></div>
+<p>Escribe solo: <em>«Arregla los errores»</em>. Compara: ¿qué ficheros ha tocado?, ¿ha cambiado las pruebas?, ¿ha sabido cuándo parar?</p>
+<h2 id="verificacion">Verificación</h2>
+<ul><li>Las cinco pruebas pasan y <code>git diff</code> no muestra cambios en <code>tests/</code>.</li><li>Has encontrado al menos una mejora que las pruebas no exigían.</li><li>Puedes explicar la diferencia entre las dos peticiones.</li></ul>
+<div class="aviso-curso warning"><p class="rotulo">Errores habituales</p><ul><li>Lanzar el agente en la rama principal con cambios sin guardar.</li><li>No prohibir que modifique las pruebas: es el camino más corto para que pasen.</li><li>Aprobar órdenes de terminal sin leerlas.</li></ul></div><nav class="pasar" aria-label="Módulos"><a href="instalacion-y-completado.html">Anterior: Instalación y completado</a><a href="personalizacion.html">Siguiente: Personalización</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

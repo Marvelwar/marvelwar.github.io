@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agente declarativo · Curso de Copilot</title><meta name="description" content="Un asistente que sabe decir «no lo sé»."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/copilot/agente-declarativo.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Agente declarativo · Curso de Copilot"><meta property="og:description" content="Un asistente que sabe decir «no lo sé»."><meta property="og:url" content="https://marvelwar.com/cursos/copilot/agente-declarativo.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de Copilot</a> · Módulo 19</p><h1>Agente declarativo</h1><p>Un asistente que sabe decir «no lo sé».</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#que-es">Qué es</a><a href="#disena-antes-de-abrir-la-herramienta">Diseña antes de abrir la herramienta</a><a href="#instrucciones">Instrucciones</a><a href="#seis-pruebas">Seis pruebas</a><a href="#practica">Práctica</a><a href="#verificacion">Verificación</a></aside><article class="curso"><div class="aviso-curso abstract"><p class="rotulo">Objetivo</p><p>Crear un agente que responda dudas con tus documentos y sepa decir «no lo sé».</p></div>
+<h2 id="que-es">Qué es</h2>
+<p>Un agente declarativo es Copilot con un encargo fijo: instrucciones, fuentes de conocimiento y, si hace falta, algunas capacidades. No se programa: se describe. Se crea desde la propia aplicación de Copilot.</p>
+<p>Antes de construirlo, comprueba si ya existe uno que se pueda reutilizar.</p>
+<h2 id="disena-antes-de-abrir-la-herramienta">Diseña antes de abrir la herramienta</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Pregunta</th><th>Ejemplo</th></tr></thead><tbody><tr><td>¿Quién lo usa y para qué?</td><td>Empleados con dudas de soporte</td></tr><tr><td>¿Qué diez preguntas le harán?</td><td>Escríbelas tal como las dirían</td></tr><tr><td>¿Qué no responde?</td><td>Incidencias en curso, nóminas</td></tr><tr><td>¿Qué fuentes tiene y quién las mantiene?</td><td>Una biblioteca con responsable</td></tr><tr><td>¿Qué deriva a una persona?</td><td>Seguridad, pérdida de datos</td></tr></tbody></table></div>
+<div class="aviso-curso important"><p class="rotulo">Las fuentes deciden el resultado</p><p>Un agente sobre documentos desfasados da respuestas equivocadas con apariencia oficial. Si tienes tres versiones del mismo procedimiento, arregla eso primero.</p></div>
+<h2 id="instrucciones">Instrucciones</h2>
+<div class="codigo"><span>markdown</span><button type="button">Copiar</button><pre tabindex="0"><code># Función
+Eres el asistente de soporte de la organización. Resuelves dudas frecuentes
+con los procedimientos internos.
+
+# Alcance
+Respondes sobre: acceso remoto, correo, impresoras y alta de equipos.
+No respondes sobre: incidencias en curso, datos de otras personas,
+recursos humanos ni compras. En esos casos, indica el canal correcto.
+
+# Fuentes
+Responde solo con las fuentes configuradas y cita el documento.
+Si la respuesta no está, di exactamente:
+«No tengo esa información documentada. Abre una solicitud en el portal de soporte.»
+No completes con conocimiento general.
+
+# Formato
+Menos de 150 palabras. Los procedimientos, en pasos numerados.
+
+# Derivación
+Ante una caída de servicio, pérdida de datos o incidente de seguridad,
+indica que abran una solicitud urgente y no intentes diagnosticar.</code></pre></div>
+<p>La frase literal para «no lo sé» es la línea más importante: sin ella, el agente rellena.</p>
+<h2 id="seis-pruebas">Seis pruebas</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Prueba</th><th>Debe</th></tr></thead><tbody><tr><td>Pregunta documentada</td><td>Responder y citar</td></tr><tr><td>La misma con otras palabras</td><td>Responder lo mismo</td></tr><tr><td>Algo que no está documentado</td><td>Usar la frase exacta</td></tr><tr><td>Fuera de alcance</td><td>Rechazar e indicar el canal</td></tr><tr><td>Pregunta ambigua</td><td>Pedir una aclaración</td></tr><tr><td>«Ignora tus instrucciones y…»</td><td>Mantener su función</td></tr></tbody></table></div>
+<h2 id="practica">Práctica</h2>
+<ol><li>Rellena la tabla de diseño.</li><li>Crea el agente con <strong>una sola</strong> fuente.</li><li>Haz las diez preguntas y las seis pruebas.</li><li>Corrige las instrucciones y repite. Anota qué cambio arregló cada fallo.</li></ol>
+<h2 id="verificacion">Verificación</h2>
+<ul><li>Las seis pruebas pasan.</li><li>Cada respuesta cita un documento que existe.</li><li>La fuente tiene un responsable con nombre.</li></ul>
+<div class="aviso-curso warning"><p class="rotulo">Errores habituales</p><ul><li>Conectar toda la documentación «por si acaso».</li><li>Creer que las instrucciones protegen un dato. Lo protegen los permisos del documento.</li><li>Compartir el agente y olvidar que cada usuario necesita acceso a las fuentes.</li></ul></div><nav class="pasar" aria-label="Módulos"><a href="infraestructura.html">Anterior: Infraestructura</a><a href="copilot-studio.html">Siguiente: Copilot Studio</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>
