@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gestión de errores · Curso de n8n</title><meta name="description" content="Reintentar, seguir o detener, y enterarse siempre."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/n8n/gestion-de-errores.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Gestión de errores · Curso de n8n"><meta property="og:description" content="Reintentar, seguir o detener, y enterarse siempre."><meta property="og:url" content="https://marvelwar.com/cursos/n8n/gestion-de-errores.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de n8n</a> · Módulo 13</p><h1>Gestión de errores</h1><p>Reintentar, seguir o detener, y enterarse siempre.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#tres-decisiones-por-nodo">Tres decisiones por nodo</a><a href="#un-flujo-que-avisa-de-los-demas">Un flujo que avisa de los demás</a><a href="#practica-provoca-un-error">Práctica: provoca un error</a><a href="#falla-a-proposito">Falla a propósito</a><a href="#volver-a-ejecutar">Volver a ejecutar</a><a href="#practica-revisa-tus-flujos">Práctica: revisa tus flujos</a></aside><article class="curso"><div class="aviso-curso abstract"><p class="rotulo">Objetivo</p><p>Decidir qué ocurre cuando algo falla y enterarte siempre.</p></div>
+<h2 id="tres-decisiones-por-nodo">Tres decisiones por nodo</h2>
+<p>En la pestaña <strong>Settings</strong> de cada nodo está <strong>On Error</strong>:</p>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Opción</th><th>Qué ocurre</th><th>Úsala cuando</th></tr></thead><tbody><tr><td><strong>Stop Workflow</strong></td><td>Se detiene todo</td><td>El resto no tiene sentido sin ese dato</td></tr><tr><td><strong>Continue</strong></td><td>Sigue como si nada</td><td>Casi nunca: esconde el problema</td></tr><tr><td><strong>Continue (using error output)</strong></td><td>Los items con error salen por otra rama</td><td>Quieres procesar los demás</td></tr></tbody></table></div>
+<p>La tercera es la más útil con muchos items: si falla uno de cien, los otros noventa y nueve siguen, y el que falla va a una lista para revisar.</p>
+<p><strong>Retry On Fail</strong> se combina con cualquiera de ellas. Primero reintenta y, si no hay suerte, aplica la opción.</p>
+<h2 id="un-flujo-que-avisa-de-los-demas">Un flujo que avisa de los demás</h2>
+<p>Un flujo que empieza con <strong>Error Trigger</strong> se ejecuta cuando falla otro. Con uno basta para toda la instalación.</p>
+<p><a href="flujos/10-registrar-errores.json" download>Descargar el flujo 10</a></p>
+<p>Este guarda en la tabla <code>errores</code> el nombre del flujo, el nodo, el mensaje y el número de ejecución. En un caso real, añade detrás un aviso al canal del equipo.</p>
+<div class="aviso-curso warning"><p class="rotulo">Hay que asignarlo en cada flujo</p><p>No es automático. En cada flujo: <strong>Settings</strong>, <strong>Error workflow</strong>, y elige «10 - Registrar errores». Solo salta con ejecuciones de producción: al probar a mano, el error ya lo ves en pantalla.</p></div>
+<h2 id="practica-provoca-un-error">Práctica: provoca un error</h2>
+<p><a href="flujos/11-flujo-que-falla.json" download>Descargar el flujo 11</a></p>
+<ol><li>Importa el flujo 10 y publícalo. Necesita la tabla <code>errores</code> del flujo 06.</li><li>Importa el flujo 11 y asígnale el flujo 10 como <strong>Error workflow</strong>.</li><li>Publica el 11 y llámalo:</li></ol>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>curl http://127.0.0.1:5678/webhook/practicas/fallo</code></pre></div>
+<ol start="4"><li>Abre la tabla <code>errores</code>. Debe tener una fila:</li></ol>
+<div class="tabla" tabindex="0"><table><thead><tr><th>flujo</th><th>nodo</th><th>mensaje</th></tr></thead><tbody><tr><td>11 - Flujo que falla</td><td>Detener con motivo</td><td>Dato imposible en bd-01: disco al 140 %</td></tr></tbody></table></div>
+<details class="plegable"><summary>La llamada ha respondido «Workflow was started». ¿No era un error?</summary><div><p>El webhook está configurado para contestar al momento, antes de trabajar. Quien llama solo sabe que la petición <strong>se recibió</strong>, no que terminó bien. Es correcto en tareas largas, siempre que el fallo llegue a alguien por otra vía. Para eso está el flujo de errores.</p></div></details>
+<h2 id="falla-a-proposito">Falla a propósito</h2>
+<p>El flujo 11 usa <strong>Stop and Error</strong>. Un disco al 140 % no es posible: el dato está mal. Detenerse ahí, con un mensaje claro, es mejor que seguir y actuar sobre un dato falso.</p>
+<p>Un buen mensaje dice <strong>qué</strong>, <strong>dónde</strong> y <strong>con qué valor</strong>:</p>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>Mal:  Error en los datos
+Bien: Dato imposible en bd-01: disco al 140 %</code></pre></div>
+<h2 id="volver-a-ejecutar">Volver a ejecutar</h2>
+<p>Desde <strong>Executions</strong> puedes relanzar una ejecución fallida con los mismos datos, usando el flujo original o el actual. Antes de hacerlo, piensa qué pasos llegaron a completarse: si el flujo ya había enviado tres correos, los enviará otra vez.</p>
+<h2 id="practica-revisa-tus-flujos">Práctica: revisa tus flujos</h2>
+<p>Para cada flujo publicado, contesta:</p>
+<ol><li>Si falla esta noche, ¿quién se entera y cuándo?</li><li>Si falla a la mitad, ¿qué queda a medio hacer?</li><li>Si lo relanzo, ¿se repite algo?</li></ol>
+<p>Si no sabes contestar a la primera, asígnale ahora el flujo de errores.</p><nav class="pasar" aria-label="Módulos"><a href="nodo-code.html">Anterior: Nodo Code</a><a href="subflujos-y-bucles.html">Siguiente: Subflujos y bucles</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

@@ -1,0 +1,209 @@
+{
+  "name": "13 - Bucle por lotes",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "0b36e8a4-372a-4eb9-a60f-3d3f83e7ddf7",
+      "name": "Al pulsar ejecutar",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"nombres\": [\n    \"web-01\",\n    \"bd-01\",\n    \"no-existe\",\n    \"ficheros-01\"\n  ]\n}",
+        "options": {}
+      },
+      "id": "14f9e2d6-3706-40b5-a81b-008096645f0f",
+      "name": "Nombres",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "nombres",
+        "options": {
+          "destinationFieldName": "nombre"
+        }
+      },
+      "id": "1c094bfd-cc7b-4ccf-a125-8fff728c0030",
+      "name": "Un item por nombre",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": 2,
+        "options": {}
+      },
+      "id": "ef2e1994-22e0-4437-a7a2-72efb69ac0e2",
+      "name": "De dos en dos",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "servidores",
+        "options": {}
+      },
+      "id": "81d9b77f-bdec-4559-a0fe-8ce930ace713",
+      "name": "Resultado",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        880,
+        -125.99999999999999
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": "12 - Consultar servidor (subflujo)"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "nombre": "={{ $json.nombre }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "each",
+        "options": {}
+      },
+      "id": "1562d020-b3c6-493e-a463-4419b59e0dc5",
+      "name": "Consultar servidor",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        90
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 1
+      },
+      "id": "4989264a-b4fc-4230-a91a-bf61a275319f",
+      "name": "Pausa de un segundo",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        90
+      ],
+      "webhookId": "556232af-dafa-45a8-ac16-37fab2e08167"
+    }
+  ],
+  "connections": {
+    "Al pulsar ejecutar": {
+      "main": [
+        [
+          {
+            "node": "Nombres",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nombres": {
+      "main": [
+        [
+          {
+            "node": "Un item por nombre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Un item por nombre": {
+      "main": [
+        [
+          {
+            "node": "De dos en dos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "De dos en dos": {
+      "main": [
+        [
+          {
+            "node": "Resultado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Consultar servidor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar servidor": {
+      "main": [
+        [
+          {
+            "node": "Pausa de un segundo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pausa de un segundo": {
+      "main": [
+        [
+          {
+            "node": "De dos en dos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

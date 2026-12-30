@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seguridad · Curso de n8n</title><meta name="description" content="Reducir lo que un flujo puede hacer y ver."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/n8n/seguridad.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Seguridad · Curso de n8n"><meta property="og:description" content="Reducir lo que un flujo puede hacer y ver."><meta property="og:url" content="https://marvelwar.com/cursos/n8n/seguridad.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de n8n</a> · Módulo 21</p><h1>Seguridad</h1><p>Reducir lo que un flujo puede hacer y ver.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#por-que-es-un-objetivo-valioso">Por qué es un objetivo valioso</a><a href="#lista-de-comprobacion">Lista de comprobación</a><a href="#nodos-peligrosos">Nodos peligrosos</a><a href="#peticiones-hacia-dentro">Peticiones hacia dentro</a><a href="#datos-personales">Datos personales</a><a href="#practica-audita-tu-instalacion">Práctica: audita tu instalación</a><a href="#si-sospechas-de-una-intrusion">Si sospechas de una intrusión</a></aside><article class="curso"><div class="aviso-curso abstract"><p class="rotulo">Objetivo</p><p>Limitar el daño posible si un flujo, una cuenta o un nodo hace algo que no debe.</p></div>
+<h2 id="por-que-es-un-objetivo-valioso">Por qué es un objetivo valioso</h2>
+<p>n8n guarda credenciales de muchos sistemas y puede ejecutar código. Quien entra como administrador entra, en la práctica, en todo lo conectado. Trátalo como un servidor crítico.</p>
+<h2 id="lista-de-comprobacion">Lista de comprobación</h2>
+<p><strong>Red</strong></p>
+<ul><li>HTTPS con certificado válido.</li><li>El editor solo se ve desde la red interna o la VPN.</li><li>El puerto de n8n y el de la base de datos no están publicados.</li></ul>
+<p><strong>Acceso</strong></p>
+<ul><li>Cada persona tiene su cuenta. Nadie comparte la del propietario.</li><li>Doble factor activado, sobre todo en administradores.</li><li>Las cuentas de quien se va se eliminan el mismo día.</li></ul>
+<p><strong>Flujos</strong></p>
+<ul><li>Todos los webhooks y formularios tienen autenticación.</li><li>Las credenciales tienen permisos mínimos.</li><li>No hay claves escritas en nodos ni en código.</li></ul>
+<p><strong>Instalación</strong></p>
+<ul><li>La versión tiene menos de un mes.</li><li>La clave de cifrado está guardada fuera.</li><li>Hay copias y se ha probado a restaurarlas.</li></ul>
+<h2 id="nodos-peligrosos">Nodos peligrosos</h2>
+<p>n8n desactiva por defecto <strong>Execute Command</strong>, que ejecuta órdenes en el servidor, y <strong>Local File Trigger</strong>. Déjalos así.</p>
+<div class="aviso-curso warning"><p class="rotulo">NODES_EXCLUDE sustituye la lista</p><p>Si usas esa variable para bloquear otros nodos, incluye también los dos que ya venían bloqueados. Si no, los activarás sin querer:</p>
+<div class="codigo"><span>yaml</span><button type="button">Copiar</button><pre tabindex="0"><code>NODES_EXCLUDE: '[&quot;n8n-nodes-base.executeCommand&quot;,&quot;n8n-nodes-base.localFileTrigger&quot;,&quot;n8n-nodes-base.ssh&quot;]'</code></pre></div></div>
+<p>Los <strong>nodos de la comunidad</strong> son paquetes escritos por terceros, con acceso a los datos que pasan por ellos. Desde la versión 3, los no verificados no se pueden instalar por defecto. Antes de cambiarlo, mira si HTTP Request resuelve lo mismo.</p>
+<h2 id="peticiones-hacia-dentro">Peticiones hacia dentro</h2>
+<p>HTTP Request puede llamar a cualquier dirección que vea el servidor. Si la URL procede de fuera, alguien podría dirigirla a un sistema interno. Es un ataque <strong>SSRF</strong>.</p>
+<p>n8n trae una protección, <strong>desactivada por defecto</strong>:</p>
+<div class="codigo"><span>yaml</span><button type="button">Copiar</button><pre tabindex="0"><code>N8N_SSRF_PROTECTION_ENABLED: &quot;true&quot;
+N8N_SSRF_ALLOWED_HOSTNAMES: &quot;inventario.example.com&quot;</code></pre></div>
+<p>Bloquea las redes privadas y el propio equipo, salvo lo que autorices. Es una segunda capa: la primera es el cortafuegos.</p>
+<div class="aviso-curso note"><p class="rotulo">Afecta a las prácticas</p><p>Con esta protección, los flujos del curso que llaman a <code>127.0.0.1</code> dejan de funcionar. Es lo esperado.</p></div>
+<h2 id="datos-personales">Datos personales</h2>
+<p>Cada ejecución guarda lo que entra y sale de cada nodo. Son datos personales que quizá no sabías que conservabas.</p>
+<ul><li>Reduce el tiempo de conservación. En el módulo anterior eran 168 horas.</li><li>En flujos delicados, no guardes las ejecuciones correctas: <strong>Settings</strong>, <strong>Save successful production executions</strong>.</li><li>Usa <strong>Redact production execution data</strong> cuando tu edición lo permita.</li><li>Si alguien pide borrar sus datos, incluye las ejecuciones y las tablas.</li></ul>
+<h2 id="practica-audita-tu-instalacion">Práctica: audita tu instalación</h2>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>docker compose exec n8n n8n audit</code></pre></div>
+<p>El informe agrupa los riesgos en cinco apartados: credenciales, base de datos, ficheros, nodos e instancia. Con los flujos del curso aparecen al menos dos avisos.</p>
+<details class="plegable"><summary>¿Cuáles y qué harías?</summary><div><ul><li><strong>Official risky nodes</strong>: hay nodos Code y HTTP Request. No es un fallo, sino una lista para revisar que cada uno es necesario.</li><li><strong>Unprotected webhooks in instance</strong>: señala los flujos 11 y 14, que no piden autenticación. En tu equipo es aceptable. En un servidor, no: ponles la credencial o deja de publicarlos.</li></ul>
+<p>El flujo 04 tampoco la pide y, en nuestra prueba, el informe <strong>no lo señaló</strong>. La auditoría ayuda, pero no sustituye a revisar cada entrada.</p></div></details>
+<p>Repite la auditoría cada mes y después de cada actualización.</p>
+<h2 id="si-sospechas-de-una-intrusion">Si sospechas de una intrusión</h2>
+<ol><li>Aísla el servidor de la red, sin apagarlo.</li><li><strong>Revoca las credenciales en cada sistema de origen.</strong> Es lo urgente: cambiarlas solo en n8n no sirve.</li><li>Conserva registros y copias para investigar.</li><li>Revisa qué flujos y usuarios se han creado o cambiado.</li><li>Reinstala desde una copia anterior, con claves nuevas.</li></ol><nav class="pasar" aria-label="Módulos"><a href="instalacion-de-produccion.html">Anterior: Instalación de producción</a><a href="copias-y-actualizaciones.html">Siguiente: Copias y actualizaciones</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

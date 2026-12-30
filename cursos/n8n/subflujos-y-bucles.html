@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Subflujos y bucles · Curso de n8n</title><meta name="description" content="Reutilizar piezas y trabajar por lotes."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/n8n/subflujos-y-bucles.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Subflujos y bucles · Curso de n8n"><meta property="og:description" content="Reutilizar piezas y trabajar por lotes."><meta property="og:url" content="https://marvelwar.com/cursos/n8n/subflujos-y-bucles.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de n8n</a> · Módulo 14</p><h1>Subflujos y bucles</h1><p>Reutilizar piezas y trabajar por lotes.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#subflujos">Subflujos</a><a href="#hace-falta-un-bucle">¿Hace falta un bucle?</a><a href="#practica-de-dos-en-dos">Práctica: de dos en dos</a><a href="#practica-cambia-el-modo">Práctica: cambia el modo</a><a href="#partir-un-flujo-grande">Partir un flujo grande</a></aside><article class="curso"><div class="aviso-curso abstract"><p class="rotulo">Objetivo</p><p>Reutilizar una pieza en varios flujos y procesar muchos items sin saturar a nadie.</p></div>
+<h2 id="subflujos">Subflujos</h2>
+<p>Si copias los mismos cuatro nodos en tres flujos, tendrás que corregir el mismo error tres veces. Sepáralos en un <strong>subflujo</strong>.</p>
+<ul><li>El subflujo empieza con <strong>Execute Workflow Trigger</strong> y declara qué datos necesita.</li><li>Otros lo llaman con <strong>Execute Sub-workflow</strong>.</li><li>Devuelve la salida de su último nodo.</li></ul>
+<p><a href="flujos/12-consultar-servidor.json" download>Descargar el flujo 12</a></p>
+<p>El flujo 12 recibe un <code>nombre</code>, busca el servidor y contesta siempre con la misma forma:</p>
+<div class="codigo"><span>json</span><button type="button">Copiar</button><pre tabindex="0"><code>{ &quot;encontrado&quot;: true, &quot;nombre&quot;: &quot;bd-01&quot;, &quot;servicio&quot;: &quot;datos&quot;, &quot;disco&quot;: 86, &quot;nivel&quot;: &quot;aviso&quot; }</code></pre></div>
+<div class="codigo"><span>json</span><button type="button">Copiar</button><pre tabindex="0"><code>{ &quot;encontrado&quot;: false }</code></pre></div>
+<div class="aviso-curso tip"><p class="rotulo">Trátalo como una función</p><p>Entradas declaradas, salida estable y un solo propósito. Que «no encontrado» sea una respuesta y no un error ahorra problemas a quien lo llama. Lo usarás otra vez como herramienta de un agente.</p></div>
+<p>Publícalo. Las llamadas de producción usan la versión publicada del subflujo.</p>
+<h2 id="hace-falta-un-bucle">¿Hace falta un bucle?</h2>
+<p>Normalmente, no: los nodos ya se ejecutan una vez por item. <strong>Loop Over Items</strong> hace falta para:</p>
+<ul><li>Trabajar <strong>por lotes</strong>, porque el otro sistema limita las peticiones.</li><li>Hacer una <strong>pausa</strong> entre lotes.</li><li>Encadenar varios pasos por elemento antes de pasar al siguiente.</li></ul>
+<p>Si solo necesitas ir más despacio en una llamada, HTTP Request ya tiene <strong>Batching</strong> en sus opciones.</p>
+<h2 id="practica-de-dos-en-dos">Práctica: de dos en dos</h2>
+<p><a href="flujos/13-bucle-por-lotes.json" download>Descargar el flujo 13</a></p>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>Nombres → Un item por nombre → De dos en dos ──done──→ Resultado
+                                    │  ↑
+                                  loop │
+                                    ↓  │
+                    Consultar servidor → Pausa de un segundo</code></pre></div>
+<ol><li>Importa y publica el flujo 12. Necesita publicado también el 04.</li><li>Importa el flujo 13 y, en «Consultar servidor», <strong>elige el flujo 12 en la lista</strong>. Los identificadores cambian de una instalación a otra.</li><li>Ejecuta.</li></ol>
+<p>Con los nombres <code>web-01</code>, <code>bd-01</code>, <code>no-existe</code> y <code>ficheros-01</code>, el resultado tiene cuatro elementos, en ese orden, y el tercero es <code>{ &quot;encontrado&quot;: false }</code>.</p>
+<p>Dos detalles:</p>
+<ul><li>La salida <strong>loop</strong> va al trabajo y este <strong>vuelve</strong> al nodo de bucle. La salida <strong>done</strong> se activa al final, con todo reunido.</li><li>«Consultar servidor» tiene el modo <strong>Run once for each item</strong>. Con <strong>Run once with all items</strong>, el subflujo recibiría los dos nombres juntos y solo miraría el primero.</li></ul>
+<div class="aviso-curso warning"><p class="rotulo">Un bucle sin salida</p><p>Si el camino no vuelve al nodo de bucle, solo se procesa el primer lote y no hay ningún error. Comprueba que el número de resultados coincide con el de entradas.</p></div>
+<h2 id="practica-cambia-el-modo">Práctica: cambia el modo</h2>
+<p>Pon «Consultar servidor» en <strong>Run once with all items</strong> y ejecuta. ¿Cuántos resultados salen y por qué?</p>
+<details class="plegable"><summary>Solución</summary><div><p>Salen <strong>dos</strong> en lugar de cuatro: uno por lote. El subflujo lee el nombre con <code>first()</code>, así que ignora el segundo. Ningún nodo da error, y ahí está el peligro. Vuelve a dejarlo como estaba.</p></div></details>
+<h2 id="partir-un-flujo-grande">Partir un flujo grande</h2>
+<p>Señales de que conviene dividirlo:</p>
+<ul><li>No cabe en la pantalla.</li><li>Tiene partes que se repiten.</li><li>Quieres probar una parte por separado.</li><li>Maneja muchos datos: cada subflujo libera su memoria al terminar, si devuelve solo lo necesario.</li></ul><nav class="pasar" aria-label="Módulos"><a href="gestion-de-errores.html">Anterior: Gestión de errores</a><a href="evitar-duplicados.html">Siguiente: Evitar duplicados</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

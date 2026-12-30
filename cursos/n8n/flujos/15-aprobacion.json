@@ -1,0 +1,219 @@
+{
+  "name": "15 - Aprobación antes de actuar",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "reinicios",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "46ef8696-2307-4bff-af08-c905eec34bbf",
+      "name": "Solicitar reinicio",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "1dbff748-51e1-4184-a782-f4b9f18513f9"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"servidor\": $json.body.servidor, \"decidir_en\": $execution.resumeFormUrl } }}",
+        "options": {
+          "responseCode": 202
+        }
+      },
+      "id": "3f5eab02-5a0d-4d34-a69f-3fea11c75e05",
+      "name": "Entregar enlace",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resume": "form",
+        "formTitle": "Autorizar un reinicio",
+        "formDescription": "=Servidor: {{ $json.body.servidor }}",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Decisión",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Aprobar"
+                  },
+                  {
+                    "option": "Rechazar"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Motivo",
+              "requiredField": true
+            }
+          ]
+        },
+        "limitWaitTime": true,
+        "resumeAmount": 4,
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "3bef8e7a-8171-4a0e-a163-1dc6f0c06664",
+      "name": "Esperar decisión",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ],
+      "webhookId": "83ad4278-3c03-4a63-a28a-3d4a03ae0df8"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "53c8eb23-122f-4999-a713-1eafffc7dc96",
+              "leftValue": "={{ $json[\"Decisión\"] ?? \"\" }}",
+              "rightValue": "Aprobar",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d1c38cc0-1e78-4276-a7cd-6161b9c08177",
+      "name": "¿Aprobado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ee16b550-8a16-4422-a521-66e57f1054fd",
+              "name": "resultado",
+              "value": "=Se reiniciaría {{ $('Solicitar reinicio').first().json.body.servidor }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c8ccd33f-2f96-487f-a30e-6fa630d7f2e3",
+      "name": "Reiniciar (simulado)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        880,
+        -90
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ee16b550-8a16-4422-a521-66e57f1054fd",
+              "name": "resultado",
+              "value": "Rechazado o sin respuesta a tiempo",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "831c7c0f-2857-4788-a5e7-6776b3596b57",
+      "name": "No hacer nada",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        880,
+        90
+      ]
+    }
+  ],
+  "connections": {
+    "Solicitar reinicio": {
+      "main": [
+        [
+          {
+            "node": "Entregar enlace",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Entregar enlace": {
+      "main": [
+        [
+          {
+            "node": "Esperar decisión",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar decisión": {
+      "main": [
+        [
+          {
+            "node": "¿Aprobado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Aprobado?": {
+      "main": [
+        [
+          {
+            "node": "Reiniciar (simulado)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No hacer nada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

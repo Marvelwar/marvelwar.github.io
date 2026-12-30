@@ -1,0 +1,169 @@
+{
+  "name": "01 - Primer flujo",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "58f624d6-2fc0-4fc4-a137-c51c827ad6f6",
+      "name": "Al pulsar ejecutar",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "15fddd71-4b02-484f-a40b-b2304e1b43d4",
+              "name": "servidor",
+              "value": "web-02",
+              "type": "string"
+            },
+            {
+              "id": "1b70b4ba-d40c-44a1-aca3-35b52e42074f",
+              "name": "disco",
+              "value": 91,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ec558036-1fe9-4f55-a0ae-7dc68504750c",
+      "name": "Datos del servidor",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "5617bd30-2985-4ae8-ae37-7d691462d857",
+              "leftValue": "={{ $json.disco }}",
+              "rightValue": 85,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e0bf6269-8bfe-4051-abed-4cc8822a2d40",
+      "name": "¿Disco alto?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8875df56-9cbb-46d8-afab-7a49a93740c8",
+              "name": "mensaje",
+              "value": "=Revisar {{ $json.servidor }}: disco al {{ $json.disco }} %",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a35335f3-7ec3-4da0-a9c8-56516f882aff",
+      "name": "Avisar",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        660,
+        -90
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8875df56-9cbb-46d8-afab-7a49a93740c8",
+              "name": "mensaje",
+              "value": "={{ $json.servidor }} está dentro de lo normal",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f108baa9-5a09-4c2b-acd5-5fa09bbe6631",
+      "name": "Todo correcto",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        660,
+        90
+      ]
+    }
+  ],
+  "connections": {
+    "Al pulsar ejecutar": {
+      "main": [
+        [
+          {
+            "node": "Datos del servidor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datos del servidor": {
+      "main": [
+        [
+          {
+            "node": "¿Disco alto?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Disco alto?": {
+      "main": [
+        [
+          {
+            "node": "Avisar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Todo correcto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

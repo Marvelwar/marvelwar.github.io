@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Copias y actualizaciones · Curso de n8n</title><meta name="description" content="Restaurar de verdad y volver atrás."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/n8n/copias-y-actualizaciones.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Copias y actualizaciones · Curso de n8n"><meta property="og:description" content="Restaurar de verdad y volver atrás."><meta property="og:url" content="https://marvelwar.com/cursos/n8n/copias-y-actualizaciones.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de n8n</a> · Módulo 22</p><h1>Copias y actualizaciones</h1><p>Restaurar de verdad y volver atrás.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#que-hay-que-copiar">Qué hay que copiar</a><a href="#copiar-la-base-de-datos">Copiar la base de datos</a><a href="#practica-restaurar-de-verdad">Práctica: restaurar de verdad</a><a href="#exportar-no-es-copiar">Exportar no es copiar</a><a href="#actualizar">Actualizar</a><a href="#volver-atras">Volver atrás</a></aside><article class="curso"><div class="aviso-curso abstract"><p class="rotulo">Objetivo</p><p>Recuperar n8n completo tras un desastre y actualizar sin miedo.</p></div>
+<h2 id="que-hay-que-copiar">Qué hay que copiar</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Pieza</th><th>Dónde está</th><th>Si falta</th></tr></thead><tbody><tr><td>Base de datos</td><td>PostgreSQL</td><td>Pierdes flujos, usuarios y tablas</td></tr><tr><td><strong>Clave de cifrado</strong></td><td><code>secretos/clave_cifrado</code></td><td>Pierdes las credenciales</td></tr><tr><td>Datos de n8n</td><td>Volumen <code>datos_n8n</code></td><td>Pierdes los ficheros adjuntos</td></tr><tr><td><code>compose.yaml</code></td><td>Tu carpeta</td><td>Tardas más en volver</td></tr></tbody></table></div>
+<div class="aviso-curso danger"><p class="rotulo">La clave, en otro sitio</p><p>Base de datos y clave juntas permiten leer todas las credenciales. Guárdalas separadas, y nunca solo en el servidor que intentas proteger.</p></div>
+<h2 id="copiar-la-base-de-datos">Copiar la base de datos</h2>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>docker compose exec -T postgres pg_dump -U n8n -Fc n8n &gt; n8n-$(date +%F).dump</code></pre></div>
+<p>No hace falta parar n8n. Comprueba que el fichero no está vacío y que se puede leer:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>docker compose exec -T postgres pg_restore --list &lt; n8n-$(date +%F).dump | head</code></pre></div>
+<h2 id="practica-restaurar-de-verdad">Práctica: restaurar de verdad</h2>
+<p>Una copia que nunca has restaurado es una suposición. Hazlo en una <strong>instalación de pruebas</strong>, con otro nombre de proyecto y una copia de los ficheros.</p>
+<div class="aviso-curso warning"><p class="rotulo">Comprueba dónde estás</p><p>Los pasos siguientes borran datos. Ejecuta <code>docker compose ls</code> y confirma que estás en la carpeta de pruebas.</p></div>
+<ol><li>Arranca solo la base de datos, vacía:</li></ol>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>docker compose up -d --wait postgres</code></pre></div>
+<ol start="2"><li>Restaura:</li></ol>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>docker compose exec -T postgres pg_restore -U n8n -d n8n --clean --if-exists --no-owner &lt; copia.dump</code></pre></div>
+<ol start="3"><li>Pon la <strong>misma</strong> clave en <code>secretos/clave_cifrado</code> y arranca n8n:</li></ol>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>docker compose up -d --wait</code></pre></div>
+<ol start="4"><li>Entra y abre una credencial. Prueba un flujo que la use.</li></ol>
+<p>El cuarto paso es el que importa. Ver los flujos no demuestra que las credenciales se puedan leer.</p>
+<p>Ten cuidado: la copia restaurada tiene los flujos <strong>publicados</strong> y empezará a ejecutar los horarios. Hazlo sin salida a los sistemas reales.</p>
+<details class="plegable"><summary>¿Qué pasa si arrancas con otra clave?</summary><div><p>n8n <strong>no arranca</strong> y lo dice en los registros: <code>Mismatching encryption keys</code>. Es una buena señal: te avisa antes de estropear nada. Recupera la clave correcta. No borres el fichero de configuración para que «se calle»: arrancaría, pero sin poder leer las credenciales.</p></div></details>
+<h2 id="exportar-no-es-copiar">Exportar no es copiar</h2>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>docker compose exec n8n n8n export:workflow --backup --output=/tmp/flujos/</code></pre></div>
+<p>Saca cada flujo en un JSON. Sirve para guardarlos en git o moverlos. <strong>No incluye</strong> usuarios, tablas, historial ni ajustes. La exportación queda dentro del contenedor: sácala con <code>docker compose cp</code>.</p>
+<h2 id="actualizar">Actualizar</h2>
+<p>n8n publica una versión menor casi cada semana. Hazlo una vez al mes, con calma:</p>
+<ol><li>Lee los <strong>cambios incompatibles</strong> entre tu versión y la nueva.</li><li>Haz una copia y comprueba que se lee.</li><li>Prueba la versión nueva con la copia, en la instalación de pruebas.</li><li>Cambia el número en <code>compose.yaml</code>.</li><li>Aplica:</li></ol>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>docker compose pull &amp;&amp; docker compose up -d --wait</code></pre></div>
+<ol start="6"><li>Comprueba el estado, los registros y un flujo importante.</li></ol>
+<h2 id="volver-atras">Volver atrás</h2>
+<p>Cambiar el número por el anterior <strong>no basta</strong>: al arrancar, la versión nueva modifica la base de datos y la antigua puede no entenderla. Para volver:</p>
+<ol><li>Para n8n.</li><li>Restaura la copia de antes de actualizar.</li><li>Arranca con la versión anterior.</li></ol>
+<p>Se pierde lo ocurrido desde la copia. Por eso se actualiza justo después de copiar y en un momento tranquilo.</p>
+<div class="aviso-curso warning"><p class="rotulo">De la versión 2 a la 3</p><p>Antes de pasar, abre <strong>Settings</strong>, <strong>Migration Report</strong> en tu versión 2: indica qué flujos usan nodos retirados. Y ten en cuenta que, una vez en la 3, los datos cifrados cambian de formato y las versiones antiguas no pueden leerlos.</p></div><nav class="pasar" aria-label="Módulos"><a href="seguridad.html">Anterior: Seguridad</a><a href="supervision-y-rendimiento.html">Siguiente: Supervisión y rendimiento</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

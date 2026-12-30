@@ -1,0 +1,252 @@
+{
+  "name": "07 - Alta por webhook",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "incidencias",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "e93de410-b673-4517-ae02-c546b236fb5a",
+      "name": "Recibir incidencia",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "6cdf966b-fdb7-4fc2-a3bf-7458a24212a2"
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body ?? {};\nconst texto = v => (typeof v === 'string' ? v.trim() : '');\nconst d = {\n  codigo: texto(b.codigo).toUpperCase(),\n  equipo: texto(b.equipo).toLowerCase(),\n  descripcion: texto(b.descripcion),\n  prioridad: texto(b.prioridad).toLowerCase() || 'media',\n};\nconst errores = [];\nif (!/^INC-\\d{4}$/.test(d.codigo)) errores.push('codigo: usa el formato INC-0001');\nif (!d.equipo) errores.push('equipo: es obligatorio');\nif (d.descripcion.length < 10) errores.push('descripcion: escribe al menos 10 caracteres');\nif (d.descripcion.length > 500) errores.push('descripcion: 500 caracteres como máximo');\nif (!['baja', 'media', 'alta'].includes(d.prioridad)) errores.push('prioridad: baja, media o alta');\nreturn [{ json: { ...d, valido: errores.length === 0, errores } }];"
+      },
+      "id": "88822598-1aff-479d-a01d-5f8adbcb4673",
+      "name": "Limpiar y validar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "9c5890ce-5c8d-4ce9-a90d-0b4fbfe2ef55",
+              "leftValue": "={{ $json.valido }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b43b387d-0b6c-474b-aeef-e9aac04af266",
+      "name": "¿Es válida?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "incidencias"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "codigo",
+              "condition": "eq",
+              "keyValue": "={{ $json.codigo }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "codigo": "={{ $json.codigo }}",
+            "equipo": "={{ $json.equipo }}",
+            "descripcion": "={{ $json.descripcion }}",
+            "prioridad": "={{ $json.prioridad }}",
+            "estado": "abierta"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "codigo",
+              "displayName": "codigo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "equipo",
+              "displayName": "equipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "descripcion",
+              "displayName": "descripcion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "prioridad",
+              "displayName": "prioridad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "3808c540-ed7c-4486-ae2a-656e1f737f84",
+      "name": "Guardar sin duplicar",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        -90
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"codigo\": $json.codigo, \"estado\": $json.estado } }}",
+        "options": {}
+      },
+      "id": "24420b4f-4615-414a-a805-f6f87be6f37a",
+      "name": "Responder 200",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        880,
+        -90
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"errores\": $json.errores } }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "1db24871-019b-48f7-a688-ce6552a3458d",
+      "name": "Responder 400",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        660,
+        90
+      ]
+    }
+  ],
+  "connections": {
+    "Recibir incidencia": {
+      "main": [
+        [
+          {
+            "node": "Limpiar y validar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limpiar y validar": {
+      "main": [
+        [
+          {
+            "node": "¿Es válida?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Es válida?": {
+      "main": [
+        [
+          {
+            "node": "Guardar sin duplicar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder 400",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar sin duplicar": {
+      "main": [
+        [
+          {
+            "node": "Responder 200",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

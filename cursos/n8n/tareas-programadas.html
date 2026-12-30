@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tareas programadas · Curso de n8n</title><meta name="description" content="Horarios, zona horaria y ejecuciones perdidas."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/n8n/tareas-programadas.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Tareas programadas · Curso de n8n"><meta property="og:description" content="Horarios, zona horaria y ejecuciones perdidas."><meta property="og:url" content="https://marvelwar.com/cursos/n8n/tareas-programadas.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de n8n</a> · Módulo 11</p><h1>Tareas programadas</h1><p>Horarios, zona horaria y ejecuciones perdidas.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#schedule-trigger">Schedule Trigger</a><a href="#la-hora-de-quien">La hora de quién</a><a href="#si-estaba-parado">Si estaba parado</a><a href="#practica-revision-de-cada-manana">Práctica: revisión de cada mañana</a><a href="#el-silencio-es-ambiguo">El silencio es ambiguo</a><a href="#no-todos-a-la-vez">No todos a la vez</a></aside><article class="curso"><div class="aviso-curso abstract"><p class="rotulo">Objetivo</p><p>Lanzar un flujo a su hora y saber qué ocurre si n8n estaba parado.</p></div>
+<h2 id="schedule-trigger">Schedule Trigger</h2>
+<p>Admite intervalos sencillos (cada 5 minutos, cada día a las 8) y expresiones cron con <strong>Custom (Cron)</strong>:</p>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Expresión</th><th>Cuándo</th></tr></thead><tbody><tr><td><code>0 8 * * 1-5</code></td><td>A las 8:00, de lunes a viernes</td></tr><tr><td><code>*/15 * * * *</code></td><td>Cada 15 minutos</td></tr><tr><td><code>30 6 1 * *</code></td><td>El día 1 de cada mes a las 6:30</td></tr></tbody></table></div>
+<p>Solo funciona con el flujo <strong>publicado</strong>.</p>
+<h2 id="la-hora-de-quien">La hora de quién</h2>
+<p>n8n usa la zona horaria del flujo. Si no la tiene, usa la de la instancia. Y si tampoco está configurada, usa <strong>la de Nueva York</strong>.</p>
+<div class="aviso-curso warning"><p class="rotulo">Comprueba las dos</p><p>Pon <code>GENERIC_TIMEZONE</code> en la instalación y fija también la zona en <strong>Settings</strong> del flujo si la hora es importante. Así, el flujo no cambia de hora al moverlo a otro servidor.</p></div>
+<p>Con el cambio de hora, evita programar entre las 2:00 y las 3:00 de la madrugada: una noche al año esa hora no existe y otra ocurre dos veces.</p>
+<h2 id="si-estaba-parado">Si estaba parado</h2>
+<p>Desde la versión 1.4 del nodo, <strong>If Execution Is Missed</strong> decide qué hacer con lo que no se ejecutó:</p>
+<ul><li><strong>Don't Run Missed Executions</strong>: se pierde. Es el valor por defecto.</li><li><strong>Run the Most Recent Missed Execution</strong>: al volver, recupera solo la última.</li></ul>
+<p>Para un informe diario interesa recuperarla. Para una comprobación cada cinco minutos, no.</p>
+<h2 id="practica-revision-de-cada-manana">Práctica: revisión de cada mañana</h2>
+<p><a href="flujos/09-revision-diaria.json" download>Descargar el flujo 09</a></p>
+<p>Necesita publicado el flujo 04. Cada día laborable a las 8:00 pide el inventario, se queda con los discos llenos y redacta un informe:</p>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>4 servidores con el disco por encima del 85 %
+- ficheros-01 (ficheros): 97 %
+- web-02 (web): 91 %
+- copias-01 (copias): 88 %
+- bd-01 (datos): 86 %</code></pre></div>
+<p>No esperes a mañana: <strong>Execute workflow</strong> lo lanza ahora.</p>
+<p>El flujo termina en el texto, a propósito. Enviarlo es añadir un nodo de correo o de chat con su credencial. Antes, envíatelo solo a ti durante unos días.</p>
+<h2 id="el-silencio-es-ambiguo">El silencio es ambiguo</h2>
+<p>Si no hay discos llenos, el flujo no llega al informe. Y si la API falla, tampoco. <strong>Desde fuera, las dos cosas se ven igual.</strong></p>
+<details class="plegable"><summary>¿Cómo distinguir «todo bien» de «no ha funcionado»?</summary><div><ul><li>Envía siempre un resumen, también cuando no haya nada que revisar. Activa <strong>Always Output Data</strong> en el Filter y adapta el texto.</li><li>Asigna un flujo de errores, como en el módulo 13.</li><li>Para lo importante, usa un <strong>vigilante externo</strong>: el flujo le avisa al terminar bien, y es el vigilante quien alerta si no recibe el aviso. Es lo único que detecta que n8n entero está parado.</li></ul></div></details>
+<h2 id="no-todos-a-la-vez">No todos a la vez</h2>
+<p>Si programas veinte flujos a las 8:00 en punto, competirán por los mismos recursos. Repártelos: 8:03, 8:07, 8:12. También lo agradecerán los sistemas a los que llamas.</p>
+<div class="aviso-curso note"><p class="rotulo">Si tarda más que el intervalo</p><p>Un flujo cada cinco minutos que a veces tarda siete se solapará consigo mismo. Alarga el intervalo o pon un tiempo máximo en <strong>Settings</strong>, <strong>Timeout Workflow</strong>.</p></div><nav class="pasar" aria-label="Módulos"><a href="tablas-y-formularios.html">Anterior: Tablas y formularios</a><a href="nodo-code.html">Siguiente: Nodo Code</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

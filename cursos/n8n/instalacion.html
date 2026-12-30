@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Instalación · Curso de n8n</title><meta name="description" content="Un n8n de prácticas en tu equipo, con Docker."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/n8n/instalacion.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Instalación · Curso de n8n"><meta property="og:description" content="Un n8n de prácticas en tu equipo, con Docker."><meta property="og:url" content="https://marvelwar.com/cursos/n8n/instalacion.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de n8n</a> · Módulo 02</p><h1>Instalación</h1><p>Un n8n de prácticas en tu equipo, con Docker.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#requisitos">Requisitos</a><a href="#el-fichero">El fichero</a><a href="#arrancar">Arrancar</a><a href="#la-instalacion-en-una-linea">La instalación en una línea</a><a href="#manejo-diario">Manejo diario</a><a href="#practica-comprueba-que-los-datos-sobreviven">Práctica: comprueba que los datos sobreviven</a><a href="#si-algo-falla">Si algo falla</a></aside><article class="curso"><div class="aviso-curso abstract"><p class="rotulo">Objetivo</p><p>Tener un n8n de prácticas en tu equipo, accesible solo desde él.</p></div>
+<h2 id="requisitos">Requisitos</h2>
+<ul><li>Docker con Docker Compose, o Podman con un proveedor de Compose.</li><li>Unos 2 GB de memoria libres y 2 GB de disco.</li><li>El puerto 5678 libre.</li></ul>
+<p>Desde la versión 3, n8n solo se distribuye en contenedores. Las guías que usan <code>npm install n8n</code> ya no sirven.</p>
+<h2 id="el-fichero">El fichero</h2>
+<p>Crea una carpeta y, dentro, <code>compose.yaml</code>:</p>
+<div class="codigo"><span>yaml</span><button type="button">Copiar</button><pre tabindex="0"><code>services:
+  n8n:
+    image: n8nio/n8n:3.7.6
+    restart: unless-stopped
+    ports:
+      - &quot;127.0.0.1:5678:5678&quot;
+    environment:
+      GENERIC_TIMEZONE: Europe/Madrid
+      TZ: Europe/Madrid
+    volumes:
+      - datos_n8n:/home/node/.n8n
+
+volumes:
+  datos_n8n:</code></pre></div>
+<p>Cuatro decisiones que conviene entender:</p>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Línea</th><th>Por qué</th></tr></thead><tbody><tr><td><code>n8nio/n8n:3.7.6</code></td><td>Versión fija. Con <code>latest</code> no sabrías qué estás ejecutando</td></tr><tr><td><code>127.0.0.1:5678:5678</code></td><td>Solo se accede desde tu equipo. Sin <code>127.0.0.1</code>, quedaría abierto a tu red</td></tr><tr><td><code>GENERIC_TIMEZONE</code></td><td>Sin ella, los horarios usan la hora de Nueva York</td></tr><tr><td><code>datos_n8n</code></td><td>Los flujos y la clave de cifrado sobreviven al contenedor</td></tr></tbody></table></div>
+<h2 id="arrancar">Arrancar</h2>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>docker compose up -d</code></pre></div>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>curl http://127.0.0.1:5678/healthz</code></pre></div>
+<p>Debe responder <code>{&quot;status&quot;:&quot;ok&quot;}</code>. Abre <code>http://localhost:5678</code> y crea la cuenta de propietario. Es una cuenta local: puedes usar un correo inventado para las prácticas.</p>
+<div class="aviso-curso warning"><p class="rotulo">Haz la cuenta enseguida</p><p>Hasta que exista el propietario, quien abra esa dirección puede crearlo. En tu equipo no importa. En un servidor accesible, sí.</p></div>
+<h2 id="la-instalacion-en-una-linea">La instalación en una línea</h2>
+<p>El fabricante ofrece también <code>curl -fsSL https://get.n8n.io | sh</code>. Añade el asistente de n8n, un buscador y un entorno para ejecutar código generado por IA, con un contenedor <strong>privilegiado</strong>. Es cómodo, pero hace más de lo que necesitas aquí. Su propia documentación pide usarlo en una máquina dedicada.</p>
+<h2 id="manejo-diario">Manejo diario</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Quiero</th><th>Comando</th></tr></thead><tbody><tr><td>Ver si funciona</td><td><code>docker compose ps</code></td></tr><tr><td>Leer los registros</td><td><code>docker compose logs -f n8n</code></td></tr><tr><td>Parar sin perder nada</td><td><code>docker compose stop</code></td></tr><tr><td>Volver a arrancar</td><td><code>docker compose up -d</code></td></tr></tbody></table></div>
+<div class="aviso-curso danger"><p class="rotulo">Un comando que lo borra todo</p><p><code>docker compose down -v</code> elimina también el volumen: flujos, credenciales y clave de cifrado. Sin <code>-v</code>, los datos se conservan.</p></div>
+<h2 id="practica-comprueba-que-los-datos-sobreviven">Práctica: comprueba que los datos sobreviven</h2>
+<ol><li>Entra, crea un flujo vacío y llámalo «Prueba».</li><li>Ejecuta <code>docker compose down</code> y después <code>docker compose up -d</code>.</li><li>Abre de nuevo n8n.</li></ol>
+<details class="plegable"><summary>Qué debes ver</summary><div><p>El flujo sigue ahí y no te pide crear la cuenta. El contenedor es nuevo, pero el volumen es el mismo. Si te pide crear el propietario, el volumen no está bien declarado.</p></div></details>
+<h2 id="si-algo-falla">Si algo falla</h2>
+<ul><li><strong>El puerto está ocupado</strong>: cambia el primer número, por ejemplo <code>127.0.0.1:5700:5678</code>. Los flujos del curso se llaman entre sí <strong>dentro</strong> del contenedor, donde el puerto sigue siendo 5678.</li><li><strong>La página no abre</strong>: mira los registros. El primer arranque prepara la base de datos y tarda algo más.</li><li><strong>Error de permisos con una carpeta del equipo</strong>: usa un volumen con nombre, como en el ejemplo.</li></ul><nav class="pasar" aria-label="Módulos"><a href="que-es-n8n.html">Anterior: Qué es n8n</a><a href="primer-flujo.html">Siguiente: Primer flujo</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

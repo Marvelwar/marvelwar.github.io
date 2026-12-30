@@ -1,0 +1,377 @@
+{
+  "name": "03 - Ramas y unión",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "db1e1445-38bc-4f1d-a1bf-f99f10f960ac",
+      "name": "Al pulsar ejecutar",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"servidores\": [\n    {\n      \"nombre\": \"web-01\",\n      \"servicio\": \"web\",\n      \"disco\": 42,\n      \"activo\": true\n    },\n    {\n      \"nombre\": \"web-02\",\n      \"servicio\": \"web\",\n      \"disco\": 91,\n      \"activo\": true\n    },\n    {\n      \"nombre\": \"bd-01\",\n      \"servicio\": \"datos\",\n      \"disco\": 86,\n      \"activo\": true\n    },\n    {\n      \"nombre\": \"bd-02\",\n      \"servicio\": \"datos\",\n      \"disco\": 63,\n      \"activo\": true\n    },\n    {\n      \"nombre\": \"ficheros-01\",\n      \"servicio\": \"ficheros\",\n      \"disco\": 97,\n      \"activo\": true\n    },\n    {\n      \"nombre\": \"correo-01\",\n      \"servicio\": \"correo\",\n      \"disco\": 55,\n      \"activo\": false\n    },\n    {\n      \"nombre\": \"copias-01\",\n      \"servicio\": \"copias\",\n      \"disco\": 88,\n      \"activo\": true\n    },\n    {\n      \"nombre\": \"monitor-01\",\n      \"servicio\": \"gestion\",\n      \"disco\": 34,\n      \"activo\": true\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "0cb204d2-1759-4a01-a5b5-65a2b56162af",
+      "name": "Inventario",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "servidores",
+        "options": {}
+      },
+      "id": "f492fba1-5a88-44e1-ae14-893b5f46c990",
+      "name": "Un item por servidor",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "5617bd30-2985-4ae8-ae37-7d691462d857",
+                    "leftValue": "={{ $json.disco }}",
+                    "rightValue": 95,
+                    "operator": {
+                      "type": "number",
+                      "operation": "gte"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Crítico"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "5617bd30-2985-4ae8-ae37-7d691462d857",
+                    "leftValue": "={{ $json.disco }}",
+                    "rightValue": 85,
+                    "operator": {
+                      "type": "number",
+                      "operation": "gte"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Aviso"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Normal"
+        }
+      },
+      "id": "3546e1b5-da15-4498-ad3a-05645a156dbb",
+      "name": "Nivel de disco",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b14aebc5-b39a-461a-ad1e-a9d40b33ea69",
+              "name": "prioridad",
+              "value": 1,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      },
+      "id": "1bfa2169-dedb-4841-a3af-564c08e9fd69",
+      "name": "Prioridad 1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        880,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b14aebc5-b39a-461a-ad1e-a9d40b33ea69",
+              "name": "prioridad",
+              "value": 2,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      },
+      "id": "33d662c5-2947-4007-a839-22a6acb805d6",
+      "name": "Prioridad 2",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b14aebc5-b39a-461a-ad1e-a9d40b33ea69",
+              "name": "prioridad",
+              "value": 3,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      },
+      "id": "7805c015-46b7-4975-a6ac-2464fbe50325",
+      "name": "Prioridad 3",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        880,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "id": "6d21f62a-fcd4-44db-a0eb-ce46d6937d50",
+      "name": "Volver a unir",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"equipos\": [\n    {\n      \"servicio\": \"web\",\n      \"equipo\": \"Aplicaciones\"\n    },\n    {\n      \"servicio\": \"datos\",\n      \"equipo\": \"Bases de datos\"\n    },\n    {\n      \"servicio\": \"ficheros\",\n      \"equipo\": \"Sistemas\"\n    },\n    {\n      \"servicio\": \"copias\",\n      \"equipo\": \"Sistemas\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "cae02eb0-a2b0-4226-a4db-1007d891e424",
+      "name": "Responsables",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "equipos",
+        "options": {}
+      },
+      "id": "5fdae79e-f068-458a-a40a-5d963356bc34",
+      "name": "Un item por equipo",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        440,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "fieldsToMatchString": "servicio",
+        "joinMode": "enrichInput1",
+        "options": {}
+      },
+      "id": "c74471da-b65e-48cb-adf7-562d43ad96ef",
+      "name": "Añadir responsable",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1320,
+        180
+      ]
+    }
+  ],
+  "connections": {
+    "Al pulsar ejecutar": {
+      "main": [
+        [
+          {
+            "node": "Inventario",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Responsables",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inventario": {
+      "main": [
+        [
+          {
+            "node": "Un item por servidor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Un item por servidor": {
+      "main": [
+        [
+          {
+            "node": "Nivel de disco",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nivel de disco": {
+      "main": [
+        [
+          {
+            "node": "Prioridad 1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prioridad 2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prioridad 3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prioridad 1": {
+      "main": [
+        [
+          {
+            "node": "Volver a unir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prioridad 2": {
+      "main": [
+        [
+          {
+            "node": "Volver a unir",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Prioridad 3": {
+      "main": [
+        [
+          {
+            "node": "Volver a unir",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Responsables": {
+      "main": [
+        [
+          {
+            "node": "Un item por equipo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Volver a unir": {
+      "main": [
+        [
+          {
+            "node": "Añadir responsable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Un item por equipo": {
+      "main": [
+        [
+          {
+            "node": "Añadir responsable",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

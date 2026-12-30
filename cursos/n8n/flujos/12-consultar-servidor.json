@@ -1,0 +1,168 @@
+{
+  "name": "12 - Consultar servidor (subflujo)",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "nombre"
+            }
+          ]
+        }
+      },
+      "id": "cf4d0859-5bd0-4b2d-ae36-bc57e83240ac",
+      "name": "Cuando otro flujo llame",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://127.0.0.1:5678/webhook/practicas/servidores",
+        "options": {
+          "pagination": {
+            "pagination": {
+              "paginationMode": "updateAParameterInEachRequest",
+              "parameters": {
+                "parameters": [
+                  {
+                    "type": "qs",
+                    "name": "pagina",
+                    "value": "={{ $pageCount + 1 }}"
+                  }
+                ]
+              },
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ $response.body.hay_mas === false }}",
+              "limitPagesFetched": true,
+              "maxRequests": 20
+            }
+          },
+          "timeout": 10000
+        }
+      },
+      "id": "61048eb2-e861-487c-af93-562a77cbec23",
+      "name": "Pedir todas las páginas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "servidores",
+        "options": {}
+      },
+      "id": "ccb576ac-9f61-432a-a38f-738985ddd92d",
+      "name": "Un item por servidor",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "79a95ef0-3041-4c38-ace4-3c2d46f14653",
+              "leftValue": "={{ $json.nombre }}",
+              "rightValue": "={{ $('Cuando otro flujo llame').first().json.nombre.trim().toLowerCase() }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9aaab7a7-d0fa-4681-a9f1-459d8615cee8",
+      "name": "Buscar por nombre",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        660,
+        0
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const s = $input.first().json;\nif (!s.nombre) return [{ json: { encontrado: false } }];\nreturn [{ json: {\n  encontrado: true,\n  nombre: s.nombre,\n  servicio: s.servicio,\n  disco: s.disco,\n  nivel: s.disco >= 95 ? 'crítico' : s.disco >= 85 ? 'aviso' : 'normal',\n} }];"
+      },
+      "id": "713eb483-4ab3-4102-a000-16150983262e",
+      "name": "Preparar respuesta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Cuando otro flujo llame": {
+      "main": [
+        [
+          {
+            "node": "Pedir todas las páginas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir todas las páginas": {
+      "main": [
+        [
+          {
+            "node": "Un item por servidor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Un item por servidor": {
+      "main": [
+        [
+          {
+            "node": "Buscar por nombre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar por nombre": {
+      "main": [
+        [
+          {
+            "node": "Preparar respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

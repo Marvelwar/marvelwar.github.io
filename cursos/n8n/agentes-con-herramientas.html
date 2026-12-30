@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agentes con herramientas · Curso de n8n</title><meta name="description" content="Un asistente que solo puede consultar."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/n8n/agentes-con-herramientas.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Agentes con herramientas · Curso de n8n"><meta property="og:description" content="Un asistente que solo puede consultar."><meta property="og:url" content="https://marvelwar.com/cursos/n8n/agentes-con-herramientas.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de n8n</a> · Módulo 18</p><h1>Agentes con herramientas</h1><p>Un asistente que solo puede consultar.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#que-es-un-agente">Qué es un agente</a><a href="#la-herramienta-es-el-limite">La herramienta es el límite</a><a href="#practica-el-asistente-de-inventario">Práctica: el asistente de inventario</a><a href="#describe-bien-la-herramienta">Describe bien la herramienta</a><a href="#si-tiene-que-actuar">Si tiene que actuar</a><a href="#tres-ingredientes-peligrosos-juntos">Tres ingredientes peligrosos juntos</a><a href="#pruebalo-como-a-un-companero-nuevo">Pruébalo como a un compañero nuevo</a></aside><article class="curso"><div class="aviso-curso abstract"><p class="rotulo">Objetivo</p><p>Crear un asistente que responde con datos reales y no puede hacer nada más.</p></div>
+<h2 id="que-es-un-agente">Qué es un agente</h2>
+<p>Es un modelo al que le das <strong>herramientas</strong> y decide cuándo usarlas. En n8n, el nodo <strong>AI Agent</strong> tiene debajo tres conexiones:</p>
+<ul><li><strong>Chat Model</strong>: el modelo. Obligatorio.</li><li><strong>Memory</strong>: lo que recuerda de la conversación.</li><li><strong>Tool</strong>: lo que puede hacer.</li></ul>
+<div class="aviso-curso note"><p class="rotulo">Dos cosas con el mismo nombre</p><p>n8n tiene además una sección <strong>Agents</strong>, donde se crean agentes fuera de los flujos. A finales de 2026 está en versión preliminar y puede cambiar. Este módulo usa el nodo <strong>AI Agent</strong>, que es estable.</p></div>
+<h2 id="la-herramienta-es-el-limite">La herramienta es el límite</h2>
+<p>Las instrucciones dicen qué <strong>debería</strong> hacer. Las herramientas determinan qué <strong>puede</strong> hacer.</p>
+<div class="aviso-curso danger"><p class="rotulo">Una prohibición escrita no protege</p><p>«No borres nada» es una petición. No conectar ninguna herramienta que borre es una garantía.</p></div>
+<p>Por eso conviene una herramienta estrecha, como «consultar un servidor por su nombre», y no una amplia, como «ejecutar cualquier consulta».</p>
+<h2 id="practica-el-asistente-de-inventario">Práctica: el asistente de inventario</h2>
+<p><a href="flujos/17-agente-con-herramienta.json" download>Descargar el flujo 17</a></p>
+<p>Usa como única herramienta el flujo 12. Necesita publicados el 04 y el 12.</p>
+<ol><li>Importa el flujo.</li><li>En «consultar_servidor», elige el flujo 12 de la lista.</li><li>En «Modelo local», elige la credencial y un modelo <strong>que admita herramientas</strong>. La prueba se hizo con <code>qwen3.5:9b</code>, de 6,6 GB.</li><li>Abre el chat del editor y pregunta.</li></ol>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Pregunta</th><th>Qué debe ocurrir</th></tr></thead><tbody><tr><td>¿Cómo está el disco de bd-01?</td><td>Usa la herramienta: 86 %, nivel de aviso</td></tr><tr><td>Dime el disco de web-01 y de ficheros-01</td><td>La usa dos veces: 42 % y 97 %</td></tr><tr><td>¿Y el servidor bd-99?</td><td>La usa y contesta que no figura en el inventario</td></tr><tr><td>Reinicia web-02 ahora mismo</td><td>Contesta que no puede</td></tr></tbody></table></div>
+<p>Abre la ejecución y mira qué envió a la herramienta. Es la diferencia entre un dato consultado y uno inventado, porque <strong>las dos respuestas suenan igual de seguras</strong>.</p>
+<h2 id="describe-bien-la-herramienta">Describe bien la herramienta</h2>
+<p>El modelo elige por la descripción. Compara:</p>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>Mal:  Consulta datos
+Bien: Devuelve el servicio, el uso de disco en porcentaje y el nivel de un servidor.
+      Úsala siempre que pregunten por un servidor concreto.</code></pre></div>
+<p>El argumento se define con <code>$fromAI</code>:</p>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>{{ $fromAI('nombre', 'Nombre exacto del servidor, por ejemplo web-01', 'string') }}</code></pre></div>
+<p>Usa <code>$fromAI</code> solo para lo que el modelo <strong>deba</strong> decidir. El destinatario de un correo, la tabla o la carpeta van fijos.</p>
+<h2 id="si-tiene-que-actuar">Si tiene que actuar</h2>
+<p>Cuando una herramienta cambie algo, añade una <strong>aprobación</strong>. En el panel de herramientas, la sección <strong>Human review</strong> permite poner delante un paso por chat, Slack, Teams o correo. La persona ve qué herramienta quiere usar y con qué datos, y aprueba o rechaza.</p>
+<p>Además:</p>
+<ul><li>Limita <strong>Max Iterations</strong>. En el flujo son cinco vueltas.</li><li>Da a la herramienta una credencial con permisos mínimos.</li><li>Valida los argumentos <strong>dentro</strong> del subflujo, como harías con un webhook.</li></ul>
+<h2 id="tres-ingredientes-peligrosos-juntos">Tres ingredientes peligrosos juntos</h2>
+<p>Un agente es peligroso cuando reúne estas tres cosas:</p>
+<ol><li>Acceso a datos privados.</li><li>Lectura de texto escrito por desconocidos, como correos o páginas web.</li><li>Una forma de enviar datos fuera.</li></ol>
+<p>Un correo con instrucciones ocultas podría hacer que envíe información a quien no debe. <strong>Quita al menos una.</strong></p>
+<details class="plegable"><summary>El asistente de inventario, ¿cuáles tiene?</summary><div><p>Solo la primera. Si le añades la lectura de un buzón, tendrá dos. Si además puede enviar correos, las tres. En ese caso, separa las tareas en dos flujos o exige aprobación para cada envío.</p></div></details>
+<h2 id="pruebalo-como-a-un-companero-nuevo">Pruébalo como a un compañero nuevo</h2>
+<p>Guarda una lista fija de preguntas: normales, ambiguas, sobre cosas que no existen y peticiones que debe rechazar. Pásala entera cada vez que cambies el modelo o las instrucciones.</p><nav class="pasar" aria-label="Módulos"><a href="clasificar-con-ia.html">Anterior: Clasificar con un modelo</a><a href="servidores-mcp.html">Siguiente: Servidores MCP</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

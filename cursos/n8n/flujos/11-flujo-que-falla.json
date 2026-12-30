@@ -1,0 +1,151 @@
+{
+  "name": "11 - Flujo que falla",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "practicas/fallo",
+        "options": {}
+      },
+      "id": "ee12ee0a-33b5-40e6-acfc-db47f1a264da",
+      "name": "Lanzar la prueba",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "ace1b156-03c2-4be2-ada1-c98588084118"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "15fddd71-4b02-484f-a40b-b2304e1b43d4",
+              "name": "servidor",
+              "value": "bd-01",
+              "type": "string"
+            },
+            {
+              "id": "1b70b4ba-d40c-44a1-aca3-35b52e42074f",
+              "name": "disco",
+              "value": 140,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bc6f926c-3d04-4d88-aa65-28efc7efcf2c",
+      "name": "Leer el uso de disco",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "89bd99ea-0b30-49ef-a2de-d5017fd127c3",
+              "leftValue": "={{ $json.disco }}",
+              "rightValue": 100,
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "72ef565d-d7ba-4985-ac46-01beeacaee33",
+      "name": "¿Dato posible?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "d123abef-3d5e-45d7-a19d-072abe0fbb64",
+      "name": "Seguir",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        660,
+        -90
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "=Dato imposible en {{ $json.servidor }}: disco al {{ $json.disco }} %"
+      },
+      "id": "ff6883c5-2e68-4e74-a805-ca8252bd0d65",
+      "name": "Detener con motivo",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        660,
+        90
+      ]
+    }
+  ],
+  "connections": {
+    "Lanzar la prueba": {
+      "main": [
+        [
+          {
+            "node": "Leer el uso de disco",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer el uso de disco": {
+      "main": [
+        [
+          {
+            "node": "¿Dato posible?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Dato posible?": {
+      "main": [
+        [
+          {
+            "node": "Seguir",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Detener con motivo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "name": "06 - Preparar tablas",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "4c56cba2-8864-406c-aa7f-4fe18c58907e",
+      "name": "Al pulsar ejecutar",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "incidencias",
+        "columns": {
+          "column": [
+            {
+              "name": "codigo",
+              "type": "string"
+            },
+            {
+              "name": "equipo",
+              "type": "string"
+            },
+            {
+              "name": "descripcion",
+              "type": "string"
+            },
+            {
+              "name": "prioridad",
+              "type": "string"
+            },
+            {
+              "name": "estado",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      },
+      "id": "579584d6-b221-490d-aea7-02eb1651f107",
+      "name": "Crear la tabla",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "errores",
+        "columns": {
+          "column": [
+            {
+              "name": "flujo",
+              "type": "string"
+            },
+            {
+              "name": "nodo",
+              "type": "string"
+            },
+            {
+              "name": "mensaje",
+              "type": "string"
+            },
+            {
+              "name": "ejecucion",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      },
+      "id": "7ea2431d-95ee-4d3c-a8a9-a2dc846dcab3",
+      "name": "Crear la tabla de errores",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        180
+      ]
+    }
+  ],
+  "connections": {
+    "Al pulsar ejecutar": {
+      "main": [
+        [
+          {
+            "node": "Crear la tabla",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Crear la tabla de errores",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

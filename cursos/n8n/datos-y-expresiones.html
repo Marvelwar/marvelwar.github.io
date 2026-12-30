@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Datos y expresiones · Curso de n8n</title><meta name="description" content="Qué es un item y cómo leer sus campos."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/n8n/datos-y-expresiones.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Datos y expresiones · Curso de n8n"><meta property="og:description" content="Qué es un item y cómo leer sus campos."><meta property="og:url" content="https://marvelwar.com/cursos/n8n/datos-y-expresiones.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de n8n</a> · Módulo 04</p><h1>Datos y expresiones</h1><p>Qué es un item y cómo leer sus campos.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#todo-son-listas-de-items">Todo son listas de items</a><a href="#una-lista-no-es-lo-mismo-que-muchos-items">Una lista no es lo mismo que muchos items</a><a href="#expresiones">Expresiones</a><a href="#cuando-el-dato-puede-faltar">Cuando el dato puede faltar</a><a href="#first-o-item">first() o item</a><a href="#practica-predice-antes-de-ejecutar">Práctica: predice antes de ejecutar</a></aside><article class="curso"><div class="aviso-curso abstract"><p class="rotulo">Objetivo</p><p>Entender qué es un item. Es la idea que más errores evita en n8n.</p></div>
+<h2 id="todo-son-listas-de-items">Todo son listas de items</h2>
+<p>Entre nodo y nodo viaja siempre una <strong>lista</strong>. Cada elemento es un <strong>item</strong>, y sus datos están en <code>json</code>:</p>
+<div class="codigo"><span>json</span><button type="button">Copiar</button><pre tabindex="0"><code>[
+  { &quot;json&quot;: { &quot;nombre&quot;: &quot;web-01&quot;, &quot;disco&quot;: 42 } },
+  { &quot;json&quot;: { &quot;nombre&quot;: &quot;web-02&quot;, &quot;disco&quot;: 91 } }
+]</code></pre></div>
+<p>Los ficheros van aparte, en <code>binary</code>.</p>
+<p>La mayoría de los nodos <strong>se ejecutan una vez por item</strong>. Si a un nodo que envía correos le llegan 200 items, enviará 200 correos. No hace falta un bucle, y tampoco hay quien te pare.</p>
+<div class="aviso-curso danger"><p class="rotulo">Antes de conectar un nodo que actúa</p><p>Mira cuántos items le llegan. El número aparece sobre la conexión después de ejecutar.</p></div>
+<h2 id="una-lista-no-es-lo-mismo-que-muchos-items">Una lista no es lo mismo que muchos items</h2>
+<div class="codigo"><span>json</span><button type="button">Copiar</button><pre tabindex="0"><code>[ { &quot;json&quot;: { &quot;servidores&quot;: [ { &quot;nombre&quot;: &quot;web-01&quot; }, { &quot;nombre&quot;: &quot;web-02&quot; } ] } } ]</code></pre></div>
+<p>Esto es <strong>un solo item</strong> con una lista dentro. El siguiente nodo se ejecutará una vez. Para trabajar con cada servidor hay que separarla con <strong>Split Out</strong>, que verás en el módulo siguiente.</p>
+<h2 id="expresiones">Expresiones</h2>
+<p>Todo lo que va entre <code>{{ }}</code> se calcula. Dentro se escribe JavaScript.</p>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Expresión</th><th>Devuelve</th></tr></thead><tbody><tr><td><code>{{ $json.nombre }}</code></td><td>El campo del item actual</td></tr><tr><td><code>{{ $json[&quot;Uso de disco&quot;] }}</code></td><td>Un campo con espacios</td></tr><tr><td><code>{{ $('Inventario').first().json.fecha }}</code></td><td>El primer item de otro nodo</td></tr><tr><td><code>{{ $('Inventario').item.json.fecha }}</code></td><td>El item de otro nodo del que procede el actual</td></tr><tr><td><code>{{ $now.toISODate() }}</code></td><td>La fecha de hoy, <code>2026-03-02</code></td></tr><tr><td><code>{{ $now.minus({ days: 7 }).toISODate() }}</code></td><td>Hace siete días</td></tr><tr><td><code>{{ $execution.id }}</code></td><td>El número de esta ejecución</td></tr></tbody></table></div>
+<p>Las fechas usan la librería <strong>Luxon</strong> y la zona horaria del flujo.</p>
+<h2 id="cuando-el-dato-puede-faltar">Cuando el dato puede faltar</h2>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>{{ $json.contacto?.telefono ?? 'sin teléfono' }}</code></pre></div>
+<ul><li><code>?.</code> evita el error si <code>contacto</code> no existe.</li><li><code>??</code> pone un valor cuando no hay dato.</li></ul>
+<div class="aviso-curso warning"><p class="rotulo">No tapes los huecos sin pensar</p><p>Un valor por defecto oculta el problema. Úsalo cuando la falta de dato sea normal. Si es un error, deja que el flujo falle o sepáralo con un <strong>If</strong>.</p></div>
+<h2 id="first-o-item">first() o item</h2>
+<p>Es una confusión habitual:</p>
+<ul><li><code>first()</code> devuelve <strong>siempre el mismo</strong>, el primero.</li><li><code>item</code> devuelve el que <strong>corresponde</strong> al actual.</li></ul>
+<p>Si usas <code>first()</code> para poner el nombre en 50 avisos, los 50 llevarán el mismo nombre. No habrá ningún error.</p>
+<h2 id="practica-predice-antes-de-ejecutar">Práctica: predice antes de ejecutar</h2>
+<p>Importa el flujo 02 y no lo ejecutes todavía. El nodo «Inventario» devuelve un objeto con una fecha y ocho servidores.</p>
+<ol><li>¿Cuántos items salen de «Inventario»?</li><li>¿Y de «Un item por servidor»?</li><li>Añade un <strong>Edit Fields</strong> detrás de «Un item por servidor», con un campo <code>texto</code> que diga, para cada uno, <code>web-01: 42 % (2026-03-02)</code>.</li></ol>
+<p><a href="flujos/02-transformar-datos.json" download>Descargar el flujo 02</a></p>
+<details class="plegable"><summary>Solución</summary><div><ol><li><strong>Uno.</strong> Contiene una lista, pero es un item.</li><li><strong>Ocho.</strong></li><li>La fecha no está en el item actual, porque Split Out se queda solo con los campos del servidor. Hay que ir a buscarla:</li></ol>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>{{ $json.nombre }}: {{ $json.disco }} % ({{ $('Inventario').first().json.fecha }})</code></pre></div>
+<p>Aquí <code>first()</code> es correcto: hay un único inventario para todos.</p></div></details><nav class="pasar" aria-label="Módulos"><a href="primer-flujo.html">Anterior: Primer flujo</a><a href="transformar-datos.html">Siguiente: Transformar datos</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

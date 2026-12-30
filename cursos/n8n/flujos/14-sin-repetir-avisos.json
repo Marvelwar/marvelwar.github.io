@@ -1,0 +1,169 @@
+{
+  "name": "14 - Sin repetir avisos",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "practicas/avisos",
+        "responseMode": "lastNode",
+        "responseData": "allEntries",
+        "options": {}
+      },
+      "id": "77ee692e-c993-4ab7-a883-e22e3571d68a",
+      "name": "Lanzar la revisión",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "c1861780-b287-4949-a1fb-b4bb7eb74d18"
+    },
+    {
+      "parameters": {
+        "url": "http://127.0.0.1:5678/webhook/practicas/servidores",
+        "options": {
+          "pagination": {
+            "pagination": {
+              "paginationMode": "updateAParameterInEachRequest",
+              "parameters": {
+                "parameters": [
+                  {
+                    "type": "qs",
+                    "name": "pagina",
+                    "value": "={{ $pageCount + 1 }}"
+                  }
+                ]
+              },
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ $response.body.hay_mas === false }}",
+              "limitPagesFetched": true,
+              "maxRequests": 20
+            }
+          },
+          "timeout": 10000
+        }
+      },
+      "id": "a2c49433-90d8-415e-ae6a-848d382374f0",
+      "name": "Pedir todas las páginas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "servidores",
+        "options": {}
+      },
+      "id": "d656548e-2c79-47fd-a185-7663cfb387e5",
+      "name": "Un item por servidor",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "5617bd30-2985-4ae8-ae37-7d691462d857",
+              "leftValue": "={{ $json.disco }}",
+              "rightValue": 85,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3905bdeb-cf08-4575-a091-a0eb55319fb6",
+      "name": "Solo los llenos",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $json.nombre }}|{{ $now.toISODate() }}",
+        "options": {}
+      },
+      "id": "f0876c7f-54cf-419b-ae1f-ada70c75056e",
+      "name": "Solo los nuevos de hoy",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "alwaysOutputData": true
+    }
+  ],
+  "connections": {
+    "Lanzar la revisión": {
+      "main": [
+        [
+          {
+            "node": "Pedir todas las páginas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir todas las páginas": {
+      "main": [
+        [
+          {
+            "node": "Un item por servidor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Un item por servidor": {
+      "main": [
+        [
+          {
+            "node": "Solo los llenos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Solo los llenos": {
+      "main": [
+        [
+          {
+            "node": "Solo los nuevos de hoy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Madrid"
+  }
+}

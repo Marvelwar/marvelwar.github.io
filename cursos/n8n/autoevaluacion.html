@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Autoevaluación · Curso de n8n</title><meta name="description" content="Preguntas por nivel, con soluciones."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/n8n/autoevaluacion.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Autoevaluación · Curso de n8n"><meta property="og:description" content="Preguntas por nivel, con soluciones."><meta property="og:url" content="https://marvelwar.com/cursos/n8n/autoevaluacion.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de n8n</a></p><h1>Autoevaluación</h1><p>Preguntas por nivel, con soluciones.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#fundamentos">Fundamentos</a><a href="#conectar">Conectar</a><a href="#flujos-fiables">Flujos fiables</a><a href="#inteligencia-artificial">Inteligencia artificial</a><a href="#produccion">Producción</a></aside><article class="curso"><p>Contesta antes de abrir la solución. Si fallas dos en un nivel, repasa sus módulos.</p>
+<h2 id="fundamentos">Fundamentos</h2>
+<p><strong>1.</strong> Un nodo de correo recibe 200 items. ¿Cuántos correos envía?</p>
+<details class="plegable"><summary>Solución</summary><div><p><strong>200.</strong> La mayoría de los nodos se ejecutan una vez por item. Módulo 4.</p></div></details>
+<p><strong>2.</strong> Has corregido un flujo publicado y sigue fallando igual. ¿Qué falta?</p>
+<details class="plegable"><summary>Solución</summary><div><p><strong>Publicar.</strong> Producción usa la última versión publicada, no el borrador. Módulo 3.</p></div></details>
+<p><strong>3.</strong> Entran ocho items en un Merge con <strong>Keep Matches</strong> y salen seis. ¿Es un error?</p>
+<details class="plegable"><summary>Solución</summary><div><p>No es un fallo del nodo: dos items no tenían pareja y se han descartado. Decide si era lo que querías o si debías usar <strong>Enrich Input 1</strong>. Módulo 6.</p></div></details>
+<h2 id="conectar">Conectar</h2>
+<p><strong>4.</strong> Una API devuelve 50 resultados y ningún error, pero esperabas unos 300. ¿Qué miras?</p>
+<details class="plegable"><summary>Solución</summary><div><p>La <strong>paginación</strong>. Solo has recibido la primera página. Módulo 7.</p></div></details>
+<p><strong>5.</strong> ¿Activarías el reintento automático en una petición que crea un pago?</p>
+<details class="plegable"><summary>Solución</summary><div><p>Solo si el otro sistema admite una <strong>clave de idempotencia</strong>. La primera petición pudo llegar aunque no recibieras la respuesta. Módulos 7 y 15.</p></div></details>
+<p><strong>6.</strong> Un webhook funcionaba ayer con el editor abierto y hoy da 404. ¿Por qué?</p>
+<details class="plegable"><summary>Solución</summary><div><p>Se está usando la dirección de <strong>pruebas</strong> (<code>/webhook-test/</code>) o el flujo no está publicado. Módulo 9.</p></div></details>
+<p><strong>7.</strong> Programas un flujo a las 8:00 y se ejecuta a las 14:00. ¿Qué ha pasado?</p>
+<details class="plegable"><summary>Solución</summary><div><p>No hay zona horaria configurada y n8n usa la de Nueva York. Módulo 11.</p></div></details>
+<h2 id="flujos-fiables">Flujos fiables</h2>
+<p><strong>8.</strong> ¿Qué tiene de malo la opción <strong>Continue</strong> en On Error?</p>
+<details class="plegable"><summary>Solución</summary><div><p>Que oculta el fallo: el flujo termina en verde. Usa la <strong>salida de error</strong> para separar los items que fallan. Módulo 13.</p></div></details>
+<p><strong>9.</strong> Para no repetir avisos, usas como clave el nombre del servidor. ¿Qué ocurre?</p>
+<details class="plegable"><summary>Solución</summary><div><p>Avisará <strong>una vez</strong> y no volverá a hacerlo. Añade la fecha o el identificador del problema. Módulo 15.</p></div></details>
+<p><strong>10.</strong> Nadie contesta a una petición de aprobación. ¿Qué debe hacer el flujo?</p>
+<details class="plegable"><summary>Solución</summary><div><p><strong>Nada</strong>, y dejar constancia. El silencio no es un sí. Módulo 16.</p></div></details>
+<h2 id="inteligencia-artificial">Inteligencia artificial</h2>
+<p><strong>11.</strong> Le indicas a un agente «no borres nunca nada», pero tiene una herramienta que borra. ¿Está protegido?</p>
+<details class="plegable"><summary>Solución</summary><div><p><strong>No.</strong> Es una petición, no un límite. Quita la herramienta o exige aprobación. Módulo 18.</p></div></details>
+<p><strong>12.</strong> ¿Cómo sabes si una respuesta del agente procede de la herramienta o es inventada?</p>
+<details class="plegable"><summary>Solución</summary><div><p>Mirando en la <strong>ejecución</strong> si la llamó, con qué datos y qué recibió. Por el texto no se distingue. Módulo 18.</p></div></details>
+<h2 id="produccion">Producción</h2>
+<p><strong>13.</strong> Tienes copia de la base de datos, pero no de la clave de cifrado. ¿Qué recuperas?</p>
+<details class="plegable"><summary>Solución</summary><div><p>Flujos, usuarios y tablas. <strong>Ninguna credencial.</strong> Módulo 22.</p></div></details>
+<p><strong>14.</strong> Tras actualizar, algo falla. ¿Basta con poner la versión anterior?</p>
+<details class="plegable"><summary>Solución</summary><div><p>No. La versión nueva ha modificado la base de datos. Hay que <strong>restaurar la copia</strong> previa. Módulo 22.</p></div></details>
+<p><strong>15.</strong> El editor va lento por culpa de un flujo que descarga 500 MB. ¿Montas el modo cola?</p>
+<details class="plegable"><summary>Solución</summary><div><p>Primero arregla ese flujo: pide menos datos o trabaja por lotes. El modo cola reparte la carga, no la reduce. Módulo 23.</p></div></details><nav class="pasar" aria-label="Módulos"><a href="glosario.html">Anterior: Glosario</a><a href="proyecto-final.html">Siguiente: Proyecto final</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

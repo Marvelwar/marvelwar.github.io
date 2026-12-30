@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Evitar duplicados · Curso de n8n</title><meta name="description" content="Que ejecutar dos veces no haga daño."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/n8n/evitar-duplicados.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Evitar duplicados · Curso de n8n"><meta property="og:description" content="Que ejecutar dos veces no haga daño."><meta property="og:url" content="https://marvelwar.com/cursos/n8n/evitar-duplicados.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de n8n</a> · Módulo 15</p><h1>Evitar duplicados</h1><p>Que ejecutar dos veces no haga daño.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#pasara">Pasará</a><a href="#cuatro-formas">Cuatro formas</a><a href="#elige-bien-la-clave">Elige bien la clave</a><a href="#practica-un-aviso-al-dia">Práctica: un aviso al día</a><a href="#el-momento-de-apuntarlo">El momento de apuntarlo</a><a href="#practica-piensa-la-clave">Práctica: piensa la clave</a></aside><article class="curso"><div class="aviso-curso abstract"><p class="rotulo">Objetivo</p><p>Conseguir que ejecutar dos veces lo mismo no cause daño.</p></div>
+<h2 id="pasara">Pasará</h2>
+<p>Un flujo se ejecuta dos veces porque alguien pulsa el botón, porque un servicio repite el aviso al no recibir respuesta, porque reintentas tras un fallo o porque dos horarios se solapan.</p>
+<p>No se trata de evitarlo, sino de que <strong>dé igual</strong>. Eso se llama <strong>idempotencia</strong>.</p>
+<h2 id="cuatro-formas">Cuatro formas</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Técnica</th><th>Cómo</th><th>Para</th></tr></thead><tbody><tr><td>Identificador y <strong>Upsert</strong></td><td>Actualiza si ya existe</td><td>Guardar registros</td></tr><tr><td><strong>Remove Duplicates</strong> entre ejecuciones</td><td>Recuerda lo ya visto</td><td>Avisos y novedades</td></tr><tr><td>Clave de idempotencia</td><td>La envías y el otro sistema descarta repetidos</td><td>Pagos y altas externas</td></tr><tr><td>Comprobar antes de actuar</td><td>Consulta el estado y decide</td><td>Cambios en sistemas</td></tr></tbody></table></div>
+<p>La primera ya la usas en el flujo 07.</p>
+<h2 id="elige-bien-la-clave">Elige bien la clave</h2>
+<p>La clave responde a «¿cuándo son <strong>el mismo</strong>?». Elegirla mal es el fallo habitual:</p>
+<ul><li><strong>Demasiado amplia</strong>: con el nombre del servidor, avisarías una vez en la vida.</li><li><strong>Demasiado estrecha</strong>: con nombre y porcentaje, avisarías cada vez que cambie un punto.</li><li><strong>Adecuada</strong>: nombre y fecha. Un aviso por servidor y día.</li></ul>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>{{ $json.nombre }}|{{ $now.toISODate() }}</code></pre></div>
+<h2 id="practica-un-aviso-al-dia">Práctica: un aviso al día</h2>
+<p><a href="flujos/14-sin-repetir-avisos.json" download>Descargar el flujo 14</a></p>
+<p>Necesita publicado el flujo 04. Publícalo y llámalo dos veces seguidas:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>curl http://127.0.0.1:5678/webhook/practicas/avisos</code></pre></div>
+<ul><li><strong>Primera</strong>: devuelve cuatro servidores.</li><li><strong>Segunda</strong>: devuelve <code>[{}]</code>. No hay nada nuevo.</li></ul>
+<p>El nodo es <strong>Remove Duplicates</strong> con la operación <strong>Remove Items Processed in Previous Executions</strong>. Mañana la fecha será otra y volverá a avisar.</p>
+<p>El objeto vacío aparece porque el nodo tiene <strong>Always Output Data</strong>. Sin esa opción, la rama se detendría y quien llama no recibiría respuesta.</p>
+<div class="aviso-curso warning"><p class="rotulo">La memoria tiene un tamaño</p><p>El nodo recuerda un número limitado de valores, que se ajusta en <strong>History Size</strong>. Si procesas más entre dos repeticiones, los antiguos se olvidan y vuelven a pasar. Para no depender de eso, guarda los identificadores en una tabla.</p></div>
+<h2 id="el-momento-de-apuntarlo">El momento de apuntarlo</h2>
+<p>El orden importa:</p>
+<ul><li><strong>Apuntar y luego enviar</strong>: si el envío falla, nunca se avisará.</li><li><strong>Enviar y luego apuntar</strong>: si falla al apuntar, se avisará dos veces.</li></ul>
+<p>Ninguno es perfecto. Decide qué es peor en tu caso. Con avisos, suele ser preferible repetir. Con pagos, no: ahí hace falta una clave de idempotencia en el sistema que cobra.</p>
+<details class="plegable"><summary>¿Cuál de los dos hace el flujo 14?</summary><div><p><strong>Apuntar primero.</strong> Remove Duplicates anota el valor cuando el item pasa por él, antes de cualquier envío posterior. Si detrás pones un correo y falla, ese servidor no volverá a avisar hoy.</p>
+<p>Mejora: guarda en una tabla los avisos enviados, consulta antes con <strong>If Row Does Not Exist</strong> y anota <strong>después</strong> del envío correcto.</p></div></details>
+<h2 id="practica-piensa-la-clave">Práctica: piensa la clave</h2>
+<p>¿Qué clave usarías en cada caso?</p>
+<ol><li>Factura recibida por correo.</li><li>Recordatorio semanal a quien no ha entregado un informe.</li><li>Alta de un empleado en una aplicación.</li></ol>
+<details class="plegable"><summary>Solución</summary><div><ol><li>Emisor y número de factura. El identificador del mensaje no sirve: pueden reenviarla.</li><li>Persona, informe y número de semana.</li><li>El identificador de empleado. El nombre no: hay personas que se llaman igual.</li></ol></div></details><nav class="pasar" aria-label="Módulos"><a href="subflujos-y-bucles.html">Anterior: Subflujos y bucles</a><a href="esperas-y-aprobaciones.html">Siguiente: Esperas y aprobaciones</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

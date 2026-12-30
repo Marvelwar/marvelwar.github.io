@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Servidores MCP · Curso de n8n</title><meta name="description" content="Ofrecer tus flujos a otros asistentes."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/n8n/servidores-mcp.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Servidores MCP · Curso de n8n"><meta property="og:description" content="Ofrecer tus flujos a otros asistentes."><meta property="og:url" content="https://marvelwar.com/cursos/n8n/servidores-mcp.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de n8n</a> · Módulo 19</p><h1>Servidores MCP</h1><p>Ofrecer tus flujos a otros asistentes.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#que-es-mcp">Qué es MCP</a><a href="#tres-maneras-de-ofrecer-herramientas">Tres maneras de ofrecer herramientas</a><a href="#practica-el-inventario-como-herramienta">Práctica: el inventario, como herramienta</a><a href="#conectar-un-cliente">Conectar un cliente</a><a href="#antes-de-publicarlo">Antes de publicarlo</a></aside><article class="curso"><div class="aviso-curso abstract"><p class="rotulo">Objetivo</p><p>Ofrecer un flujo de n8n como herramienta para otros asistentes, con control de acceso.</p></div>
+<h2 id="que-es-mcp">Qué es MCP</h2>
+<p><strong>Model Context Protocol</strong> es un estándar para que un asistente use herramientas externas. n8n puede estar en los dos lados:</p>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Papel</th><th>Con qué</th><th>Ejemplo</th></tr></thead><tbody><tr><td><strong>Cliente</strong></td><td><strong>MCP Client Tool</strong>, en un agente</td><td>Tu agente usa herramientas de otro sistema</td></tr><tr><td><strong>Servidor</strong></td><td><strong>MCP Server Trigger</strong> y otras opciones</td><td>Claude o Copilot usan tus flujos</td></tr></tbody></table></div>
+<h2 id="tres-maneras-de-ofrecer-herramientas">Tres maneras de ofrecer herramientas</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th>Opción</th><th>Qué expone</th><th>Estado a finales de 2026</th></tr></thead><tbody><tr><td><strong>MCP Server Trigger</strong></td><td>Las herramientas conectadas a un flujo</td><td>Estable</td></tr><tr><td><strong>Servidor MCP propio</strong>, en la pestaña MCP</td><td>Flujos, agentes y nodos, con usuarios de n8n y registro de llamadas</td><td>Preliminar, desde la versión 3.6</td></tr><tr><td><strong>Servidor de la instancia</strong></td><td>Crear y modificar flujos</td><td>Muy amplio</td></tr></tbody></table></div>
+<p>El tercero deja que un asistente <strong>construya y cambie</strong> tus flujos. Es útil para desarrollar. No lo actives en producción sin pensarlo.</p>
+<h2 id="practica-el-inventario-como-herramienta">Práctica: el inventario, como herramienta</h2>
+<p><a href="flujos/18-servidor-mcp.json" download>Descargar el flujo 18</a></p>
+<p>Necesita publicados los flujos 04 y 12.</p>
+<ol><li>Genera una clave con <code>openssl rand -hex 24</code>.</li><li>Crea una credencial de tipo <strong>Bearer Auth</strong> con ese valor.</li><li>Importa el flujo 18. Elige la credencial en «Servidor MCP» y el flujo 12 en «consultar_servidor».</li><li>Publica.</li></ol>
+<p>La dirección es <code>http://127.0.0.1:5678/mcp/inventario</code>. Primero comprueba que rechaza a quien no tiene la clave:</p>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>curl -i -X POST http://127.0.0.1:5678/mcp/inventario \
+  -H &quot;Content-Type: application/json&quot; \
+  -H &quot;Accept: application/json, text/event-stream&quot; \
+  -d '{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/list&quot;}'</code></pre></div>
+<p>Debe responder <strong>403</strong>.</p>
+<h2 id="conectar-un-cliente">Conectar un cliente</h2>
+<p>Con Claude Code, dejando la clave en una variable de entorno. El fichero <code>.mcp.json</code> del proyecto queda así:</p>
+<div class="codigo"><span>json</span><button type="button">Copiar</button><pre tabindex="0"><code>{
+  &quot;mcpServers&quot;: {
+    &quot;inventario&quot;: {
+      &quot;type&quot;: &quot;http&quot;,
+      &quot;url&quot;: &quot;http://127.0.0.1:5678/mcp/inventario&quot;,
+      &quot;headers&quot;: { &quot;Authorization&quot;: &quot;Bearer ${CLAVE_MCP}&quot; }
+    }
+  }
+}</code></pre></div>
+<p>Pregunta «¿Cómo está el disco de bd-01?». El cliente verá una sola herramienta, <code>consultar_servidor</code>, y recibirá:</p>
+<div class="codigo"><span>json</span><button type="button">Copiar</button><pre tabindex="0"><code>{ &quot;encontrado&quot;: true, &quot;nombre&quot;: &quot;bd-01&quot;, &quot;servicio&quot;: &quot;datos&quot;, &quot;disco&quot;: 86, &quot;nivel&quot;: &quot;aviso&quot; }</code></pre></div>
+<div class="aviso-curso note"><p class="rotulo">Qué se ha probado</p><p>El rechazo de una clave incorrecta, la lista de herramientas y la llamada se han comprobado contra n8n 3.7.6 siguiendo el protocolo. La configuración de cada cliente puede cambiar: consulta su documentación.</p></div>
+<h2 id="antes-de-publicarlo">Antes de publicarlo</h2>
+<ul><li><strong>Autenticación siempre.</strong> Sin ella, cualquiera que llegue a la dirección puede usar la herramienta.</li><li><strong>Pocas herramientas y estrechas.</strong> Cada una ocupa contexto del asistente y amplía lo que puede salir mal.</li><li><strong>Empieza por solo lectura.</strong></li><li><strong>Valida la entrada</strong> en el subflujo. Quien llama es un modelo: puede enviar cualquier cosa.</li><li><strong>HTTPS</strong> en cuanto salga de tu equipo.</li></ul>
+<details class="plegable"><summary>¿Herramienta directa o servidor MCP?</summary><div><p>Si el agente está en n8n, conecta la herramienta directamente: menos piezas y más control. El servidor MCP tiene sentido cuando el asistente está <strong>fuera</strong> o cuando varios comparten las mismas herramientas.</p></div></details><nav class="pasar" aria-label="Módulos"><a href="agentes-con-herramientas.html">Anterior: Agentes con herramientas</a><a href="instalacion-de-produccion.html">Siguiente: Instalación de producción</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

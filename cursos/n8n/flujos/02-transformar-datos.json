@@ -1,0 +1,189 @@
+{
+  "name": "02 - Transformar datos",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "af585acd-43be-43c6-addd-da53cc5c0302",
+      "name": "Al pulsar ejecutar",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"fecha\": \"2026-03-02\",\n  \"servidores\": [\n    {\n      \"nombre\": \"web-01\",\n      \"servicio\": \"web\",\n      \"disco\": 42,\n      \"activo\": true\n    },\n    {\n      \"nombre\": \"web-02\",\n      \"servicio\": \"web\",\n      \"disco\": 91,\n      \"activo\": true\n    },\n    {\n      \"nombre\": \"bd-01\",\n      \"servicio\": \"datos\",\n      \"disco\": 86,\n      \"activo\": true\n    },\n    {\n      \"nombre\": \"bd-02\",\n      \"servicio\": \"datos\",\n      \"disco\": 63,\n      \"activo\": true\n    },\n    {\n      \"nombre\": \"ficheros-01\",\n      \"servicio\": \"ficheros\",\n      \"disco\": 97,\n      \"activo\": true\n    },\n    {\n      \"nombre\": \"correo-01\",\n      \"servicio\": \"correo\",\n      \"disco\": 55,\n      \"activo\": false\n    },\n    {\n      \"nombre\": \"copias-01\",\n      \"servicio\": \"copias\",\n      \"disco\": 88,\n      \"activo\": true\n    },\n    {\n      \"nombre\": \"monitor-01\",\n      \"servicio\": \"gestion\",\n      \"disco\": 34,\n      \"activo\": true\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "b3b0fecb-219f-4486-a644-af5b299b6691",
+      "name": "Inventario",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "servidores",
+        "options": {}
+      },
+      "id": "70b64e05-be07-4034-ad1e-1b90e7d9649c",
+      "name": "Un item por servidor",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "3b4377d9-b77b-4ce3-a7f1-47ad342ba074",
+              "leftValue": "={{ $json.activo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "5617bd30-2985-4ae8-ae37-7d691462d857",
+              "leftValue": "={{ $json.disco }}",
+              "rightValue": 85,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "59714af6-9536-4a68-aaeb-55bb3932dafe",
+      "name": "Solo activos y llenos",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        660,
+        -90
+      ]
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "disco",
+              "order": "descending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d6d86dd7-ea39-4e6d-af17-3670391c65fd",
+      "name": "De más a menos lleno",
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        880,
+        -90
+      ]
+    },
+    {
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "aggregation": "count",
+              "field": "nombre"
+            },
+            {
+              "aggregation": "max",
+              "field": "disco"
+            }
+          ]
+        },
+        "fieldsToSplitBy": "servicio",
+        "options": {}
+      },
+      "id": "aa33934b-8317-42f6-a1e3-4196d2512179",
+      "name": "Resumen por servicio",
+      "type": "n8n-nodes-base.summarize",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        90
+      ]
+    }
+  ],
+  "connections": {
+    "Al pulsar ejecutar": {
+      "main": [
+        [
+          {
+            "node": "Inventario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inventario": {
+      "main": [
+        [
+          {
+            "node": "Un item por servidor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Un item por servidor": {
+      "main": [
+        [
+          {
+            "node": "Solo activos y llenos",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Resumen por servicio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Solo activos y llenos": {
+      "main": [
+        [
+          {
+            "node": "De más a menos lleno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

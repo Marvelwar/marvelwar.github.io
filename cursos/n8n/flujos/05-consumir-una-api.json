@@ -1,0 +1,159 @@
+{
+  "name": "05 - Consumir una API",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "2d678c8c-b581-4ab6-acda-5e2df268c31a",
+      "name": "Al pulsar ejecutar",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://127.0.0.1:5678/webhook/practicas/servidores",
+        "options": {
+          "pagination": {
+            "pagination": {
+              "paginationMode": "updateAParameterInEachRequest",
+              "parameters": {
+                "parameters": [
+                  {
+                    "type": "qs",
+                    "name": "pagina",
+                    "value": "={{ $pageCount + 1 }}"
+                  }
+                ]
+              },
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ $response.body.hay_mas === false }}",
+              "limitPagesFetched": true,
+              "maxRequests": 20
+            }
+          },
+          "timeout": 10000
+        }
+      },
+      "id": "ac74995c-852f-4f75-a39c-c921b4b1eb82",
+      "name": "Pedir todas las páginas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "servidores",
+        "options": {}
+      },
+      "id": "57e085a4-9f15-42d5-a7cb-dbd533c4be8a",
+      "name": "Un item por servidor",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "5617bd30-2985-4ae8-ae37-7d691462d857",
+              "leftValue": "={{ $json.disco }}",
+              "rightValue": 85,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fed480c0-0ad4-4cbc-acea-3c22c89e9301",
+      "name": "Solo los llenos",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://127.0.0.1:5678/webhook/practicas/inestable",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "125b409a-48e6-4440-ab6d-7ad73870e2c7",
+      "name": "Llamar al servicio inestable",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        180
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    }
+  ],
+  "connections": {
+    "Al pulsar ejecutar": {
+      "main": [
+        [
+          {
+            "node": "Pedir todas las páginas",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Llamar al servicio inestable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir todas las páginas": {
+      "main": [
+        [
+          {
+            "node": "Un item por servidor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Un item por servidor": {
+      "main": [
+        [
+          {
+            "node": "Solo los llenos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,170 @@
+{
+  "name": "09 - Revisión diaria",
+  "nodes": [
+    {
+      "parameters": {
+        "misfirePolicy": "coalesce",
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "ecfcbf10-0631-428c-a1bf-865b5de542e7",
+      "name": "Laborables a las 8",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://127.0.0.1:5678/webhook/practicas/servidores",
+        "options": {
+          "pagination": {
+            "pagination": {
+              "paginationMode": "updateAParameterInEachRequest",
+              "parameters": {
+                "parameters": [
+                  {
+                    "type": "qs",
+                    "name": "pagina",
+                    "value": "={{ $pageCount + 1 }}"
+                  }
+                ]
+              },
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ $response.body.hay_mas === false }}",
+              "limitPagesFetched": true,
+              "maxRequests": 20
+            }
+          },
+          "timeout": 10000
+        }
+      },
+      "id": "524cabba-f57d-4e6b-a2c4-a5d929aefe3b",
+      "name": "Pedir todas las páginas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "servidores",
+        "options": {}
+      },
+      "id": "1a546046-c29d-4e85-a3c6-9ff9a6bf718d",
+      "name": "Un item por servidor",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "5617bd30-2985-4ae8-ae37-7d691462d857",
+              "leftValue": "={{ $json.disco }}",
+              "rightValue": 85,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7e658928-6e63-4f5d-afec-0cdd542f591c",
+      "name": "Solo los llenos",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const llenos = $input.all().map(i => i.json);\nconst lineas = llenos\n  .sort((a, b) => b.disco - a.disco)\n  .map(s => `- ${s.nombre} (${s.servicio}): ${s.disco} %`);\nreturn [{ json: {\n  asunto: `${llenos.length} servidores con el disco por encima del 85 %`,\n  texto: lineas.join('\\n'),\n} }];"
+      },
+      "id": "5fec754f-d1ac-47f7-a5d2-9844ed3db214",
+      "name": "Redactar informe",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Laborables a las 8": {
+      "main": [
+        [
+          {
+            "node": "Pedir todas las páginas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir todas las páginas": {
+      "main": [
+        [
+          {
+            "node": "Un item por servidor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Un item por servidor": {
+      "main": [
+        [
+          {
+            "node": "Solo los llenos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Solo los llenos": {
+      "main": [
+        [
+          {
+            "node": "Redactar informe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Madrid"
+  }
+}

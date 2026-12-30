@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Instalación de producción · Curso de n8n</title><meta name="description" content="PostgreSQL, proxy inverso y clave de cifrado."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/n8n/instalacion-de-produccion.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Instalación de producción · Curso de n8n"><meta property="og:description" content="PostgreSQL, proxy inverso y clave de cifrado."><meta property="og:url" content="https://marvelwar.com/cursos/n8n/instalacion-de-produccion.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de n8n</a> · Módulo 20</p><h1>Instalación de producción</h1><p>PostgreSQL, proxy inverso y clave de cifrado.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#que-cambia">Qué cambia</a><a href="#las-claves-en-ficheros">Las claves, en ficheros</a><a href="#el-fichero">El fichero</a><a href="#el-proxy-inverso">El proxy inverso</a><a href="#comprobaciones">Comprobaciones</a><a href="#practica-revisa-antes-de-abrir">Práctica: revisa antes de abrir</a></aside><article class="curso"><div class="aviso-curso abstract"><p class="rotulo">Objetivo</p><p>Pasar de las prácticas a una instalación que aguante, con base de datos, HTTPS y claves fuera del fichero.</p></div>
+<h2 id="que-cambia">Qué cambia</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th></th><th>Prácticas</th><th>Producción</th></tr></thead><tbody><tr><td>Base de datos</td><td>SQLite, en un fichero</td><td>PostgreSQL</td></tr><tr><td>Acceso</td><td>Solo tu equipo</td><td>HTTPS, detrás de un proxy inverso</td></tr><tr><td>Claves</td><td>Las genera n8n</td><td>Las generas tú y las guardas aparte</td></tr><tr><td>Copias</td><td>Ninguna</td><td>Diarias y probadas</td></tr><tr><td>Versión</td><td>Fija</td><td>Fija, con plan de actualización</td></tr></tbody></table></div>
+<h2 id="las-claves-en-ficheros">Las claves, en ficheros</h2>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>mkdir -m 700 secretos</code></pre></div>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>openssl rand -hex 32 | tr -d '\n' &gt; secretos/clave_bd</code></pre></div>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>openssl rand -hex 32 | tr -d '\n' &gt; secretos/clave_cifrado</code></pre></div>
+<p>La carpeta solo la abre su propietario. Los ficheros deben poder leerse desde el contenedor, que usa otro usuario: <code>chmod 644 secretos/*</code>.</p>
+<div class="aviso-curso danger"><p class="rotulo">Guarda ahora la clave de cifrado</p><p>Cópiala en un gestor de contraseñas, <strong>fuera del servidor</strong>. Si la pierdes, pierdes todas las credenciales. No la cambies después: n8n no arranca con una clave distinta.</p></div>
+<h2 id="el-fichero">El fichero</h2>
+<div class="codigo"><span>yaml</span><button type="button">Copiar</button><pre tabindex="0"><code>services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: n8n
+      POSTGRES_DB: n8n
+      POSTGRES_PASSWORD_FILE: /run/secrets/clave_bd
+    secrets:
+      - clave_bd
+    volumes:
+      - datos_bd:/var/lib/postgresql/data
+    healthcheck:
+      test: [&quot;CMD-SHELL&quot;, &quot;pg_isready -U n8n -d n8n&quot;]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  n8n:
+    image: n8nio/n8n:3.7.6
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - &quot;127.0.0.1:5678:5678&quot;
+    environment:
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_HOST: postgres
+      DB_POSTGRESDB_DATABASE: n8n
+      DB_POSTGRESDB_USER: n8n
+      DB_POSTGRESDB_PASSWORD_FILE: /run/secrets/clave_bd
+      N8N_ENCRYPTION_KEY_FILE: /run/secrets/clave_cifrado
+      N8N_HOST: n8n.example.com
+      N8N_EDITOR_BASE_URL: https://n8n.example.com/
+      N8N_WEBHOOK_URL: https://n8n.example.com/
+      N8N_PROXY_HOPS: &quot;1&quot;
+      GENERIC_TIMEZONE: Europe/Madrid
+      TZ: Europe/Madrid
+      EXECUTIONS_DATA_MAX_AGE: &quot;168&quot;
+    secrets:
+      - clave_bd
+      - clave_cifrado
+    volumes:
+      - datos_n8n:/home/node/.n8n
+
+secrets:
+  clave_bd:
+    file: ./secretos/clave_bd
+  clave_cifrado:
+    file: ./secretos/clave_cifrado
+
+volumes:
+  datos_bd:
+  datos_n8n:</code></pre></div>
+<p>Fíjate en tres cosas:</p>
+<ul><li>PostgreSQL <strong>no publica ningún puerto</strong>. Solo n8n llega a él.</li><li>n8n escucha en <code>127.0.0.1</code>. Desde fuera se entra por el proxy.</li><li><code>N8N_WEBHOOK_URL</code> es la dirección que verán otros sistemas. Sin ella, n8n mostraría <code>localhost</code>. En guías antiguas se llama <code>WEBHOOK_URL</code>, un nombre en desuso.</li></ul>
+<h2 id="el-proxy-inverso">El proxy inverso</h2>
+<p>Con <strong>Caddy</strong> instalado en el servidor, esto basta. Obtiene y renueva el certificado solo:</p>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>n8n.example.com {
+    reverse_proxy 127.0.0.1:5678
+}</code></pre></div>
+<p>Con otro proxy, comprueba que admite <strong>WebSocket</strong> y que envía las cabeceras <code>X-Forwarded-*</code>. <code>N8N_PROXY_HOPS</code> indica cuántos proxies hay delante.</p>
+<div class="aviso-curso warning"><p class="rotulo">Separa el editor de los webhooks</p><p>Los webhooks quizá tengan que ser públicos. El editor, no. Limita en el proxy o en el cortafuegos el acceso al editor a tu red o a la VPN, y deja abiertas solo las rutas que otros necesitan: <code>/webhook/</code>, <code>/webhook-waiting/</code>, <code>/form/</code> y <code>/form-waiting/</code>.</p></div>
+<h2 id="comprobaciones">Comprobaciones</h2>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>docker compose up -d --wait</code></pre></div>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>curl http://127.0.0.1:5678/healthz/readiness</code></pre></div>
+<ol><li>Responde <code>ok</code>: la base de datos está conectada y preparada.</li><li><code>https://n8n.example.com</code> abre sin avisos de certificado.</li><li>Desde otro equipo, el puerto 5678 <strong>no</strong> responde.</li><li>Un webhook muestra una dirección con tu dominio.</li><li>Has creado la cuenta de propietario antes de abrir el acceso.</li></ol>
+<div class="aviso-curso note"><p class="rotulo">Qué se ha probado</p><p>El fichero, el arranque con PostgreSQL y las claves en ficheros se han comprobado en un equipo Linux. El dominio, el certificado y Caddy dependen de tu servidor y no forman parte de la prueba.</p></div>
+<h2 id="practica-revisa-antes-de-abrir">Práctica: revisa antes de abrir</h2>
+<p>Haz un <code>docker compose config</code> y busca cualquier clave a la vista. ¿Qué debe aparecer?</p>
+<details class="plegable"><summary>Solución</summary><div><p>Solo las <strong>rutas</strong> de los ficheros, nunca los valores. Si ves una clave en claro, está escrita en el <code>compose.yaml</code> o en <code>.env</code>. Pásala a un fichero de <code>secretos</code> y, si el proyecto está en git, añade esa carpeta a <code>.gitignore</code>.</p></div></details><nav class="pasar" aria-label="Módulos"><a href="servidores-mcp.html">Anterior: Servidores MCP</a><a href="seguridad.html">Siguiente: Seguridad</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

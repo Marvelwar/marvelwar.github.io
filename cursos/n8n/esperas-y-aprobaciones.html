@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Esperas y aprobaciones · Curso de n8n</title><meta name="description" content="Una persona decide antes de actuar."><meta name="theme-color" content="#eef2fb">
+<link rel="canonical" href="https://marvelwar.com/cursos/n8n/esperas-y-aprobaciones.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Marvelwar"><meta property="og:title" content="Esperas y aprobaciones · Curso de n8n"><meta property="og:description" content="Una persona decide antes de actuar."><meta property="og:url" content="https://marvelwar.com/cursos/n8n/esperas-y-aprobaciones.html">
+<link rel="icon" type="image/svg+xml" href="../../icono.svg"><link rel="stylesheet" href="../../estilo.css"></head><body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><nav aria-label="Principal"><a class="marca" href="../../index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 30 23 16 30 2 23Z" fill="var(--logo)"/><path d="M16 9 30 16 16 23 2 16Z" fill="var(--p3)"/><path d="M16 2 30 9 16 16 2 9Z" fill="var(--a2)"/></svg>Marvelwar</a><a href="../../index.html#areas">Áreas</a><a href="../../index.html#guias">Guías</a><a href="../../index.html#metodo">Método</a><a href="../../index.html#formacion">Formación</a><a href="../../index.html#proyectos">Proyectos</a><a href="../../index.html#acerca">Acerca de</a></nav><p class="ruta-curso"><a href="index.html">Curso de n8n</a> · Módulo 16</p><h1>Esperas y aprobaciones</h1><p>Una persona decide antes de actuar.</p></header><main id="contenido" class="lectura"><aside aria-label="Contenido del módulo"><strong>Contenido</strong><a href="#el-nodo-wait">El nodo Wait</a><a href="#practica-autorizar-un-reinicio">Práctica: autorizar un reinicio</a><a href="#el-silencio-no-es-un-si">El silencio no es un sí</a><a href="#quien-tiene-el-enlace-decide">Quien tiene el enlace decide</a><a href="#da-contexto-para-decidir">Da contexto para decidir</a><a href="#practica-comprueba-otra-vez-antes-de-actuar">Práctica: comprueba otra vez antes de actuar</a></aside><article class="curso"><div class="aviso-curso abstract"><p class="rotulo">Objetivo</p><p>Que un flujo se detenga y no actúe hasta que una persona lo autorice.</p></div>
+<h2 id="el-nodo-wait">El nodo Wait</h2>
+<p>Detiene la ejecución y la guarda en la base de datos. No consume recursos mientras espera, y sigue ahí aunque reinicies n8n.</p>
+<div class="tabla" tabindex="0"><table><thead><tr><th><strong>Resume</strong></th><th>Continúa cuando</th></tr></thead><tbody><tr><td>After Time Interval</td><td>Pasa un tiempo</td></tr><tr><td>At Specified Time</td><td>Llega una fecha</td></tr><tr><td>On Webhook Call</td><td>Alguien llama a una dirección única</td></tr><tr><td>On Form Submitted</td><td>Alguien rellena un formulario</td></tr></tbody></table></div>
+<p>La dirección para continuar es distinta en cada ejecución y lleva una firma. Está en <code>$execution.resumeUrl</code> o, para formularios, en <code>$execution.resumeFormUrl</code>.</p>
+<h2 id="practica-autorizar-un-reinicio">Práctica: autorizar un reinicio</h2>
+<p><a href="flujos/15-aprobacion.json" download>Descargar el flujo 15</a></p>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>Solicitar reinicio → Entregar enlace → Esperar decisión → ¿Aprobado? → Reiniciar (simulado)
+                                                                    ↘ No hacer nada</code></pre></div>
+<ol><li>Importa el flujo, elige la credencial «Clave de prácticas» en el primer nodo y publícalo.</li><li>Solicita un reinicio:</li></ol>
+<div class="codigo"><span>bash</span><button type="button">Copiar</button><pre tabindex="0"><code>curl http://127.0.0.1:5678/webhook/reinicios \
+  -H &quot;X-Clave: $CLAVE&quot; -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;servidor&quot;:&quot;web-02&quot;}'</code></pre></div>
+<ol start="3"><li>La respuesta llega al momento, con el enlace para decidir:</li></ol>
+<div class="codigo"><span>json</span><button type="button">Copiar</button><pre tabindex="0"><code>{ &quot;servidor&quot;: &quot;web-02&quot;, &quot;decidir_en&quot;: &quot;http://localhost:5678/form-waiting/52?signature=…&quot; }</code></pre></div>
+<ol start="4"><li>Mira <strong>Executions</strong>: la ejecución está en <strong>Waiting</strong>.</li><li>Abre el enlace, elige «Aprobar», escribe un motivo y envía.</li><li>La ejecución termina con <code>Se reiniciaría web-02</code>.</li></ol>
+<p>El último paso es simulado. No reinicia nada.</p>
+<h2 id="el-silencio-no-es-un-si">El silencio no es un sí</h2>
+<p>El formulario tiene <strong>Limit Wait Time</strong>, con cuatro horas. Al vencer, el flujo sigue <strong>sin decisión</strong>. Por eso la condición no pregunta «¿está rechazado?», sino «¿dice exactamente Aprobar?»:</p>
+<div class="codigo"><span>text</span><button type="button">Copiar</button><pre tabindex="0"><code>{{ $json[&quot;Decisión&quot;] ?? &quot;&quot; }}   es igual a   Aprobar</code></pre></div>
+<p>Cualquier otra cosa, incluido no contestar, acaba en «No hacer nada».</p>
+<div class="aviso-curso danger"><p class="rotulo">Comprueba el caso contrario</p><p>Una condición escrita al revés aprobaría sola todo lo que nadie mire. Pon el límite en un minuto, no contestes y verifica que termina en «No hacer nada». Da un minuto más de margen: n8n no reanuda en el segundo exacto.</p></div>
+<h2 id="quien-tiene-el-enlace-decide">Quien tiene el enlace decide</h2>
+<p>La firma evita que alguien adivine la dirección, pero <strong>no identifica a quien la abre</strong>. Si el enlace se reenvía, decide otra persona.</p>
+<ul><li>Envíalo a un canal restringido o directamente a la persona.</li><li>Si importa quién decide, usa la aprobación integrada de Slack, Teams o el correo, con la operación <strong>Send and Wait for Response</strong>, o exige autenticación.</li><li>Guarda quién, cuándo y por qué.</li></ul>
+<h2 id="da-contexto-para-decidir">Da contexto para decidir</h2>
+<p>Una aprobación con el texto «¿Continuar?» se acepta sin leer. Incluye qué se va a hacer, sobre qué, por qué, qué efecto tendrá y cómo se deshace.</p>
+<div class="aviso-curso tip"><p class="rotulo">Pocas y con sentido</p><p>Si pides permiso para todo, la gente aprobará sin mirar. Reserva la aprobación para lo que no se puede deshacer o afecta a otros.</p></div>
+<h2 id="practica-comprueba-otra-vez-antes-de-actuar">Práctica: comprueba otra vez antes de actuar</h2>
+<p>Entre la petición y la aprobación pueden pasar horas. ¿Qué debería comprobar el flujo justo antes de reiniciar?</p>
+<details class="plegable"><summary>Solución</summary><div><p>Que la situación <strong>sigue siendo la misma</strong>: que el servidor existe, que el problema continúa y que nadie lo ha reiniciado ya. Añade una llamada al flujo 12 después de la aprobación y continúa solo si <code>encontrado</code> es verdadero y el nivel sigue siendo <code>aviso</code> o <code>crítico</code>.</p></div></details><nav class="pasar" aria-label="Módulos"><a href="evitar-duplicados.html">Anterior: Evitar duplicados</a><a href="clasificar-con-ia.html">Siguiente: Clasificar con un modelo</a></nav></article></main>
+<footer><p>Marvelwar</p><p>Proyecto independiente, sin relación con Marvel.</p></footer>
+<script>document.querySelectorAll('.codigo button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1500)})</script>
+</body></html>

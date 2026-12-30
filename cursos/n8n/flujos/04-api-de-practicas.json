@@ -1,0 +1,209 @@
+{
+  "name": "04 - API de prácticas",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "practicas/servidores",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "c40e8aa6-2c43-49e9-a228-f043e60c3cf2",
+      "name": "Lista de servidores",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "41a55fc8-aeeb-4b88-a5cb-294656311a5a"
+    },
+    {
+      "parameters": {
+        "jsCode": "const servidores = [\n  {\n    \"nombre\": \"web-01\",\n    \"servicio\": \"web\",\n    \"disco\": 42,\n    \"activo\": true\n  },\n  {\n    \"nombre\": \"web-02\",\n    \"servicio\": \"web\",\n    \"disco\": 91,\n    \"activo\": true\n  },\n  {\n    \"nombre\": \"bd-01\",\n    \"servicio\": \"datos\",\n    \"disco\": 86,\n    \"activo\": true\n  },\n  {\n    \"nombre\": \"bd-02\",\n    \"servicio\": \"datos\",\n    \"disco\": 63,\n    \"activo\": true\n  },\n  {\n    \"nombre\": \"ficheros-01\",\n    \"servicio\": \"ficheros\",\n    \"disco\": 97,\n    \"activo\": true\n  },\n  {\n    \"nombre\": \"correo-01\",\n    \"servicio\": \"correo\",\n    \"disco\": 55,\n    \"activo\": false\n  },\n  {\n    \"nombre\": \"copias-01\",\n    \"servicio\": \"copias\",\n    \"disco\": 88,\n    \"activo\": true\n  },\n  {\n    \"nombre\": \"monitor-01\",\n    \"servicio\": \"gestion\",\n    \"disco\": 34,\n    \"activo\": true\n  }\n];\nconst pagina = Math.max(1, parseInt($input.first().json.query.pagina ?? '1', 10) || 1);\nconst inicio = (pagina - 1) * 3;\nreturn [{ json: {\n  pagina,\n  total: servidores.length,\n  hay_mas: inicio + 3 < servidores.length,\n  servidores: servidores.slice(inicio, inicio + 3),\n} }];"
+      },
+      "id": "e0b177e5-a845-4589-ab1c-9a9b9e617eaf",
+      "name": "Tres por página",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "5bfd1da6-1853-44f2-a94a-c499c32e0104",
+      "name": "Responder página",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "path": "practicas/inestable",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "39988b43-ac67-46f2-a605-143f6b290496",
+      "name": "Servicio inestable",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        180
+      ],
+      "webhookId": "0e9407e9-1753-4d22-a703-958aa5678245"
+    },
+    {
+      "parameters": {
+        "jsCode": "const memoria = $getWorkflowStaticData('global');\nmemoria.llamadas = (memoria.llamadas ?? 0) + 1;\nreturn [{ json: { intento: memoria.llamadas, funciona: memoria.llamadas % 3 === 0 } }];"
+      },
+      "id": "79a753e1-c2d2-4cf2-a319-298b65176200",
+      "name": "Falla dos de cada tres",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "6f2a9223-975a-4076-ae96-1910a4737d74",
+              "leftValue": "={{ $json.funciona }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f5eae44c-356b-473e-a2fe-d9a56d19d1c4",
+      "name": "¿Funciona?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        440,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"estado\": \"ok\", \"intento\": $json.intento } }}",
+        "options": {}
+      },
+      "id": "3ef324e2-1627-4e51-a74b-a9e04e30d37d",
+      "name": "Responder 200",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        660,
+        125.99999999999999
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"error\": \"Servicio no disponible\", \"intento\": $json.intento } }}",
+        "options": {
+          "responseCode": 503
+        }
+      },
+      "id": "cbfc7c0a-e36b-438d-a8e4-881a78b841a7",
+      "name": "Responder 503",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        660,
+        270
+      ]
+    }
+  ],
+  "connections": {
+    "Lista de servidores": {
+      "main": [
+        [
+          {
+            "node": "Tres por página",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tres por página": {
+      "main": [
+        [
+          {
+            "node": "Responder página",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Servicio inestable": {
+      "main": [
+        [
+          {
+            "node": "Falla dos de cada tres",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Falla dos de cada tres": {
+      "main": [
+        [
+          {
+            "node": "¿Funciona?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Funciona?": {
+      "main": [
+        [
+          {
+            "node": "Responder 200",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder 503",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "name": "18 - Servidor MCP",
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "bearerAuth",
+        "path": "inventario"
+      },
+      "id": "aaa9fa5a-df69-40b6-ad91-0d6a03d7ee5f",
+      "name": "Servidor MCP",
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "a32e6bc0-4ff1-4e01-a740-dd7269d6b808"
+    },
+    {
+      "parameters": {
+        "description": "Devuelve el servicio, el uso de disco en porcentaje y el nivel de un servidor. Úsala siempre que pregunten por un servidor concreto.",
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": "12 - Consultar servidor (subflujo)"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "nombre": "={{ $fromAI('nombre', 'Nombre exacto del servidor, por ejemplo web-01', 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "id": "91e446d2-6edb-46a3-abc3-fec819bc96e3",
+      "name": "consultar_servidor",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        216
+      ]
+    }
+  ],
+  "connections": {
+    "consultar_servidor": {
+      "ai_tool": [
+        [
+          {
+            "node": "Servidor MCP",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
